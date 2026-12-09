@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -559,6 +560,9 @@
         <span id="activeUserRoleTag" class="role-tag"></span>
         <button type="button" onclick="logoutUser()" style="background:rgba(255,255,255,0.22); border:none; color:#fff; border-radius:6px; padding:3px 9px; font-size:0.75rem; font-weight:700; cursor:pointer; margin-left:4px;">Keluar</button>
       </div>
+      <div id="syncStatusPill" class="user-pill" style="display:inline-flex; margin-left:6px; background:rgba(16,185,129,0.22); border-color:rgba(167,243,208,0.4);">
+        <span id="syncStatusText" style="font-size:0.76rem; font-weight:600;">Menghubungkan ke Google Sheets...</span>
+      </div>
     </div>
     <div class="live-clock-box">
       <span>Waktu Berjalan Sistem:</span>
@@ -1051,6 +1055,117 @@
   let currentUser = loadSession(); // { memberNo, nama, wa, code, role, roleLabel }
   let currentProof = null; // { name, type, dataUrl }
   let lastVerifiedReceipt = null;
+  const IS_GAS_ENV = typeof google !== "undefined" && google.script && google.script.run;
+
+  // Tempel URL Web App Google Apps Script Anda di bawah ini jika aplikasi di-host di GitHub Pages
+  // Contoh: "https://script.google.com/macros/s/AKfycby3xpVwlVz0wfhPdQL6KAiGtno0VWG1SxlkkMNRo0ffUzVxocTpmXEC1SN7DvTzftw7tQ/exec"
+  const GAS_WEBAPP_URL = "";
+
+  function setSyncStatus(text, isBusy = false) {
+    const el = document.getElementById("syncStatusText");
+    if (el) el.textContent = (isBusy ? "⏳ " : "☁️ ") + text;
+  }
+
+  /* Helper panggilan API universal: mendukung Google Apps Script Native maupun GitHub Pages (fetch) */
+  function callBackendApi(action, payload = null, onSuccess = null, onError = null) {
+    if (IS_GAS_ENV) {
+      const runner = google.script.run
+        .withSuccessHandler(res => { if (onSuccess) onSuccess(res); })
+        .withFailureHandler(err => { if (onError) onError(err); });
+      if (action === "getInitialData") runner.apiGetInitialData();
+      else if (action === "saveAccount") runner.apiSaveAccount(payload);
+      else if (action === "updateMemberCell") runner.apiUpdateMemberCell(payload.memberNo, payload.monthIdx, payload.newSymbol);
+      else if (action === "submitPayment") runner.apiSubmitPayment(payload);
+      else if (action === "resetAllData") runner.apiResetAllData();
+      return;
+    }
+
+    if (GAS_WEBAPP_URL && GAS_WEBAPP_URL.startsWith("https://script.google.com/")) {
+      fetch(GAS_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: action, payload: payload })
+      })
+        .then(r => r.json())
+        .then(res => { if (onSuccess) onSuccess(res); })
+        .catch(err => { if (onError) onError(err); });
+      return;
+    }
+
+    if (onError) onError(new Error("OFFLINE_MODE"));
+  }
+
+  function hasCloudConnection() {
+    return IS_GAS_ENV || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.startsWith("https://script.google.com/"));
+  }
+
+  /* Sinkronisasi dua arah dengan Google Sheets (via Apps Script Native atau GitHub Pages Fetch) */
+  function syncFromGoogleSheets(silent = false) {
+    if (!hasCloudConnection()) {
+      setSyncStatus("Mode GitHub / Browser Lokal (Isi GAS_WEBAPP_URL untuk Sync Sheets)");
+      return;
+    }
+    if (!silent) setSyncStatus("Menyinkronkan Google Sheets...", true);
+    callBackendApi(
+      "getInitialData",
+      null,
+      res => {
+        if (res && res.ok) {
+          members = res.members;
+          accounts = Object.assign(loadAccounts(), res.accounts || {});
+          paymentLogs = res.logs || [];
+          saveMembers();
+          saveAccounts();
+          saveLogs();
+          populateMemberSelect();
+          populateRegisterSelect();
+          if (currentUser) {
+            renderPayMonths();
+            renderSessionHistory();
+            renderAll();
+          }
+          setSyncStatus("Terhubung: Google Sheets MKPS 2026");
+        }
+      },
+      err => {
+        setSyncStatus("Gagal Sinkron Sheets (Gunakan Cache Lokal)");
+        console.error(err);
+      }
+    );
+  }
+
+  /* Sinkronisasi dua arah dengan Google Sheets via Apps Script */
+  function syncFromGoogleSheets(silent = false) {
+    if (!IS_GAS_ENV) {
+      setSyncStatus("Mode Lokal Browser (Offline)");
+      return;
+    }
+    if (!silent) setSyncStatus("Menyinkronkan Google Sheets...", true);
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.ok) {
+          members = res.members;
+          accounts = Object.assign(loadAccounts(), res.accounts || {});
+          paymentLogs = res.logs || [];
+          saveMembers();
+          saveAccounts();
+          saveLogs();
+          populateMemberSelect();
+          populateRegisterSelect();
+          if (currentUser) {
+            renderPayMonths();
+            renderSessionHistory();
+            renderAll();
+          }
+          setSyncStatus("Terhubung: Google Sheets MKPS 2026");
+        }
+      })
+      .withFailureHandler(err => {
+        setSyncStatus("Gagal Sinkron Sheets (Gunakan Cache Lokal)");
+        console.error(err);
+      })
+      .apiGetInitialData();
+  }
 
   function loadMembers() {
     try {
@@ -1328,6 +1443,15 @@
     };
     saveAccounts();
     populateRegisterSelect();
+    if (hasCloudConnection()) {
+      setSyncStatus("Menyimpan akun WA ke Sheets...", true);
+      callBackendApi(
+        "saveAccount",
+        accounts[memberNo],
+        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026"),
+        () => setSyncStatus("Tersimpan Lokal (Gagal Sync Sheets)")
+      );
+    }
 
     // Isi otomatis kolom login & arahkan ke tab Login agar pengguna masuk memakai nomor WA & kode balasan sistem
     document.getElementById("loginWa").value = waNorm;
@@ -1658,6 +1782,9 @@
       registeredAt: "Dibuat oleh Operator/Bendahara"
     };
     saveAccounts();
+    if (hasCloudConnection()) {
+      callBackendApi("saveAccount", acc);
+    }
     renderAccountsTable();
     populateRegisterSelect();
     showToast(`Kode akses ${newCode} dibuat untuk ${m.nama}`);
@@ -1670,6 +1797,9 @@
     const newCode = generateMemberCode(memberNo);
     acc.code = newCode;
     saveAccounts();
+    if (hasCloudConnection()) {
+      callBackendApi("saveAccount", acc);
+    }
     renderAccountsTable();
     showToast(`Kode akses baru untuk ${m.nama}: ${newCode}`);
   }
@@ -1809,6 +1939,15 @@
     m.status[monthIdx] = next;
     saveMembers();
     renderAll();
+    if (hasCloudConnection()) {
+      setSyncStatus("Menyimpan perubahan ke Sheets...", true);
+      callBackendApi(
+        "updateMemberCell",
+        { memberNo, monthIdx, newSymbol: next },
+        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026"),
+        () => setSyncStatus("Tersimpan Lokal (Gagal Sync Sheets)")
+      );
+    }
     showToast(`Status ${m.nama} (${MONTHS[monthIdx]}) diubah menjadi "${next === " " ? "Kosong" : next}"`);
   }
 
@@ -2197,6 +2336,19 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
     document.getElementById("waSendLink").href = "https://wa.me/628532261407?text=" + encodeURIComponent(waMessage);
     document.getElementById("notifSuccess").classList.add("show");
 
+    const proofPayload = {
+      memberNo: m.no,
+      nama: m.nama,
+      monthIndices: checked,
+      monthLabels: monthLabels,
+      nominal: amount,
+      tanggalTransfer: dateFmt,
+      note: note,
+      proofName: currentProof.name,
+      proofType: currentProof.type,
+      proofData: currentProof.dataUrl
+    };
+
     paymentLogs.unshift({
       memberNo: m.no,
       waktu: new Date().toLocaleString("id-ID"),
@@ -2208,6 +2360,28 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
       proofData: currentProof.dataUrl
     });
     saveLogs();
+
+    if (hasCloudConnection()) {
+      setSyncStatus("Mengunggah bukti & mencatat ke Google Sheets...", true);
+      callBackendApi(
+        "submitPayment",
+        proofPayload,
+        res => {
+          setSyncStatus("Terhubung: Google Sheets MKPS 2026");
+          if (res && res.driveUrl) {
+            paymentLogs[0].proofDriveUrl = res.driveUrl;
+            saveLogs();
+            renderSessionHistory();
+            const updatedWa = waMessage + `\n- Arsip Bukti Google Drive: ${res.driveUrl}`;
+            document.getElementById("waPreviewText").textContent = updatedWa;
+            document.getElementById("waSendLink").href = "https://wa.me/628532261407?text=" + encodeURIComponent(updatedWa);
+            showToast("Bukti transfer tersimpan permanen di Google Drive & Sheets!");
+          }
+        },
+        () => setSyncStatus("Tersimpan Lokal (Cek Izin Drive/Sheets)")
+      );
+    }
+
     clearProofFile();
     renderSessionHistory();
     renderAll();
@@ -2228,13 +2402,16 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
     }
     box.innerHTML = "<ul style='padding-left:0; list-style:none; margin:0;'>" + visibleLogs.slice(0, 8).map(l => {
       const realIdx = paymentLogs.indexOf(l);
+      const actionBtn = l.proofData
+        ? `<button type="button" class="btn btn-outline btn-sm" onclick="viewSavedProof(${realIdx})">Lihat Bukti</button>`
+        : (l.proofDriveUrl ? `<a href="${l.proofDriveUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Buka Drive</a>` : "");
       return `
       <li style='margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px;'>
         <div>
           <strong>${l.nama}</strong> &mdash; ${l.bulan} (${fmtRp(l.nominal)})
           <div style='font-size:0.78rem; color:var(--muted);'>Dicatat: ${l.waktu}${l.proofName ? " &bull; Bukti: " + l.proofName : ""}</div>
         </div>
-        ${l.proofData ? `<button type="button" class="btn btn-outline btn-sm" onclick="viewSavedProof(${realIdx})">Lihat Bukti</button>` : ""}
+        ${actionBtn}
       </li>
     `;
     }).join("") + "</ul>";
@@ -2304,6 +2481,17 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
         saveMembers();
         saveLogs();
         clearProofFile();
+        if (hasCloudConnection()) {
+          setSyncStatus("Mereset Google Sheets...", true);
+          callBackendApi(
+            "resetAllData",
+            null,
+            () => {
+              syncFromGoogleSheets();
+              showToast("Google Sheets berhasil dikembalikan ke posisi awal PDF 2026");
+            }
+          );
+        }
         renderAll();
         renderPayMonths();
         renderSessionHistory();
@@ -2333,6 +2521,7 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
     updateClock();
     setInterval(updateClock, 1000);
     applyAuthState();
+    syncFromGoogleSheets();
 
     // Dukungan Drag & Drop pada area unggah bukti pembayaran
     const zone = document.getElementById("uploadZone");
@@ -2353,3 +2542,4 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
 </script>
 </body>
 </html>
+```
