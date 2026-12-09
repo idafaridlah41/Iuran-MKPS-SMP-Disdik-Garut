@@ -1101,7 +1101,7 @@
   /* Sinkronisasi dua arah dengan Google Sheets (via Apps Script Native atau GitHub Pages Fetch) */
   function syncFromGoogleSheets(silent = false) {
     if (!hasCloudConnection()) {
-      setSyncStatus("Mode GitHub / Browser Lokal (Isi GAS_WEBAPP_URL untuk Sync Sheets)");
+      setSyncStatus("Mode Vercel / Browser Lokal (Isi GAS_WEBAPP_URL untuk Sync Sheets)");
       return;
     }
     if (!silent) setSyncStatus("Menyinkronkan Google Sheets...", true);
@@ -1131,39 +1131,6 @@
         console.error(err);
       }
     );
-  }
-
-  /* Sinkronisasi dua arah dengan Google Sheets via Apps Script */
-  function syncFromGoogleSheets(silent = false) {
-    if (!IS_GAS_ENV) {
-      setSyncStatus("Mode Lokal Browser (Offline)");
-      return;
-    }
-    if (!silent) setSyncStatus("Menyinkronkan Google Sheets...", true);
-    google.script.run
-      .withSuccessHandler(res => {
-        if (res && res.ok) {
-          members = res.members;
-          accounts = Object.assign(loadAccounts(), res.accounts || {});
-          paymentLogs = res.logs || [];
-          saveMembers();
-          saveAccounts();
-          saveLogs();
-          populateMemberSelect();
-          populateRegisterSelect();
-          if (currentUser) {
-            renderPayMonths();
-            renderSessionHistory();
-            renderAll();
-          }
-          setSyncStatus("Terhubung: Google Sheets MKPS 2026");
-        }
-      })
-      .withFailureHandler(err => {
-        setSyncStatus("Gagal Sinkron Sheets (Gunakan Cache Lokal)");
-        console.error(err);
-      })
-      .apiGetInitialData();
   }
 
   function loadMembers() {
@@ -1264,6 +1231,35 @@
       .trim();
   }
 
+  /* Ambil nama lengkap berkapitalisasi rapi tanpa gelar untuk diisikan ke kolom input saat diklik */
+  function extractCleanDisplayName(fullName) {
+    return String(fullName || "")
+      .replace(/\b(Dr|Drs|Dra|Ir|Prof|H|Hj)\.\s*/gi, "")
+      .split(",")[0]
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function applyMatchedMemberToInput(memberNo) {
+    const m = members.find(x => x.no === memberNo);
+    if (!m) return;
+    const nameInput = document.getElementById("regNameNoTitle");
+    const sel = document.getElementById("regMemberNo");
+    const waInput = document.getElementById("regWaNumber");
+    const previewBox = document.getElementById("matchPreviewBox");
+
+    const cleanName = extractCleanDisplayName(m.nama);
+    if (nameInput) nameInput.value = cleanName;
+    if (sel) sel.value = String(m.no);
+    if (previewBox) {
+      previewBox.style.cursor = "default";
+      previewBox.title = "";
+      previewBox.innerHTML = `Terpilih: <strong>No. ${m.no} &mdash; ${m.nama}</strong> &#10003;`;
+    }
+    if (waInput) waInput.focus();
+    showToast("Nama lengkap " + cleanName + " berhasil diisikan.");
+  }
+
   function previewMatchedMember() {
     const input = stripAcademicTitles(document.getElementById("regNameNoTitle").value);
     const previewBox = document.getElementById("matchPreviewBox");
@@ -1274,6 +1270,8 @@
       previewBox.style.background = "var(--surface-alt)";
       previewBox.style.borderColor = "var(--border)";
       previewBox.style.color = "var(--muted)";
+      previewBox.style.cursor = "default";
+      previewBox.onclick = null;
       previewBox.innerHTML = "Ketik nama Anda tanpa gelar; sistem akan mencocokkan otomatis dengan daftar resmi 39 anggota MKPS SMP Garut.";
       return;
     }
@@ -1301,11 +1299,16 @@
       previewBox.style.background = "var(--primary-soft)";
       previewBox.style.borderColor = "#86efac";
       previewBox.style.color = "var(--primary-dark)";
-      previewBox.innerHTML = `Cocok dengan Anggota <strong>No. ${bestMatch.no}: ${bestMatch.nama}</strong>`;
+      previewBox.style.cursor = "pointer";
+      previewBox.title = "Klik untuk langsung mengisi nama lengkap ke kolom di atas";
+      previewBox.onclick = () => applyMatchedMemberToInput(bestMatch.no);
+      previewBox.innerHTML = `Cocok dengan Anggota <strong>No. ${bestMatch.no}: ${bestMatch.nama}</strong> <span style="display:inline-block; margin-left:6px; background:var(--primary); color:#fff; padding:2px 8px; border-radius:6px; font-size:0.74rem;">Klik untuk Pilih</span>`;
     } else {
       previewBox.style.background = "var(--accent-soft)";
       previewBox.style.borderColor = "#fcd34d";
       previewBox.style.color = "#92400e";
+      previewBox.style.cursor = "default";
+      previewBox.onclick = null;
       previewBox.innerHTML = "Nama belum ditemukan otomatis. Silakan pilih nama resmi Anda pada dropdown di bawah.";
     }
   }
