@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikasi Iuran Anggota Koperasi MKPS SMP Garut 2026</title>
+  <title>Aplikasi Iuran Anggota Koperasi MKPS SMP Garut</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -553,7 +553,7 @@
   <div class="header-inner">
     <div class="brand">
       <h1>Aplikasi Iuran Anggota Koperasi MKPS SMP Garut</h1>
-      <p>Tahun Buku 2026 &bull; Iuran Wajib Rp 100.000 / Bulan &bull; Sistem Privat &amp; Terintegrasi</p>
+      <p id="headerSubtitle">Tahun Buku 2026 &ndash; 2030+ &bull; Iuran Wajib Rp 100.000 / Bulan &bull; Sistem Privat &amp; Terintegrasi</p>
       <div id="activeUserBar" class="user-pill" style="display:none;">
         <span id="activeUserName" style="font-weight:700;"></span>
         <span id="activeUserRoleTag" class="role-tag"></span>
@@ -590,7 +590,7 @@
 <!-- GERBANG MASUK & REGISTRASI NOMOR WHATSAPP -->
 <div id="authGate" class="auth-overlay">
   <div style="text-align:center; margin-bottom:16px;">
-    <span class="badge b-ok" style="font-size:0.78rem; padding:4px 10px;">PRIVASI ANGGOTA TERJAGA</span>
+    <span class="badge b-ok" style="font-size:0.78rem; padding:4px 10px;">PRIVASI &amp; KEAMANAN TERJAGA</span>
     <h2 style="margin:8px 0 4px; color:var(--primary-dark); font-size:1.3rem;">Masuk Aplikasi Iuran MKPS</h2>
     <p style="margin:0; font-size:0.86rem; color:var(--muted);">
       Data tunggakan bersifat rahasia &mdash; hanya dapat dilihat oleh masing-masing anggota, Bendahara, dan Operator.
@@ -606,23 +606,27 @@
   <form id="loginForm" onsubmit="handleLogin(event)">
     <div class="form-row">
       <label for="loginWa">Nomor WhatsApp Terdaftar</label>
-      <input type="text" id="loginWa" placeholder="Contoh: 081234567890" required />
+      <input type="text" id="loginWa" placeholder="Ketik nomor WhatsApp Anda..." oninput="autoSyncLoginCode()" required />
+      <div id="loginAutoHint" style="display:none; margin-top:6px; font-size:0.8rem; padding:7px 10px; border-radius:8px; background:var(--primary-soft); color:var(--primary-dark); font-weight:600;"></div>
     </div>
     <div class="form-row">
-      <label for="loginCode">Kode Akses Anggota</label>
-      <input type="text" id="loginCode" placeholder="Contoh: MKPS-30-XXXX" style="text-transform:uppercase;" required />
+      <label for="loginCode">Kode Akses</label>
+      <input type="text" id="loginCode" placeholder="Masukkan kode akses Anda..." style="text-transform:uppercase;" required />
     </div>
     <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.95rem;">
       Masuk ke Dashboard
     </button>
-    <div style="margin-top:14px; background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.82rem; color:var(--muted);">
-      <strong>Belum punya Kode Akses?</strong> Klik tab <em>Daftar Nomor WhatsApp</em> di atas untuk mendaftarkan nomor WA Anda dan sistem akan membuatkan kode akses otomatis secara instan.
-      <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
-        <strong>Akses Pengurus / Operator Default:</strong><br>
-        &bull; Operator (No. 30 - Ida Faridlah): WA <code>081323023872</code> &bull; Kode <code>OP-MKPS30</code><br>
-        &bull; Bendahara Umum (No. 7 - Imas Komariah): WA <code>08532261407</code> &bull; Kode <code>BD-MKPS07</code><br>
-        &bull; Bendahara Kas (No. 2 - Puspa Puspitasari): WA <code>081320000002</code> &bull; Kode <code>BD-MKPS02</code>
-      </div>
+
+    <div style="margin-top:12px; text-align:right;">
+      <button type="button" onclick="openAdminRecoveryModal()" style="background:none; border:none; color:var(--primary); font-size:0.82rem; font-weight:700; cursor:pointer; text-decoration:underline;">
+        Lupa Kode Akses Bendahara / Operator?
+      </button>
+    </div>
+
+    <div style="margin-top:10px; background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.82rem; color:var(--muted);">
+      <strong>Panduan Akses:</strong><br>
+      &bull; <strong>Anggota:</strong> Ketik Nomor WA yang pernah didaftarkan maka kode akses otomatis tersinkronisasi, atau klik tab <em>Daftar Nomor WhatsApp</em> jika baru pertama kali menggunakan aplikasi.<br>
+      &bull; <strong>Bendahara &amp; Operator:</strong> Dilindungi Kode Akses Khusus &amp; PIN Pemulihan 6 Digit untuk mencegah penyalahgunaan pengeditan data.
     </div>
   </form>
 
@@ -630,23 +634,24 @@
   <form id="registerForm" style="display:none;" onsubmit="handleRegisterWa(event)">
     <div class="form-row">
       <label for="regNameNoTitle">1. Nama Lengkap Tanpa Gelar</label>
-      <input type="text" id="regNameNoTitle" placeholder="Contoh: Ida Faridlah atau Darwis" oninput="previewMatchedMember()" required />
+      <input type="text" id="regNameNoTitle" placeholder="Contoh: Darwis atau Enung Komalawati" oninput="previewMatchedMember()" required />
       <div id="matchPreviewBox" style="margin-top:6px; font-size:0.8rem; padding:8px 10px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--border); color:var(--muted);">
         Ketik nama Anda tanpa gelar; sistem akan mencocokkan otomatis dengan daftar resmi 39 anggota MKPS SMP Garut.
       </div>
     </div>
+    <div id="alreadyRegisteredBox" style="display:none; margin-bottom:14px; background:var(--primary-soft); border:1.5px solid #34d399; border-radius:10px; padding:12px;"></div>
     <div class="form-row">
-      <label for="regMemberNo">2. Hasil Penyandingan Daftar Anggota MKPS (Otomatis / Pilih Jika Nama Mirip)</label>
-      <select id="regMemberNo" required></select>
+      <label for="regMemberNo">2. Hasil Penyandingan Daftar Anggota MKPS</label>
+      <select id="regMemberNo" onchange="onRegSelectChanged()" required></select>
     </div>
     <div class="form-row">
-      <label for="regWaNumber">3. Masukkan Nomor WhatsApp Aktif Anda</label>
-      <input type="text" id="regWaNumber" placeholder="Contoh: 081323023872" required />
-      <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">
+      <label for="regWaNumber">3. Nomor WhatsApp Aktif Anda</label>
+      <input type="text" id="regWaNumber" placeholder="Contoh: 081234567890" required />
+      <div id="regWaHint" style="font-size:0.78rem; color:var(--muted); margin-top:4px;">
         Sistem akan men-generate <strong>Kode Akses Unik</strong> secara otomatis, menyimpannya ke akun Anda, dan membalas kode tersebut untuk langsung masuk.
       </div>
     </div>
-    <button type="submit" class="btn btn-wa" style="width:100%; padding:12px; font-size:0.95rem;">
+    <button type="submit" id="btnSubmitRegister" class="btn btn-wa" style="width:100%; padding:12px; font-size:0.95rem;">
       Daftarkan Nomor WA &amp; Generate Kode Akses
     </button>
   </form>
@@ -656,24 +661,27 @@
   <!-- Toolbar Kontrol Periode & Kebijakan -->
   <div class="toolbar">
     <div class="toolbar-group">
-      <label for="cutoffMonth"><strong>Cek Kewajiban s.d. Bulan:</strong></label>
+      <label for="activeYear"><strong>Tahun Buku:</strong></label>
+      <select id="activeYear" onchange="onYearChange()"></select>
+
+      <label for="cutoffMonth" style="margin-left:6px;"><strong>Cek Kewajiban s.d. Bulan:</strong></label>
       <select id="cutoffMonth" onchange="renderAll()">
         <option value="auto">Otomatis Sesuai Tanggal Hari Ini</option>
-        <option value="1">Januari 2026 (1 Bulan)</option>
-        <option value="2">Februari 2026 (2 Bulan)</option>
-        <option value="3">Maret 2026 (3 Bulan)</option>
-        <option value="4">April 2026 (4 Bulan)</option>
-        <option value="5">Mei 2026 (5 Bulan)</option>
-        <option value="6">Juni 2026 (6 Bulan)</option>
-        <option value="7">Juli 2026 (7 Bulan)</option>
-        <option value="8">Agustus 2026 (8 Bulan)</option>
-        <option value="9">September 2026 (9 Bulan)</option>
-        <option value="10">Oktober 2026 (10 Bulan)</option>
-        <option value="11">November 2026 (11 Bulan - Tutup Kas)</option>
-        <option value="12">Desember 2026 (12 Bulan Penuh)</option>
+        <option value="1">Januari (1 Bulan)</option>
+        <option value="2">Februari (2 Bulan)</option>
+        <option value="3">Maret (3 Bulan)</option>
+        <option value="4">April (4 Bulan)</option>
+        <option value="5">Mei (5 Bulan)</option>
+        <option value="6">Juni (6 Bulan)</option>
+        <option value="7">Juli (7 Bulan)</option>
+        <option value="8">Agustus (8 Bulan)</option>
+        <option value="9">September (9 Bulan)</option>
+        <option value="10">Oktober (10 Bulan)</option>
+        <option value="11">November (11 Bulan - Tutup Kas)</option>
+        <option value="12">Desember (12 Bulan Penuh)</option>
       </select>
 
-      <label for="lambdaPolicy" style="margin-left:8px;"><strong>Status Simbol &Lambda;:</strong></label>
+      <label for="lambdaPolicy" style="margin-left:6px;"><strong>Status Simbol &Lambda;:</strong></label>
       <select id="lambdaPolicy" onchange="renderAll()">
         <option value="exclude">Hanya hitung V (Lunas Penuh)</option>
         <option value="include">Hitung V + &Lambda; sebagai Lunas</option>
@@ -686,20 +694,67 @@
     </div>
   </div>
 
-  <!-- TAB KHUSUS ANGGOTA: STATUS IURAN PRIBADI (PRIVAT) -->
+  <!-- TAB KHUSUS ANGGOTA: STATUS IURAN PRIBADI + LAPORAN KAS TRANSPARAN (READ-ONLY) -->
   <section id="panel-profil-saya" class="panel">
     <div id="memberPrivateSummary"></div>
+    <div id="memberCashReadOnlySection"></div>
   </section>
 
-  <!-- TAB 1: DASHBOARD WAKTU BERJALAN (BENDAHARA & OPERATOR) -->
+  <!-- TAB 1: DASHBOARD WAKTU BERJALAN & BUKU KAS (BENDAHARA & OPERATOR) -->
   <section id="panel-dashboard" class="panel">
     <div class="kpi-grid" id="kpiContainer"></div>
 
+    <!-- BUKU KAS UMUM KOPERASI (PEMASUKAN, PENGELUARAN & SALDO AKHIR) -->
+    <div class="card" style="border-color:#99f6e4;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin-bottom:4px;">Buku Kas Koperasi MKPS (Pemasukan, Pengeluaran &amp; Saldo Akhir)</h2>
+          <p style="margin:0; font-size:0.86rem; color:var(--muted);">
+            Dikelola oleh <strong>Bendahara Umum (Imas Komariah)</strong> &amp; <strong>Operator (Ida Faridlah)</strong>. Saldo terkini dan rincian mutasi otomatis tampil secara transparan di dashboard seluruh anggota (mode baca-saja).
+          </p>
+        </div>
+        <div id="cashLiveBalancePill" style="background:var(--primary-soft); border:1px solid #6ee7b7; padding:10px 16px; border-radius:10px; text-align:right;">
+          <div style="font-size:0.75rem; font-weight:700; color:var(--primary-dark);">SALDO AKHIR KAS TERKINI</div>
+          <div id="cashLiveBalanceValue" style="font-size:1.35rem; font-weight:800; color:var(--primary-dark);">Rp 0</div>
+        </div>
+      </div>
+
+      <form id="cashEntryForm" onsubmit="submitCashEntry(event)" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:16px;">
+        <div style="font-weight:700; font-size:0.9rem; color:var(--primary-dark); margin-bottom:10px;">+ Catat Transaksi Pemasukan / Pengeluaran Kas</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px;">
+          <div>
+            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Tanggal</label>
+            <input type="date" id="cashDate" required style="width:100%;" />
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Jenis Mutasi</label>
+            <select id="cashType" required style="width:100%;">
+              <option value="masuk">Pemasukan (+)</option>
+              <option value="keluar">Pengeluaran (-)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Uraian Transaksi</label>
+            <input type="text" id="cashDesc" placeholder="Contoh: Pemasukan Iuran / Konsumsi Rapat" required style="width:100%;" />
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Nominal (Rp)</label>
+            <input type="number" id="cashAmount" min="1000" step="100" placeholder="Contoh: 500000" required style="width:100%;" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Mutasi Kas</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="adminCashLedgerWrap"></div>
+    </div>
+
     <div class="grid-2">
       <div class="card">
-        <h3>Ringkasan Posisi Kas MKPS (Per 30 November 2026)</h3>
+        <h3>Acuan Saldo Awal Kas MKPS (Per 30 November 2026)</h3>
         <p style="font-size:0.86rem; color:var(--muted); margin-top:-6px;">
-          Disarikan dari Laporan Keuangan Kas MKPS oleh Bendahara Puspa Puspitasari, S.Pd., M.Pd. (NIP. 196811041997022002).
+          Disarikan dari Laporan Keuangan Kas MKPS oleh Bendahara Puspa Puspitasari, S.Pd., M.Pd. (NIP. 196811041997022002) sebagai dasar saldo awal Buku Kas digital.
         </p>
         <div class="table-wrap">
           <table>
@@ -714,9 +769,6 @@
               <tr><td><strong>Saldo Akhir Kas per 30 November 2026</strong></td><td class="num" style="color:var(--primary-dark);"><strong>52.672.800</strong></td></tr>
             </tbody>
           </table>
-        </div>
-        <div class="alert-info" style="margin-top:14px; margin-bottom:0;">
-          <strong>Catatan Rekonsiliasi:</strong> Penerimaan iuran kas November tercatat Rp 3.600.000 (36 setoran), sedangkan kolom November di Rekap 2026 memuat 24 tanda (23 V + 1 &Lambda;). Selisih 12 setoran kemungkinan mencerminkan pembayaran rapel bulan sebelumnya atau pembayaran di muka Desember (10 tanda V).
         </div>
       </div>
 
@@ -752,7 +804,7 @@
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
         <div>
-          <h2 style="margin-bottom:4px;">Jumlah Iuran per Orang (39 Anggota)</h2>
+          <h2 id="membersTableTitle" style="margin-bottom:4px;">Jumlah Iuran per Orang - Tahun 2026 (39 Anggota)</h2>
           <p style="margin:0; font-size:0.86rem; color:var(--muted);">
             Klik tombol <strong>Setor</strong> untuk mencatat pembayaran bulan tertentu, atau klik sel bulan untuk koreksi manual bendahara/operator.
           </p>
@@ -784,7 +836,7 @@
   <!-- TAB 3: RANGKUMAN BULANAN (BENDAHARA & OPERATOR) -->
   <section id="panel-bulanan" class="panel">
     <div class="card">
-      <h2>Rangkuman Iuran Seluruh Anggota per Bulan (Tahun 2026)</h2>
+      <h2 id="monthlyTableTitle">Rangkuman Iuran Seluruh Anggota per Bulan (Tahun 2026)</h2>
       <p style="font-size:0.88rem; color:var(--muted); margin-top:-6px;">
         Target bulanan penuh: 39 anggota &times; Rp 100.000 = <strong>Rp 3.900.000 / bulan</strong> (Total 12 bulan = Rp 46.800.000).
       </p>
@@ -826,11 +878,17 @@
         </div>
 
         <form id="paymentForm" onsubmit="submitPayment(event)">
-          <div class="form-row">
-            <label for="payMember">1. Nama Anggota</label>
-            <select id="payMember" onchange="renderPayMonths()" required></select>
-            <div id="payMemberLockHint" style="display:none; font-size:0.78rem; color:var(--primary-dark); margin-top:4px; font-weight:600;">
-              Terkunci sesuai akun login Anda demi privasi.
+          <div class="grid-2" style="gap:12px;">
+            <div class="form-row">
+              <label for="payMember">1. Nama Anggota</label>
+              <select id="payMember" onchange="renderPayMonths()" required></select>
+              <div id="payMemberLockHint" style="display:none; font-size:0.78rem; color:var(--primary-dark); margin-top:4px; font-weight:600;">
+                Terkunci sesuai akun login Anda demi privasi.
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="payYear">Tahun Buku Iuran</label>
+              <select id="payYear" onchange="renderPayMonths()"></select>
             </div>
           </div>
 
@@ -933,12 +991,37 @@
 
   <!-- TAB 5: MANAJEMEN AKUN WA & KODE AKSES (BENDAHARA & OPERATOR) -->
   <section id="panel-akses-wa" class="panel">
+    <!-- KARTU KEAMANAN KHUSUS PENGELOLA YANG SEDANG LOGIN -->
+    <div class="card" style="background:linear-gradient(135deg, #fffbeb, #ffffff); border-color:#fcd34d;">
+      <h2 style="margin-bottom:4px; color:#92400e;">Keamanan Akun Pengelola &amp; Ganti Kode Akses Pribadi</h2>
+      <p style="margin:0 0 14px; font-size:0.86rem; color:var(--muted);">
+        Untuk mencegah penyalahgunaan pengeditan data, akun <strong>Bendahara</strong> dan <strong>Operator</strong> tidak dapat didaftarkan ulang dari halaman login publik dan tidak otomatis terisi saat mengetik nomor WA. Silakan atur <strong>Kode Akses Khusus</strong> dan <strong>PIN Pemulihan 6 Digit</strong> Anda sendiri di bawah ini.
+      </p>
+      <form onsubmit="handleUpdateOwnAdminSecurity(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; align-items:end;">
+        <div>
+          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Nomor WhatsApp Pengelola</label>
+          <input type="text" id="ownAdminWa" required style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Kode Akses Khusus Baru (Min. 8 Karakter)</label>
+          <input type="text" id="ownAdminCode" minlength="8" required style="width:100%; text-transform:uppercase; font-weight:700;" />
+        </div>
+        <div>
+          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">PIN Pemulihan Lupa Kode (6 Digit Angka)</label>
+          <input type="text" id="ownAdminPin" pattern="[0-9]{6}" maxlength="6" placeholder="6 digit angka" required style="width:100%; font-weight:700;" />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Perubahan Keamanan</button>
+        </div>
+      </form>
+    </div>
+
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
         <div>
           <h2 style="margin-bottom:4px;">Manajemen Akun WhatsApp &amp; Kode Akses Anggota</h2>
           <p style="margin:0; font-size:0.86rem; color:var(--muted);">
-            Khusus <strong>Bendahara</strong> &amp; <strong>Operator (Ida Faridlah - No. 30)</strong>. Anda dapat melihat kode akses anggota yang sudah mendaftar atau membuatkan/mereset kode secara langsung.
+            Khusus <strong>Bendahara</strong> &amp; <strong>Operator (Ida Faridlah - No. 30)</strong>. Anda dapat memantau nomor WhatsApp dan kode akses anggota biasa, sedangkan kode pengelola lain disamarkan demi keamanan bersama.
           </p>
         </div>
       </div>
@@ -992,19 +1075,40 @@
 
 <script>
   const FEE = 100000;
+  const START_YEAR = 2026;
+  function getAvailableYears() {
+    const currentSysYear = new Date().getFullYear();
+    const maxYear = Math.max(2030, currentSysYear + 1);
+    const yrs = [];
+    for (let y = START_YEAR; y <= maxYear; y++) yrs.push(y);
+    return yrs;
+  }
+  const SUPPORTED_YEARS = getAvailableYears();
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Juni", "Juli", "Agus", "Sep", "Okt", "Nov", "Des"];
   const MONTH_FULL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-  const STORAGE_KEY = "mkps_smp_garut_iuran_2026_v1";
+  const STORAGE_KEY_PREFIX = "mkps_smp_garut_iuran_v2_";
   const LOG_KEY = "mkps_smp_garut_log_2026_v1";
-  const ACCOUNTS_KEY = "mkps_smp_garut_accounts_2026_v1";
+  const ACCOUNTS_KEY = "mkps_smp_garut_accounts_2026_v2";
   const SESSION_KEY = "mkps_smp_garut_session_2026_v1";
+  const CASH_KEY = "mkps_smp_garut_kas_2026_v1";
 
-  // Kode urut pengelola dengan hak akses penuh (Bendahara & Operator Ida Faridlah No. 30)
+  // Kode khusus unik & PIN pemulihan 6 digit untuk Bendahara & Operator agar tidak mudah ditebak
   const PRIVILEGED_ROLES = {
-    2:  { role: "admin", label: "Bendahara Kas", defaultWa: "081320000002", defaultCode: "BD-MKPS02" },
-    7:  { role: "admin", label: "Bendahara Umum", defaultWa: "08532261407",  defaultCode: "BD-MKPS07" },
-    30: { role: "admin", label: "Operator Sistem", defaultWa: "081323023872", defaultCode: "OP-MKPS30" }
+    2:  { role: "admin", label: "Bendahara Kas",   defaultWa: "081320000002", defaultCode: "BD02-5T3L-7V8H", defaultPin: "202602" },
+    7:  { role: "admin", label: "Bendahara Umum",  defaultWa: "08532261407",  defaultCode: "BD07-8R4W-6N9Q", defaultPin: "202607" },
+    30: { role: "admin", label: "Operator Sistem", defaultWa: "081323023872", defaultCode: "OP30-9X7K-4M2P", defaultPin: "202630" }
   };
+
+  const INITIAL_CASH_LEDGER = [
+    {
+      id: "KAS-2026-001",
+      tanggal: "2026-11-30",
+      jenis: "masuk",
+      uraian: "Saldo Akhir Kas MKPS per 30 November 2026 (Laporan Bendahara Puspa Puspitasari)",
+      nominal: 52672800,
+      oleh: "Saldo Awal Terverifikasi"
+    }
+  ];
 
   const INITIAL_MEMBERS = [
     { no: 1,  nama: "Dr. H. Darwis, M.Pd.",                 status: "VVVVV       ".split("") },
@@ -1048,24 +1152,79 @@
     { no: 39, nama: "Lisda Qodariyah, M.Pd.",               status: "VVVVVVVVVVV ".split("") }
   ];
 
-  let members = loadMembers();
+  let membersByYear = {};
+  SUPPORTED_YEARS.forEach(y => { membersByYear[y] = loadMembersForYear(y); });
+  let members = membersByYear[START_YEAR];
   let paymentLogs = loadLogs();
   let accounts = loadAccounts();
+  let cashLedger = loadCashLedger();
   let currentUser = loadSession(); // { memberNo, nama, wa, code, role, roleLabel }
   let currentProof = null; // { name, type, dataUrl }
   let lastVerifiedReceipt = null;
   const IS_GAS_ENV = typeof google !== "undefined" && google.script && google.script.run;
 
-  // Tempel URL Web App Google Apps Script Anda di bawah ini jika aplikasi di-host di GitHub Pages
+  // Tempel URL Web App Google Apps Script Anda di bawah ini jika aplikasi di-host di GitHub Pages / Vercel
   // Contoh: "https://script.google.com/macros/s/AKfycby3xpVwlVz0wfhPdQL6KAiGtno0VWG1SxlkkMNRo0ffUzVxocTpmXEC1SN7DvTzftw7tQ/exec"
   const GAS_WEBAPP_URL = "";
+
+  function getSelectedYear() {
+    const el = document.getElementById("activeYear");
+    return el ? parseInt(el.value, 10) : 2026;
+  }
+
+  function getMembersOfYear(yr) {
+    const y = Number(yr) || START_YEAR;
+    if (!membersByYear[y]) {
+      membersByYear[y] = loadMembersForYear(y);
+    }
+    return membersByYear[y];
+  }
+
+  function populateYearSelectors() {
+    const yrs = getAvailableYears();
+    const sysYr = new Date().getFullYear();
+    const activeSel = document.getElementById("activeYear");
+    const paySel = document.getElementById("payYear");
+
+    const optionsHtml = yrs.map(y => {
+      let tag = "";
+      if (y === sysYr) tag = " (Tahun Berjalan)";
+      else if (y < sysYr) tag = " (Arsip)";
+      return `<option value="${y}">${y}${tag}</option>`;
+    }).join("");
+
+    const defaultYr = yrs.includes(sysYr) ? String(sysYr) : String(START_YEAR);
+    if (activeSel) {
+      const prev = activeSel.value;
+      activeSel.innerHTML = optionsHtml;
+      activeSel.value = (prev && yrs.includes(Number(prev))) ? prev : defaultYr;
+    }
+    if (paySel) {
+      const prevPay = paySel.value;
+      paySel.innerHTML = yrs.map(y => `<option value="${y}">Tahun ${y}</option>`).join("");
+      paySel.value = (prevPay && yrs.includes(Number(prevPay))) ? prevPay : defaultYr;
+    }
+    const subEl = document.getElementById("headerSubtitle");
+    if (subEl) {
+      subEl.innerHTML = `Tahun Buku ${yrs[0]} &ndash; ${yrs[yrs.length - 1]}+ &bull; Iuran Wajib Rp 100.000 / Bulan &bull; Sistem Privat &amp; Terintegrasi`;
+    }
+  }
+
+  function onYearChange() {
+    const yr = getSelectedYear();
+    members = getMembersOfYear(yr);
+    const payYearEl = document.getElementById("payYear");
+    if (payYearEl) payYearEl.value = String(yr);
+    renderPayMonths();
+    renderAll();
+  }
 
   function setSyncStatus(text, isBusy = false) {
     const el = document.getElementById("syncStatusText");
     if (el) el.textContent = (isBusy ? "⏳ " : "☁️ ") + text;
   }
 
-  /* Helper panggilan API universal: mendukung Google Apps Script Native maupun GitHub Pages (fetch) */
+  /* Helper panggilan API universal: mendukung Google Apps Script Native maupun GitHub Pages / Vercel (fetch) */
   function callBackendApi(action, payload = null, onSuccess = null, onError = null) {
     if (IS_GAS_ENV) {
       const runner = google.script.run
@@ -1073,8 +1232,9 @@
         .withFailureHandler(err => { if (onError) onError(err); });
       if (action === "getInitialData") runner.apiGetInitialData();
       else if (action === "saveAccount") runner.apiSaveAccount(payload);
-      else if (action === "updateMemberCell") runner.apiUpdateMemberCell(payload.memberNo, payload.monthIdx, payload.newSymbol);
+      else if (action === "updateMemberCell") runner.apiUpdateMemberCell(payload.year, payload.memberNo, payload.monthIdx, payload.newSymbol);
       else if (action === "submitPayment") runner.apiSubmitPayment(payload);
+      else if (action === "saveCashLedger") runner.apiSaveCashLedger(payload);
       else if (action === "resetAllData") runner.apiResetAllData();
       return;
     }
@@ -1098,7 +1258,7 @@
     return IS_GAS_ENV || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.startsWith("https://script.google.com/"));
   }
 
-  /* Sinkronisasi dua arah dengan Google Sheets (via Apps Script Native atau GitHub Pages Fetch) */
+  /* Sinkronisasi dua arah dengan Google Sheets (2026 - 2030+) */
   function syncFromGoogleSheets(silent = false) {
     if (!hasCloudConnection()) {
       setSyncStatus("Mode Vercel / Browser Lokal (Isi GAS_WEBAPP_URL untuk Sync Sheets)");
@@ -1110,10 +1270,25 @@
       null,
       res => {
         if (res && res.ok) {
-          members = res.members;
+          if (res.membersByYear) {
+            Object.keys(res.membersByYear).forEach(yrKey => {
+              const yNum = Number(yrKey);
+              if (res.membersByYear[yrKey]) {
+                membersByYear[yNum] = res.membersByYear[yrKey];
+                saveMembersForYear(yNum);
+              }
+            });
+          } else if (res.members) {
+            membersByYear[2026] = res.members;
+            saveMembersForYear(2026);
+          }
+          members = getMembersOfYear(getSelectedYear());
           accounts = Object.assign(loadAccounts(), res.accounts || {});
           paymentLogs = res.logs || [];
-          saveMembers();
+          if (Array.isArray(res.cashLedger) && res.cashLedger.length > 0) {
+            cashLedger = res.cashLedger;
+            saveCashLedger();
+          }
           saveAccounts();
           saveLogs();
           populateMemberSelect();
@@ -1123,7 +1298,8 @@
             renderSessionHistory();
             renderAll();
           }
-          setSyncStatus("Terhubung: Google Sheets MKPS 2026");
+          const yrs = getAvailableYears();
+          setSyncStatus(`Terhubung: Google Sheets MKPS ${yrs[0]}-${yrs[yrs.length - 1]}`);
         }
       },
       err => {
@@ -1133,25 +1309,53 @@
     );
   }
 
-  function loadMembers() {
+  function createEmptyYearMembers() {
+    return INITIAL_MEMBERS.map(m => ({
+      no: m.no,
+      nama: m.nama,
+      status: Array(12).fill(" ")
+    }));
+  }
+
+  function loadMembersForYear(yr) {
+    const key = STORAGE_KEY_PREFIX + yr;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(key);
       if (saved) {
         const parsed = JSON.parse(saved);
-        // Sinkronisasi pembaruan rekap bendahara: Dede Sudjadi (No. 10) bulan Juli (index 6) Lunas (V)
-        const dede = parsed.find(m => m.no === 10);
-        if (dede && dede.status && dede.status[6] === " ") {
-          dede.status[6] = "V";
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        if (yr === 2026) {
+          const dede = parsed.find(m => m.no === 10);
+          if (dede && dede.status && dede.status[6] === " ") {
+            dede.status[6] = "V";
+            localStorage.setItem(key, JSON.stringify(parsed));
+          }
         }
         return parsed;
       }
+      // Migrasi otomatis data 2026 lama jika ada
+      if (yr === 2026) {
+        const legacy = localStorage.getItem("mkps_smp_garut_iuran_2026_v1");
+        if (legacy) {
+          const parsedLegacy = JSON.parse(legacy);
+          const dede = parsedLegacy.find(m => m.no === 10);
+          if (dede && dede.status && dede.status[6] === " ") dede.status[6] = "V";
+          localStorage.setItem(key, JSON.stringify(parsedLegacy));
+          return parsedLegacy;
+        }
+      }
     } catch (e) {}
-    return JSON.parse(JSON.stringify(INITIAL_MEMBERS));
+    return yr === 2026 ? JSON.parse(JSON.stringify(INITIAL_MEMBERS)) : createEmptyYearMembers();
+  }
+
+  function saveMembersForYear(yr) {
+    const targetYr = Number(yr) || getSelectedYear();
+    try {
+      localStorage.setItem(STORAGE_KEY_PREFIX + targetYr, JSON.stringify(getMembersOfYear(targetYr)));
+    } catch (e) {}
   }
 
   function saveMembers() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(members)); } catch (e) {}
+    saveMembersForYear(getSelectedYear());
   }
 
   function loadLogs() {
@@ -1166,15 +1370,191 @@
     try { localStorage.setItem(LOG_KEY, JSON.stringify(paymentLogs)); } catch (e) {}
   }
 
+  function loadCashLedger() {
+    try {
+      const saved = localStorage.getItem(CASH_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(INITIAL_CASH_LEDGER));
+  }
+
+  function saveCashLedger() {
+    try { localStorage.setItem(CASH_KEY, JSON.stringify(cashLedger)); } catch (e) {}
+  }
+
+  function computeCashSummary() {
+    let totalMasuk = 0;
+    let totalKeluar = 0;
+    cashLedger.forEach(item => {
+      const nom = Number(item.nominal || 0);
+      if (item.jenis === "keluar") totalKeluar += nom;
+      else totalMasuk += nom;
+    });
+    return {
+      totalMasuk,
+      totalKeluar,
+      saldoAkhir: totalMasuk - totalKeluar
+    };
+  }
+
+  function submitCashEntry(e) {
+    e.preventDefault();
+    if (!currentUser || currentUser.role !== "admin") return;
+    const tanggal = document.getElementById("cashDate").value;
+    const jenis = document.getElementById("cashType").value;
+    const uraian = (document.getElementById("cashDesc").value || "").trim();
+    const nominal = Number(document.getElementById("cashAmount").value || 0);
+    if (!tanggal || !uraian || nominal <= 0) return;
+
+    const entry = {
+      id: "KAS-" + Date.now(),
+      tanggal,
+      jenis,
+      uraian,
+      nominal,
+      oleh: `${currentUser.nama} (${currentUser.roleLabel})`
+    };
+    cashLedger.push(entry);
+    saveCashLedger();
+
+    document.getElementById("cashDesc").value = "";
+    document.getElementById("cashAmount").value = "";
+
+    if (hasCloudConnection()) {
+      setSyncStatus("Menyimpan mutasi kas ke Sheets...", true);
+      callBackendApi(
+        "saveCashLedger",
+        cashLedger,
+        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026-2030"),
+        () => setSyncStatus("Tersimpan Lokal (Gagal Sync Sheets)")
+      );
+    }
+    renderAll();
+    showToast(`Mutasi kas (${jenis === "masuk" ? "Pemasukan" : "Pengeluaran"}) berhasil dicatat.`);
+  }
+
+  function deleteCashEntry(id) {
+    if (!currentUser || currentUser.role !== "admin") return;
+    const item = cashLedger.find(x => x.id === id);
+    if (!item) return;
+    openModal({
+      title: "Hapus Catatan Mutasi Kas",
+      message: `Hapus transaksi "${item.uraian}" sebesar ${fmtRp(item.nominal)} dari Buku Kas?`,
+      confirmText: "Ya, Hapus",
+      cancelText: "Batal",
+      isDanger: true,
+      onConfirm: () => {
+        cashLedger = cashLedger.filter(x => x.id !== id);
+        saveCashLedger();
+        if (hasCloudConnection()) {
+          callBackendApi("saveCashLedger", cashLedger);
+        }
+        renderAll();
+        showToast("Catatan kas berhasil dihapus.");
+      }
+    });
+  }
+
+  function buildCashLedgerTableHtml(allowDelete) {
+    let running = 0;
+    const rows = cashLedger.map((item, idx) => {
+      const nom = Number(item.nominal || 0);
+      const isMasuk = item.jenis !== "keluar";
+      running += isMasuk ? nom : -nom;
+      const tglFmt = item.tanggal
+        ? new Date(item.tanggal + "T00:00:00").toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
+        : "-";
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${tglFmt}</td>
+          <td><span class="badge ${isMasuk ? 'b-v' : 'b-l'}">${isMasuk ? 'Pemasukan' : 'Pengeluaran'}</span></td>
+          <td style="white-space:normal; min-width:220px;">${item.uraian}<div style="font-size:0.75rem; color:var(--muted);">Oleh: ${item.oleh || "-"}</div></td>
+          <td class="num" style="color:var(--success); font-weight:600;">${isMasuk ? fmtRp(nom) : "-"}</td>
+          <td class="num" style="color:var(--danger); font-weight:600;">${!isMasuk ? fmtRp(nom) : "-"}</td>
+          <td class="num"><strong>${fmtRp(running)}</strong></td>
+          ${allowDelete ? `<td class="ctr"><button type="button" class="btn btn-outline btn-sm" onclick="deleteCashEntry('${item.id}')">Hapus</button></td>` : ""}
+        </tr>
+      `;
+    }).join("");
+
+    const summary = computeCashSummary();
+    return `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tanggal</th>
+              <th>Jenis</th>
+              <th>Uraian Transaksi</th>
+              <th class="num">Pemasukan</th>
+              <th class="num">Pengeluaran</th>
+              <th class="num">Saldo</th>
+              ${allowDelete ? '<th class="ctr">Aksi</th>' : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || `<tr><td colspan="${allowDelete ? 8 : 7}" class="ctr">Belum ada catatan mutasi kas.</td></tr>`}
+          </tbody>
+          <tfoot>
+            <tr style="background:var(--primary-soft); font-weight:700;">
+              <td colspan="4">TOTAL MUTASI &amp; SALDO AKHIR KAS KOPERASI</td>
+              <td class="num" style="color:var(--success);">${fmtRp(summary.totalMasuk)}</td>
+              <td class="num" style="color:var(--danger);">${fmtRp(summary.totalKeluar)}</td>
+              <td class="num" style="color:var(--primary-dark);">${fmtRp(summary.saldoAkhir)}</td>
+              ${allowDelete ? '<td></td>' : ''}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderCashSections() {
+    const summary = computeCashSummary();
+    const liveValEl = document.getElementById("cashLiveBalanceValue");
+    if (liveValEl) liveValEl.textContent = fmtRp(summary.saldoAkhir);
+
+    const adminWrap = document.getElementById("adminCashLedgerWrap");
+    if (adminWrap) adminWrap.innerHTML = buildCashLedgerTableHtml(true);
+
+    const memberWrap = document.getElementById("memberCashReadOnlySection");
+    if (memberWrap) {
+      memberWrap.innerHTML = `
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+            <div>
+              <span class="badge b-ok">TRANSPARANSI KEUANGAN KOPERASI (MODE BACA-SAJA)</span>
+              <h3 style="margin:6px 0 2px;">Laporan Saldo Terkini, Pemasukan &amp; Pengeluaran Kas MKPS</h3>
+              <p style="margin:0; font-size:0.84rem; color:var(--muted);">
+                Diperbarui langsung oleh Bendahara Umum (Imas Komariah) &amp; Operator Sistem. Seluruh anggota dapat memantau posisi kas secara transparan.
+              </p>
+            </div>
+            <div style="background:var(--primary-soft); border:1px solid #6ee7b7; padding:10px 16px; border-radius:10px; text-align:right;">
+              <div style="font-size:0.75rem; font-weight:700; color:var(--primary-dark);">SALDO AKHIR KAS TERKINI</div>
+              <div style="font-size:1.35rem; font-weight:800; color:var(--primary-dark);">${fmtRp(summary.saldoAkhir)}</div>
+            </div>
+          </div>
+          ${buildCashLedgerTableHtml(false)}
+        </div>
+      `;
+    }
+  }
+
   function fmtRp(n) {
     return "Rp " + Number(n || 0).toLocaleString("id-ID");
   }
 
   function getAutoCutoffMonth() {
     const now = new Date();
-    const yr = now.getFullYear();
-    if (yr < 2026) return 1;
-    if (yr > 2026) return 12;
+    const sysYr = now.getFullYear();
+    const selYr = getSelectedYear();
+    if (sysYr < selYr) return 1;
+    if (sysYr > selYr) return 12;
     return now.getMonth() + 1;
   }
 
@@ -1205,9 +1585,10 @@
     const clockEl = document.getElementById("liveClock");
     if (clockEl) clockEl.textContent = str + " WIB";
     const cutoff = getActiveCutoff();
+    const selYr = getSelectedYear();
     const cutoffEl = document.getElementById("activeCutoffLabel");
     if (cutoffEl) {
-      cutoffEl.textContent = "Periode cek: Jan - " + MONTH_FULL[cutoff - 1] + " 2026 (" + cutoff + " bln)";
+      cutoffEl.textContent = "Periode cek: Jan - " + MONTH_FULL[cutoff - 1] + " " + selYr + " (" + cutoff + " bln)";
     }
   }
 
@@ -1256,8 +1637,124 @@
       previewBox.title = "";
       previewBox.innerHTML = `Terpilih: <strong>No. ${m.no} &mdash; ${m.nama}</strong> &#10003;`;
     }
-    if (waInput) waInput.focus();
+    syncRegisterExistingAccountState(m.no);
+    const acc = accounts[m.no];
+    if (!acc && waInput) waInput.focus();
     showToast("Nama lengkap " + cleanName + " berhasil diisikan.");
+  }
+
+  function syncRegisterExistingAccountState(memberNo) {
+    const box = document.getElementById("alreadyRegisteredBox");
+    const waInput = document.getElementById("regWaNumber");
+    const waHint = document.getElementById("regWaHint");
+    const submitBtn = document.getElementById("btnSubmitRegister");
+    if (!box || !waInput) return;
+
+    const acc = accounts[memberNo];
+    const priv = PRIVILEGED_ROLES[memberNo];
+    const m = members.find(x => x.no === memberNo);
+
+    if (priv) {
+      box.style.display = "block";
+      box.style.background = "#fffbeb";
+      box.style.borderColor = "#fcd34d";
+      box.innerHTML = `
+        <div style="font-size:0.84rem; color:#92400e;">
+          <strong>Akun Pengelola Terproteksi (${priv.label}):</strong> Akun atas nama <strong>${m ? m.nama : ""}</strong> memiliki hak akses pengeditan kas &amp; rekap seluruh anggota. Demi keamanan, pendaftaran ulang lewat jalur publik dinonaktifkan. Silakan gunakan tab <em>Masuk</em> atau fitur <em>Lupa Kode Akses Pengurus</em>.
+        </div>
+      `;
+      waInput.value = "";
+      waInput.disabled = true;
+      if (submitBtn) submitBtn.disabled = true;
+      return;
+    }
+
+    waInput.disabled = false;
+    if (submitBtn) submitBtn.disabled = false;
+
+    if (acc) {
+      waInput.value = acc.wa;
+      box.style.display = "block";
+      box.style.background = "var(--primary-soft)";
+      box.style.borderColor = "#34d399";
+      box.innerHTML = `
+        <div style="font-size:0.84rem; color:var(--primary-dark);">
+          <strong>Akun Sudah Terdaftar!</strong> Nomor WhatsApp <code>${acc.wa}</code> dan Kode Akses <code>${acc.code}</code> otomatis dimunculkan tanpa perlu mengetik ulang.
+        </div>
+        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="quickLoginFromRegister(${memberNo})">
+            Langsung Masuk dengan Akun Ini
+          </button>
+          <span style="font-size:0.78rem; color:var(--muted); align-self:center;">Atau ubah nomor di bawah jika ganti nomor WA.</span>
+        </div>
+      `;
+      if (waHint) waHint.textContent = "Nomor WA lama otomatis tampil. Klik 'Langsung Masuk' di atas, atau tekan tombol hijau di bawah jika ingin memperbarui nomor WA.";
+      if (submitBtn) submitBtn.textContent = "Perbarui Nomor WA & Buat Kode Baru";
+    } else {
+      box.style.display = "none";
+      waInput.value = "";
+      if (waHint) waHint.textContent = "Sistem akan men-generate Kode Akses Unik secara otomatis, menyimpannya ke akun Anda, dan membalas kode tersebut untuk langsung masuk.";
+      if (submitBtn) submitBtn.textContent = "Daftarkan Nomor WA & Generate Kode Akses";
+    }
+  }
+
+  function onRegSelectChanged() {
+    const sel = document.getElementById("regMemberNo");
+    if (!sel) return;
+    syncRegisterExistingAccountState(parseInt(sel.value, 10));
+  }
+
+  function quickLoginFromRegister(memberNo) {
+    const acc = accounts[memberNo];
+    const m = members.find(x => x.no === memberNo);
+    const priv = PRIVILEGED_ROLES[memberNo];
+    if (!acc || !m || priv) return;
+    saveSession({
+      memberNo,
+      nama: m.nama,
+      wa: acc.wa,
+      code: acc.code,
+      role: "member",
+      roleLabel: "Anggota Privat"
+    });
+    applyAuthState();
+    showToast("Berhasil masuk otomatis sebagai " + m.nama);
+  }
+
+  /* Auto-fill kode akses khusus anggota biasa saat mengetik nomor WhatsApp di form Login */
+  function autoSyncLoginCode() {
+    const waInput = normalizeWa(document.getElementById("loginWa").value);
+    const codeInput = document.getElementById("loginCode");
+    const hint = document.getElementById("loginAutoHint");
+    if (!codeInput || !hint) return;
+
+    if (waInput.length < 10) {
+      hint.style.display = "none";
+      return;
+    }
+
+    const matched = Object.values(accounts).find(a => a.wa === waInput);
+    if (!matched) {
+      hint.style.display = "none";
+      return;
+    }
+
+    const priv = PRIVILEGED_ROLES[matched.memberNo];
+    const m = members.find(x => x.no === matched.memberNo);
+    if (priv) {
+      // Demi keamanan tinggi, akun Bendahara & Operator tidak diisi otomatis kodenya
+      hint.style.display = "block";
+      hint.style.background = "#fffbeb";
+      hint.style.color = "#92400e";
+      hint.textContent = `Terdeteksi akun terproteksi (${priv.label}). Silakan ketik Kode Akses Khusus Anda secara manual.`;
+      return;
+    }
+
+    codeInput.value = matched.code;
+    hint.style.display = "block";
+    hint.style.background = "var(--primary-soft)";
+    hint.style.color = "var(--primary-dark)";
+    hint.textContent = `Tersinkronisasi otomatis: ${m ? m.nama : "Anggota"} (Kode akses sudah diisi, silakan klik Masuk).`;
   }
 
   function previewMatchedMember() {
@@ -1273,6 +1770,7 @@
       previewBox.style.cursor = "default";
       previewBox.onclick = null;
       previewBox.innerHTML = "Ketik nama Anda tanpa gelar; sistem akan mencocokkan otomatis dengan daftar resmi 39 anggota MKPS SMP Garut.";
+      document.getElementById("alreadyRegisteredBox").style.display = "none";
       return;
     }
 
@@ -1296,6 +1794,7 @@
 
     if (bestMatch && bestScore >= 20) {
       sel.value = String(bestMatch.no);
+      syncRegisterExistingAccountState(bestMatch.no);
       previewBox.style.background = "var(--primary-soft)";
       previewBox.style.borderColor = "#86efac";
       previewBox.style.color = "var(--primary-dark)";
@@ -1333,20 +1832,24 @@
   function loadAccounts() {
     let saved = {};
     try {
-      const raw = localStorage.getItem(ACCOUNTS_KEY);
+      const raw = localStorage.getItem(ACCOUNTS_KEY) || localStorage.getItem("mkps_smp_garut_accounts_2026_v1");
       if (raw) saved = JSON.parse(raw);
     } catch (e) {}
-    // Pastikan Bendahara & Operator (No. 30 Ida Faridlah) selalu memiliki akun aktif
+    // Pastikan Bendahara & Operator (No. 30 Ida Faridlah) memiliki kode khusus unik & PIN pemulihan 6 digit
     Object.keys(PRIVILEGED_ROLES).forEach(noStr => {
       const no = parseInt(noStr, 10);
       const cfg = PRIVILEGED_ROLES[no];
-      if (!saved[no] || (no === 30 && saved[no].wa === "081320000030")) {
+      const legacyWeakCodes = ["BD-MKPS02", "BD-MKPS07", "OP-MKPS30"];
+      if (!saved[no] || legacyWeakCodes.includes(saved[no].code)) {
         saved[no] = {
           memberNo: no,
-          wa: cfg.defaultWa,
+          wa: (saved[no] && saved[no].wa && saved[no].wa !== "081320000030") ? saved[no].wa : cfg.defaultWa,
           code: cfg.defaultCode,
-          registeredAt: "Sistem Default"
+          pin: cfg.defaultPin,
+          registeredAt: "Sistem Keamanan Khusus"
         };
+      } else if (!saved[no].pin) {
+        saved[no].pin = cfg.defaultPin;
       }
     });
     try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(saved)); } catch (e) {}
@@ -1403,6 +1906,15 @@
     const m = members.find(x => x.no === memberNo);
     if (!m) return;
 
+    if (PRIVILEGED_ROLES[memberNo]) {
+      openModal({
+        title: "Akun Pengelola Terproteksi",
+        message: "Akun Bendahara dan Operator dilindungi keamanan khusus dan tidak dapat didaftarkan ulang melalui formulir publik. Gunakan menu 'Lupa Kode Akses Bendahara / Operator' pada halaman Masuk jika lupa kode.",
+        confirmText: "Mengerti"
+      });
+      return;
+    }
+
     if (rawNameNoTitle.length < 3) {
       openModal({
         title: "Nama Belum Lengkap",
@@ -1433,8 +1945,7 @@
       return;
     }
 
-    const priv = PRIVILEGED_ROLES[memberNo];
-    const generatedCode = priv ? priv.defaultCode : generateMemberCode(memberNo);
+    const generatedCode = generateMemberCode(memberNo);
 
     accounts[memberNo] = {
       memberNo,
@@ -1450,7 +1961,7 @@
       callBackendApi(
         "saveAccount",
         accounts[memberNo],
-        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026"),
+        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026-2030"),
         () => setSyncStatus("Tersimpan Lokal (Gagal Sync Sheets)")
       );
     }
@@ -1500,8 +2011,8 @@
         nama: m.nama,
         wa: waNorm,
         code: generatedCode,
-        role: priv ? "admin" : "member",
-        roleLabel: priv ? priv.label : "Anggota Privat"
+        role: "member",
+        roleLabel: "Anggota Privat"
       });
       applyAuthState();
       showToast("Selamat datang, " + m.nama);
@@ -1509,6 +2020,127 @@
     actions.appendChild(loginNowBtn);
     actions.appendChild(enterBtn);
     modal.classList.add("open");
+  }
+
+  /* Pemulihan Darurat & Penggantian Kode Khusus Bendahara / Operator */
+  function openAdminRecoveryModal() {
+    const modal = document.getElementById("customModal");
+    document.getElementById("modalTitle").textContent = "Pemulihan Kode Akses Bendahara / Operator";
+    document.getElementById("modalBody").innerHTML = `
+      <p style="margin-top:0; font-size:0.86rem; color:var(--muted);">
+        Khusus <strong>Imas Komariah (No. 7)</strong>, <strong>Puspa Puspitasari (No. 2)</strong>, dan <strong>Ida Faridlah (No. 30)</strong>. Pilih akun Anda dan masukkan <strong>PIN Pemulihan 6 Digit</strong> untuk membuat kode akses baru seketika.
+      </p>
+      <div class="form-row">
+        <label style="font-size:0.82rem;">Pilih Akun Pengelola</label>
+        <select id="recAdminNo" style="width:100%;">
+          <option value="7">7. Imas Komariah, S.Pd., M.Pd. (Bendahara Umum)</option>
+          <option value="30">30. Ida Faridlah, S.Ag., M.Ag. (Operator Sistem)</option>
+          <option value="2">2. Puspa Puspitasari, S.Pd., M.Pd. (Bendahara Kas)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label style="font-size:0.82rem;">PIN Pemulihan (6 Digit Angka)</label>
+        <input type="text" id="recAdminPin" maxlength="6" placeholder="Masukkan 6 digit PIN pemulihan" style="width:100%;" />
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <label style="font-size:0.82rem;">Buat Kode Akses Baru Anda (Min. 8 Karakter)</label>
+        <input type="text" id="recAdminNewCode" minlength="8" placeholder="Contoh: IMAS-MKPS-2026" style="width:100%; text-transform:uppercase;" />
+      </div>
+    `;
+    const actions = document.getElementById("modalActions");
+    actions.innerHTML = "";
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn btn-outline";
+    cancelBtn.textContent = "Batal";
+    cancelBtn.onclick = closeModal;
+
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "btn btn-primary";
+    resetBtn.textContent = "Verifikasi PIN & Ganti Kode";
+    resetBtn.onclick = () => {
+      const no = parseInt(document.getElementById("recAdminNo").value, 10);
+      const pinInput = (document.getElementById("recAdminPin").value || "").trim();
+      const newCode = (document.getElementById("recAdminNewCode").value || "").trim().toUpperCase();
+      const acc = accounts[no];
+      const priv = PRIVILEGED_ROLES[no];
+      if (!acc || !priv) return;
+
+      const validPin = acc.pin || priv.defaultPin;
+      if (pinInput !== validPin) {
+        showToast("PIN Pemulihan 6 digit tidak sesuai!");
+        return;
+      }
+      if (newCode.length < 8) {
+        showToast("Kode akses baru minimal 8 karakter.");
+        return;
+      }
+
+      acc.code = newCode;
+      acc.registeredAt = "Dipulihkan: " + new Date().toLocaleString("id-ID");
+      saveAccounts();
+      if (hasCloudConnection()) {
+        callBackendApi("saveAccount", acc);
+      }
+
+      document.getElementById("loginWa").value = acc.wa;
+      document.getElementById("loginCode").value = newCode;
+      closeModal();
+      showToast("Kode akses baru berhasil disimpan dan diisikan ke form Masuk!");
+    };
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(resetBtn);
+    modal.classList.add("open");
+  }
+
+  function handleUpdateOwnAdminSecurity(e) {
+    e.preventDefault();
+    if (!currentUser || currentUser.role !== "admin") return;
+    const acc = accounts[currentUser.memberNo];
+    if (!acc) return;
+
+    const newWa = normalizeWa(document.getElementById("ownAdminWa").value);
+    const newCode = (document.getElementById("ownAdminCode").value || "").trim().toUpperCase();
+    const newPin = (document.getElementById("ownAdminPin").value || "").trim();
+
+    if (newWa.length < 10 || !newWa.startsWith("08")) {
+      showToast("Nomor WhatsApp tidak valid (harus diawali 08).");
+      return;
+    }
+    if (newCode.length < 8) {
+      showToast("Kode akses baru minimal 8 karakter.");
+      return;
+    }
+    if (!/^[0-9]{6}$/.test(newPin)) {
+      showToast("PIN Pemulihan harus tepat 6 digit angka.");
+      return;
+    }
+
+    acc.wa = newWa;
+    acc.code = newCode;
+    acc.pin = newPin;
+    acc.registeredAt = "Diperbarui Pengelola: " + new Date().toLocaleString("id-ID");
+    saveAccounts();
+
+    currentUser.wa = newWa;
+    currentUser.code = newCode;
+    saveSession(currentUser);
+
+    if (hasCloudConnection()) {
+      setSyncStatus("Menyimpan keamanan pengelola ke Sheets...", true);
+      callBackendApi(
+        "saveAccount",
+        acc,
+        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026-2030"),
+        () => setSyncStatus("Tersimpan Lokal (Gagal Sync Sheets)")
+      );
+    }
+
+    renderAccountsTable();
+    showToast("Kode Akses Khusus & PIN Pemulihan berhasil diperbarui!");
   }
 
   function handleLogin(e) {
@@ -1590,6 +2222,15 @@
     } else {
       paySel.disabled = false;
       lockHint.style.display = "none";
+      const ownAcc = accounts[currentUser.memberNo];
+      if (ownAcc) {
+        const waEl = document.getElementById("ownAdminWa");
+        const codeEl = document.getElementById("ownAdminCode");
+        const pinEl = document.getElementById("ownAdminPin");
+        if (waEl) waEl.value = ownAcc.wa || "";
+        if (codeEl) codeEl.value = ownAcc.code || "";
+        if (pinEl) pinEl.value = ownAcc.pin || (PRIVILEGED_ROLES[currentUser.memberNo]?.defaultPin || "");
+      }
       const firstAdminBtn = document.querySelector('.tab-btn[data-tab="dashboard"]');
       switchTab("dashboard", firstAdminBtn);
     }
@@ -1616,16 +2257,15 @@
       actions.appendChild(cancelBtn);
     }
 
-    const okBtn = document.createElement("button");
-    okBtn.type = "button";
-    okBtn.className = isDanger ? "btn btn-danger" : "btn btn-primary";
-    okBtn.textContent = confirmText;
-    okBtn.onclick = () => {
+    const confirmBtn = document.createElement("button");
+    confirmBtn.type = "button";
+    confirmBtn.className = isDanger ? "btn btn-danger" : "btn btn-primary";
+    confirmBtn.textContent = confirmText;
+    confirmBtn.onclick = () => {
       closeModal();
       if (typeof onConfirm === "function") onConfirm();
     };
-    actions.appendChild(okBtn);
-
+    actions.appendChild(confirmBtn);
     modal.classList.add("open");
   }
 
@@ -1633,12 +2273,14 @@
     document.getElementById("customModal").classList.remove("open");
   }
 
-  /* Tampilan Privat Khusus Anggota Biasa (Hanya menampilkan data dirinya sendiri) */
+  /* Tampilan Privat Khusus Anggota Biasa (Hanya menampilkan data dirinya sendiri untuk tahun terpilih) */
   function renderMemberPrivateProfile() {
     const container = document.getElementById("memberPrivateSummary");
     if (!container || !currentUser || currentUser.role === "admin") return;
 
-    const m = members.find(x => x.no === currentUser.memberNo);
+    const yr = getSelectedYear();
+    const yrMembers = getMembersOfYear(yr);
+    const m = yrMembers.find(x => x.no === currentUser.memberNo);
     if (!m) return;
 
     const cutoff = getActiveCutoff();
@@ -1658,6 +2300,16 @@
     const totalPaidRp = paidAll * FEE;
     const dueRp = dueMonths * FEE;
 
+    // Ringkasan lintas seluruh tahun aktif (2026 s.d. 2030+) agar anggota dapat memantau setiap tahun
+    const yearButtonsHtml = getAvailableYears().map(yItem => {
+      const cnt = (getMembersOfYear(yItem).find(x => x.no === m.no)?.status || []).filter(isPaidStatus).length;
+      return `
+        <button type="button" class="btn ${yr === yItem ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchActiveYearQuick(${yItem})">
+          ${yItem} (${cnt}/12)
+        </button>
+      `;
+    }).join("");
+
     const monthCards = MONTHS.map((mName, idx) => {
       const sym = m.status[idx];
       const isV = sym === "V";
@@ -1668,7 +2320,7 @@
       const color = isV ? "var(--success)" : (isL ? "#92400e" : "var(--muted)");
       return `
         <div style="background:${bg}; border:1px solid ${border}; border-radius:10px; padding:12px; text-align:center;">
-          <div style="font-size:0.8rem; font-weight:700; color:var(--text);">${MONTH_FULL[idx]}</div>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text);">${MONTH_FULL[idx]} ${yr}</div>
           <div style="font-size:0.88rem; font-weight:800; color:${color}; margin-top:4px;">${statusText}</div>
           <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">${isV ? "Rp 100.000" : "-"}</div>
         </div>
@@ -1679,42 +2331,46 @@
       <div class="card" style="background:linear-gradient(135deg, #f0fdf4, #ffffff); border-color:#bbf7d0;">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
           <div>
-            <span class="badge b-ok">AKUN PRIVAT ANGGOTA NO. ${m.no}</span>
+            <span class="badge b-ok">AKUN PRIVAT ANGGOTA NO. ${m.no} &bull; TAHUN BUKU ${yr}</span>
             <h2 style="margin:6px 0 2px;">${m.nama}</h2>
             <div style="font-size:0.86rem; color:var(--muted);">
               WhatsApp Terdaftar: <strong>${currentUser.wa}</strong> &bull; Kode Akses: <code>${currentUser.code}</code>
             </div>
+            <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <span style="font-size:0.78rem; font-weight:700; color:var(--primary-dark); margin-right:2px;">Pilih Tahun:</span>
+              ${yearButtonsHtml}
+            </div>
           </div>
           <button type="button" class="btn btn-primary" onclick="jumpToMemberSetor()">
-            Setor Iuran &amp; Konfirmasi WA Sekarang
+            Setor Iuran ${yr} &amp; Konfirmasi WA
           </button>
         </div>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-label">Total Iuran Anda (2026)</div>
+          <div class="kpi-label">Total Iuran Anda (${yr})</div>
           <div class="kpi-value">${fmtRp(totalPaidRp)}</div>
           <div class="kpi-sub">${paidAll} bulan lunas${lamAll > 0 ? ` (+ ${lamAll} tanda Λ)` : ""}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Status s.d. ${MONTH_FULL[cutoff - 1]} 2026</div>
+          <div class="kpi-label">Status s.d. ${MONTH_FULL[cutoff - 1]} ${yr}</div>
           <div class="kpi-value" style="color:${dueRp > 0 ? 'var(--danger)' : 'var(--success)'};">
             ${dueRp > 0 ? fmtRp(dueRp) : "LUNAS BERJALAN"}
           </div>
-          <div class="kpi-sub">${dueMonths > 0 ? `Kekurangan ${dueMonths} bulan berjalan` : `Tidak ada tunggakan s.d. ${MONTH_FULL[cutoff - 1]}`}</div>
+          <div class="kpi-sub">${dueMonths > 0 ? `Kekurangan ${dueMonths} bulan berjalan` : `Tidak ada tunggakan s.d. ${MONTH_FULL[cutoff - 1]} ${yr}`}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Sisa Kewajiban Setahun</div>
+          <div class="kpi-label">Sisa Kewajiban Tahun ${yr}</div>
           <div class="kpi-value">${fmtRp(Math.max(0, 12 - paidAll) * FEE)}</div>
           <div class="kpi-sub">Target tahunan 12 bulan = Rp 1.200.000</div>
         </div>
       </div>
 
       <div class="card">
-        <h3>Rincian Status Iuran Pribadi Anda (Januari &ndash; Desember 2026)</h3>
+        <h3>Rincian Status Iuran Pribadi Anda (Januari &ndash; Desember ${yr})</h3>
         <p style="font-size:0.86rem; color:var(--muted); margin-top:-6px;">
-          Informasi ini hanya tampil pada akun pribadi Anda, Bendahara, dan Operator MKPS.
+          Informasi ini hanya tampil pada akun pribadi Anda, Bendahara, dan Operator MKPS. Gunakan tombol Pilih Tahun di atas untuk berpindah antar tahun buku.
         </p>
         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(135px, 1fr)); gap:10px; margin-top:14px;">
           ${monthCards}
@@ -1723,7 +2379,16 @@
     `;
   }
 
+  function switchActiveYearQuick(yr) {
+    const sel = document.getElementById("activeYear");
+    if (sel) sel.value = String(yr);
+    onYearChange();
+  }
+
   function jumpToMemberSetor() {
+    const payYearEl = document.getElementById("payYear");
+    if (payYearEl) payYearEl.value = String(getSelectedYear());
+    renderPayMonths();
     const setorBtn = document.querySelector('.tab-btn[data-tab="setor"]');
     switchTab("setor", setorBtn);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1756,17 +2421,23 @@
         `;
       }
 
+      const isOtherAdmin = priv && currentUser && currentUser.memberNo !== m.no;
+      const displayedCode = isOtherAdmin ? "•••••••••••• (Terproteksi)" : acc.code;
+      const actionHtml = isOtherAdmin
+        ? `<span style="font-size:0.78rem; color:var(--muted);">Kode Pribadi Pengelola</span>`
+        : `
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyText('${acc.wa} | Kode: ${acc.code}', 'Info login ${m.nama} disalin')">Salin Info</button>
+            ${!priv ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminResetMemberCode(${m.no})">Reset Kode</button>` : ''}
+          `;
+
       return `
         <tr>
           <td>${m.no}</td>
           <td><strong>${m.nama}</strong></td>
           <td>${roleBadge}</td>
           <td><code>${acc.wa}</code></td>
-          <td><strong style="color:var(--primary-dark); letter-spacing:0.04em;">${acc.code}</strong></td>
-          <td class="ctr">
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyText('${acc.wa} | Kode: ${acc.code}', 'Info login ${m.nama} disalin')">Salin Info</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="adminResetMemberCode(${m.no})">Reset Kode</button>
-          </td>
+          <td><strong style="color:var(--primary-dark); letter-spacing:0.04em;">${displayedCode}</strong></td>
+          <td class="ctr">${actionHtml}</td>
         </tr>
       `;
     }).join("");
@@ -1807,6 +2478,8 @@
   }
 
   function renderDashboard() {
+    const yr = getSelectedYear();
+    const yrMembers = getMembersOfYear(yr);
     const cutoff = getActiveCutoff();
     const includeL = isIncludeLambda();
     let totalAllPaidMonths = 0;
@@ -1816,7 +2489,7 @@
 
     const dueList = [];
 
-    members.forEach(m => {
+    yrMembers.forEach(m => {
       let paidAll = 0;
       let paidCut = 0;
       let lamAll = 0;
@@ -1836,7 +2509,7 @@
       else dueList.push({ no: m.no, nama: m.nama, paidCut, lamAll, dueMonths });
     });
 
-    const targetCutoff = members.length * cutoff * FEE;
+    const targetCutoff = yrMembers.length * cutoff * FEE;
     const collectedAll = totalAllPaidMonths * FEE;
     const collectedCutoff = totalCutoffPaidMonths * FEE;
     const gapCutoff = Math.max(0, targetCutoff - collectedCutoff);
@@ -1844,39 +2517,39 @@
 
     document.getElementById("kpiContainer").innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">Total Iuran Terkumpul (Jan-Des)</div>
+        <div class="kpi-label">Total Iuran Terkumpul (${yr})</div>
         <div class="kpi-value">${fmtRp(collectedAll)}</div>
         <div class="kpi-sub">${totalAllPaidMonths} bulan-anggota (${includeL ? "V + Λ" : "V saja"}; ada ${totalLambda} &Lambda;)</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Realisasi s.d. ${MONTH_FULL[cutoff - 1]} 2026</div>
+        <div class="kpi-label">Realisasi s.d. ${MONTH_FULL[cutoff - 1]} ${yr}</div>
         <div class="kpi-value">${fmtRp(collectedCutoff)}</div>
         <div class="kpi-sub">${pct}% dari target berjalan ${fmtRp(targetCutoff)}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Tunggakan s.d. ${MONTH_FULL[cutoff - 1]} 2026</div>
+        <div class="kpi-label">Tunggakan s.d. ${MONTH_FULL[cutoff - 1]} ${yr}</div>
         <div class="kpi-value" style="color:var(--danger);">${fmtRp(gapCutoff)}</div>
-        <div class="kpi-sub">${members.length * cutoff - totalCutoffPaidMonths} bulan-anggota belum tervalidasi</div>
+        <div class="kpi-sub">${yrMembers.length * cutoff - totalCutoffPaidMonths} bulan-anggota belum tervalidasi</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Kepatuhan Anggota s.d. Cutoff</div>
-        <div class="kpi-value">${lunasPenuhCutoff} / ${members.length}</div>
+        <div class="kpi-label">Kepatuhan Anggota (${yr})</div>
+        <div class="kpi-value">${lunasPenuhCutoff} / ${yrMembers.length}</div>
         <div class="kpi-sub">Anggota lunas penuh ${cutoff} bulan; ${dueList.length} anggota perlu tindak lanjut</div>
       </div>
     `;
 
-    const full12 = members.filter(m => m.status.filter(isPaidStatus).length === 12).length;
-    const zeroAfterApr = members.filter(m => m.status.slice(4).every(s => s === " ")).length;
+    const full12 = yrMembers.filter(m => m.status.filter(isPaidStatus).length === 12).length;
+    const zeroAfterApr = yrMembers.filter(m => m.status.slice(4).every(s => s === " ")).length;
     document.getElementById("complianceSummary").innerHTML = `
-      <p style="margin-top:0;">Berdasarkan data berjalan hingga <strong>${MONTH_FULL[cutoff - 1]} 2026</strong>:</p>
+      <p style="margin-top:0;">Berdasarkan data berjalan tahun <strong>${yr}</strong> hingga <strong>${MONTH_FULL[cutoff - 1]} ${yr}</strong>:</p>
       <ul style="padding-left:18px; margin-bottom:14px;">
-        <li><strong>${full12} anggota</strong> sudah lunas penuh 12 bulan (Januari-Desember 2026).</li>
-        <li><strong>${lunasPenuhCutoff} anggota</strong> tidak memiliki tunggakan s.d. ${MONTH_FULL[cutoff - 1]} 2026.</li>
-        <li><strong>${zeroAfterApr} anggota</strong> belum tercatat melakukan setoran sejak Mei 2026 ke atas.</li>
+        <li><strong>${full12} anggota</strong> sudah lunas penuh 12 bulan (Januari-Desember ${yr}).</li>
+        <li><strong>${lunasPenuhCutoff} anggota</strong> tidak memiliki tunggakan s.d. ${MONTH_FULL[cutoff - 1]} ${yr}.</li>
+        <li><strong>${zeroAfterApr} anggota</strong> belum tercatat melakukan setoran sejak Mei ${yr} ke atas.</li>
         <li>Terdapat total <strong>${totalLambda} tanda &Lambda;</strong> yang ${includeL ? "sedang dihitung sebagai lunas" : "belum diakui sebagai lunas penuh"}.</li>
       </ul>
       <div style="background:var(--primary-soft); padding:12px; border-radius:8px; font-size:0.86rem;">
-        <strong>Rekomendasi Aksi Cepat:</strong> Prioritaskan konfirmasi kepada anggota dengan tunggakan terbanyak pada tabel di bawah menggunakan menu <em>Setor Iuran &amp; WA</em>.
+        <strong>Rekomendasi Aksi Cepat:</strong> Gunakan pemilih <em>Tahun Buku (2026 &ndash; ${getAvailableYears().slice(-1)[0]})</em> di bilah atas untuk memantau arsip maupun realisasi iuran tahun-tahun mendatang secara real-time.
       </div>
     `;
 
@@ -1890,16 +2563,21 @@
         <td class="num">${fmtRp(d.paidCut * FEE)}</td>
         <td class="num" style="color:var(--danger); font-weight:700;">${fmtRp(d.dueMonths * FEE)} (${d.dueMonths} bln)</td>
         <td class="ctr">
-          <button class="btn btn-primary btn-sm" onclick="jumpToPay(${d.no})">Setor</button>
+          <button class="btn btn-primary btn-sm" onclick="jumpToPay(${d.no}, ${yr})">Setor</button>
         </td>
       </tr>
-    `).join("") || `<tr><td colspan="7" class="ctr">Seluruh anggota telah lunas s.d. ${MONTH_FULL[cutoff - 1]} 2026.</td></tr>`;
+    `).join("") || `<tr><td colspan="7" class="ctr">Seluruh anggota telah lunas s.d. ${MONTH_FULL[cutoff - 1]} ${yr}.</td></tr>`;
   }
 
   function renderMembersTable() {
+    const yr = getSelectedYear();
+    const yrMembers = getMembersOfYear(yr);
+    const titleEl = document.getElementById("membersTableTitle");
+    if (titleEl) titleEl.textContent = `Jumlah Iuran per Orang - Tahun ${yr} (39 Anggota)`;
+
     const q = (document.getElementById("searchMember").value || "").toLowerCase().trim();
     const cutoff = getActiveCutoff();
-    const filtered = members.filter(m => m.nama.toLowerCase().includes(q) || String(m.no) === q);
+    const filtered = yrMembers.filter(m => m.nama.toLowerCase().includes(q) || String(m.no) === q);
 
     document.getElementById("membersTableBody").innerHTML = filtered.map(m => {
       let paidAll = 0;
@@ -1911,7 +2589,7 @@
         }
         const cls = sym === "V" ? "b-v" : (sym === "Λ" ? "b-l" : "b-e");
         const label = sym === " " ? "-" : sym;
-        return `<td class="ctr"><span class="badge ${cls}" style="cursor:pointer;" title="Klik untuk ubah status ${MONTHS[idx]}" onclick="cycleCell(${m.no}, ${idx})">${label}</span></td>`;
+        return `<td class="ctr"><span class="badge ${cls}" style="cursor:pointer;" title="Klik untuk ubah status ${MONTHS[idx]} ${yr}" onclick="cycleCell(${m.no}, ${idx})">${label}</span></td>`;
       }).join("");
 
       const dueCut = Math.max(0, cutoff - paidCut) * FEE;
@@ -1926,7 +2604,7 @@
             ${dueCut > 0 ? fmtRp(dueCut) : 'Lunas'}
           </td>
           <td class="ctr">
-            <button class="btn btn-primary btn-sm" onclick="jumpToPay(${m.no})">Setor</button>
+            <button class="btn btn-primary btn-sm" onclick="jumpToPay(${m.no}, ${yr})">Setor</button>
           </td>
         </tr>
       `;
@@ -1934,31 +2612,38 @@
   }
 
   function cycleCell(memberNo, monthIdx) {
-    const m = members.find(x => x.no === memberNo);
+    const yr = getSelectedYear();
+    const yrMembers = getMembersOfYear(yr);
+    const m = yrMembers.find(x => x.no === memberNo);
     if (!m) return;
     const cur = m.status[monthIdx];
     const next = cur === " " ? "V" : (cur === "V" ? "Λ" : " ");
     m.status[monthIdx] = next;
-    saveMembers();
+    saveMembersForYear(yr);
     renderAll();
     if (hasCloudConnection()) {
-      setSyncStatus("Menyimpan perubahan ke Sheets...", true);
+      setSyncStatus(`Menyimpan perubahan ${yr} ke Sheets...`, true);
       callBackendApi(
         "updateMemberCell",
-        { memberNo, monthIdx, newSymbol: next },
-        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026"),
+        { year: yr, memberNo, monthIdx, newSymbol: next },
+        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026-2027"),
         () => setSyncStatus("Tersimpan Lokal (Gagal Sync Sheets)")
       );
     }
-    showToast(`Status ${m.nama} (${MONTHS[monthIdx]}) diubah menjadi "${next === " " ? "Kosong" : next}"`);
+    showToast(`Status ${m.nama} (${MONTHS[monthIdx]} ${yr}) diubah menjadi "${next === " " ? "Kosong" : next}"`);
   }
 
   function renderMonthlyTable() {
-    const targetMonth = members.length * FEE;
+    const yr = getSelectedYear();
+    const yrMembers = getMembersOfYear(yr);
+    const titleEl = document.getElementById("monthlyTableTitle");
+    if (titleEl) titleEl.textContent = `Rangkuman Iuran Seluruh Anggota per Bulan (Tahun ${yr})`;
+
+    const targetMonth = yrMembers.length * FEE;
     let sumV = 0, sumL = 0, sumE = 0;
     const rows = MONTHS.map((mName, idx) => {
       let v = 0, l = 0, e = 0;
-      members.forEach(m => {
+      yrMembers.forEach(m => {
         if (m.status[idx] === "V") v++;
         else if (m.status[idx] === "Λ") l++;
         else e++;
@@ -1972,7 +2657,7 @@
 
       return `
         <tr>
-          <td><strong>${MONTH_FULL[idx]} 2026</strong></td>
+          <td><strong>${MONTH_FULL[idx]} ${yr}</strong></td>
           <td class="ctr"><span class="badge b-v">${v}</span></td>
           <td class="ctr"><span class="badge b-l">${l}</span></td>
           <td class="ctr"><span class="badge b-e">${e}</span></td>
@@ -1995,7 +2680,7 @@
     const totalPct = ((totalActive / totalTarget) * 100).toFixed(1);
     document.getElementById("monthlyTableFoot").innerHTML = `
       <tr style="background:var(--primary-soft); font-weight:700;">
-        <td>TOTAL 12 BULAN</td>
+        <td>TOTAL 12 BULAN (${yr})</td>
         <td class="ctr">${sumV}</td>
         <td class="ctr">${sumL}</td>
         <td class="ctr">${sumE}</td>
@@ -2016,7 +2701,10 @@
 
   function renderPayMonths() {
     const memberNo = parseInt(document.getElementById("payMember").value, 10);
-    const m = members.find(x => x.no === memberNo);
+    const payYearEl = document.getElementById("payYear");
+    const payYr = payYearEl ? parseInt(payYearEl.value, 10) : getSelectedYear();
+    const yrMembers = getMembersOfYear(payYr);
+    const m = yrMembers.find(x => x.no === memberNo);
     if (!m) return;
 
     const grid = document.getElementById("payMonthGrid");
@@ -2028,7 +2716,7 @@
         <label class="month-chip ${isV ? 'paid' : ''}">
           <span>
             <input type="checkbox" class="pay-month-cb" value="${idx}" ${isV ? 'disabled' : ''} onchange="updatePayAmount()" />
-            ${name}
+            ${name} '${String(payYr).slice(2)}
           </span>
           ${badge}
         </label>
@@ -2044,10 +2732,14 @@
     document.getElementById("payAmount").value = checked.length * FEE;
   }
 
-  function jumpToPay(memberNo) {
+  function jumpToPay(memberNo, yearOpt) {
     document.getElementById("payMember").value = String(memberNo);
+    if (yearOpt) {
+      const payYearEl = document.getElementById("payYear");
+      if (payYearEl) payYearEl.value = String(yearOpt);
+    }
     renderPayMonths();
-    const setorBtn = document.querySelectorAll(".tab-btn")[3];
+    const setorBtn = document.querySelector('.tab-btn[data-tab="setor"]');
     switchTab("setor", setorBtn);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -2214,13 +2906,13 @@
     ctx.fillText("BUKTI SETOR IURAN KOPERASI MKPS SMP GARUT", 32, 46);
     ctx.font = "16px sans-serif";
     ctx.fillStyle = "#d1fae5";
-    ctx.fillText("Tahun Buku 2026 • Tervalidasi Sistem & Siap Konfirmasi WhatsApp", 32, 74);
+    ctx.fillText(`Tahun Buku ${r.tahun || 2026} • Tervalidasi Sistem & Siap Konfirmasi WhatsApp`, 32, 74);
 
     ctx.fillStyle = "#1e293b";
     ctx.font = "bold 18px sans-serif";
     const lines = [
       ["Nama Anggota", ": " + r.nama + " (No. " + r.no + ")"],
-      ["Bulan Iuran", ": " + r.bulan + " 2026"],
+      ["Tahun & Bulan", ": " + r.bulan + " " + (r.tahun || 2026)],
       ["Nominal Transfer", ": " + fmtRp(r.nominal)],
       ["Rekening Tujuan", ": 0019268756100 a.n. Imas Komariah"],
       ["Tanggal Transfer", ": " + r.tanggal],
@@ -2263,7 +2955,9 @@
   function submitPayment(e) {
     e.preventDefault();
     const memberNo = parseInt(document.getElementById("payMember").value, 10);
-    const m = members.find(x => x.no === memberNo);
+    const payYr = parseInt(document.getElementById("payYear").value || getSelectedYear(), 10);
+    const yrMembers = getMembersOfYear(payYr);
+    const m = yrMembers.find(x => x.no === memberNo);
     const checked = Array.from(document.querySelectorAll(".pay-month-cb:checked")).map(cb => parseInt(cb.value, 10));
     if (!m) return;
     if (checked.length === 0) {
@@ -2288,7 +2982,14 @@
     const note = (document.getElementById("payNote").value || "").trim();
 
     checked.forEach(idx => { m.status[idx] = "V"; });
-    saveMembers();
+    saveMembersForYear(payYr);
+
+    // Sinkronkan tampilan tahun buku jika berbeda agar rekap langsung ter-update
+    const activeYrEl = document.getElementById("activeYear");
+    if (activeYrEl && parseInt(activeYrEl.value, 10) !== payYr) {
+      activeYrEl.value = String(payYr);
+      members = yrMembers;
+    }
 
     const monthLabels = checked.map(idx => MONTH_FULL[idx]).join(", ");
     const dateFmt = payDate ? new Date(payDate + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "-";
@@ -2296,6 +2997,7 @@
     lastVerifiedReceipt = {
       no: m.no,
       nama: m.nama,
+      tahun: payYr,
       bulan: monthLabels,
       nominal: amount,
       tanggal: dateFmt,
@@ -2304,7 +3006,7 @@
       proofData: currentProof.dataUrl
     };
 
-    const notifDetail = `Yth. ${m.nama}, pembayaran iuran Koperasi MKPS SMP Garut untuk bulan ${monthLabels} 2026 sebesar ${fmtRp(amount)} ke rekening 0019268756100 a.n. Imas Komariah (Bendahara Umum MKPS) pada tanggal ${dateFmt} beserta bukti transfer (${currentProof.name}) telah SUKSES dicatat dan terverifikasi lunas.`;
+    const notifDetail = `Yth. ${m.nama}, pembayaran iuran Koperasi MKPS SMP Garut untuk bulan ${monthLabels} ${payYr} sebesar ${fmtRp(amount)} ke rekening 0019268756100 a.n. Imas Komariah (Bendahara Umum MKPS) pada tanggal ${dateFmt} beserta bukti transfer (${currentProof.name}) telah SUKSES dicatat dan terverifikasi lunas.`;
     document.getElementById("notifDetailText").textContent = notifDetail;
 
     const notifProofSec = document.getElementById("notifProofSection");
@@ -2325,7 +3027,7 @@ Yth. Ibu Imas Komariah (Bendahara Umum MKPS SMP Garut),
 Saya menginformasikan bahwa telah berhasil melakukan transfer iuran Koperasi MKPS SMP Garut dengan rincian berikut:
 - Nama Anggota: ${m.nama}
 - No. Anggota: ${m.no}
-- Bulan Iuran: ${monthLabels} 2026 (${checked.length} bulan)
+- Tahun & Bulan Iuran: ${monthLabels} ${payYr} (${checked.length} bulan)
 - Nominal Transfer: ${fmtRp(amount)}
 - Tujuan Rekening: 0019268756100 a.n. Imas Komariah
 - Tanggal Transfer: ${dateFmt}${note ? "\n- Catatan/Ref: " + note : ""}
@@ -2339,10 +3041,11 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
     document.getElementById("notifSuccess").classList.add("show");
 
     const proofPayload = {
+      year: payYr,
       memberNo: m.no,
       nama: m.nama,
       monthIndices: checked,
-      monthLabels: monthLabels,
+      monthLabels: `${monthLabels} ${payYr}`,
       nominal: amount,
       tanggalTransfer: dateFmt,
       note: note,
@@ -2355,7 +3058,7 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
       memberNo: m.no,
       waktu: new Date().toLocaleString("id-ID"),
       nama: m.nama,
-      bulan: monthLabels,
+      bulan: `${monthLabels} ${payYr}`,
       nominal: amount,
       proofName: currentProof.name,
       proofType: currentProof.type,
@@ -2364,12 +3067,12 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
     saveLogs();
 
     if (hasCloudConnection()) {
-      setSyncStatus("Mengunggah bukti & mencatat ke Google Sheets...", true);
+      setSyncStatus(`Mengunggah bukti & mencatat ke Sheets (${payYr})...`, true);
       callBackendApi(
         "submitPayment",
         proofPayload,
         res => {
-          setSyncStatus("Terhubung: Google Sheets MKPS 2026");
+          setSyncStatus("Terhubung: Google Sheets MKPS 2026-2027");
           if (res && res.driveUrl) {
             paymentLogs[0].proofDriveUrl = res.driveUrl;
             saveLogs();
@@ -2388,7 +3091,7 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
     renderSessionHistory();
     renderAll();
     renderPayMonths();
-    showToast("Sukses! Pembayaran & bukti transfer " + m.nama + " telah tercatat.");
+    showToast(`Sukses! Pembayaran ${payYr} & bukti transfer ${m.nama} telah tercatat.`);
   }
 
   function renderSessionHistory() {
@@ -2454,33 +3157,41 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
   }
 
   function exportCSV() {
-    const header = ["No", "Nama", ...MONTHS, "Total_V", "Total_Lambda", "Nominal_V_Rp"];
+    const yr = getSelectedYear();
+    const yrMembers = getMembersOfYear(yr);
+    const header = ["No", "Tahun", "Nama", ...MONTHS, "Total_V", "Total_Lambda", "Nominal_V_Rp"];
     const lines = [header.join(",")];
-    members.forEach(m => {
+    yrMembers.forEach(m => {
       const vCnt = m.status.filter(s => s === "V").length;
       const lCnt = m.status.filter(s => s === "Λ").length;
-      const cols = [m.no, `"${m.nama.replace(/"/g, '""')}"`, ...m.status.map(s => s === " " ? "-" : s), vCnt, lCnt, vCnt * FEE];
+      const cols = [m.no, yr, `"${m.nama.replace(/"/g, '""')}"`, ...m.status.map(s => s === " " ? "-" : s), vCnt, lCnt, vCnt * FEE];
       lines.push(cols.join(","));
     });
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "rekap-iuran-mkps-garut-2026.csv";
+    a.download = `rekap-iuran-mkps-garut-${yr}.csv`;
     a.click();
-    showToast("File CSV berhasil diunduh");
+    showToast(`File CSV Tahun ${yr} berhasil diunduh`);
   }
 
   function confirmResetData() {
+    const yrs = getAvailableYears();
     openModal({
-      title: "Reset Data Iuran 2026",
-      message: "Kembalikan seluruh data iuran dan riwayat transaksi ke kondisi awal file PDF Rekap Iuran Bulanan 2026?",
+      title: `Reset Data Iuran (${yrs[0]} - ${yrs[yrs.length - 1]})`,
+      message: `Kembalikan seluruh data iuran 2026 (kondisi awal PDF), data tahun ${yrs[1]} s.d. ${yrs[yrs.length - 1]} (kosong awal tahun), dan riwayat transaksi ke kondisi awal?`,
       confirmText: "Ya, Reset Data",
       cancelText: "Batal",
       isDanger: true,
       onConfirm: () => {
-        members = JSON.parse(JSON.stringify(INITIAL_MEMBERS));
+        yrs.forEach(y => {
+          membersByYear[y] = (y === 2026)
+            ? JSON.parse(JSON.stringify(INITIAL_MEMBERS))
+            : createEmptyYearMembers();
+          saveMembersForYear(y);
+        });
+        members = getMembersOfYear(getSelectedYear());
         paymentLogs = [];
-        saveMembers();
         saveLogs();
         clearProofFile();
         if (hasCloudConnection()) {
@@ -2490,7 +3201,7 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
             null,
             () => {
               syncFromGoogleSheets();
-              showToast("Google Sheets berhasil dikembalikan ke posisi awal PDF 2026");
+              showToast(`Google Sheets berhasil dikembalikan ke posisi awal ${yrs[0]}-${yrs[yrs.length - 1]}`);
             }
           );
         }
@@ -2498,13 +3209,14 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
         renderPayMonths();
         renderSessionHistory();
         document.getElementById("notifSuccess").classList.remove("show");
-        showToast("Data berhasil dikembalikan ke posisi awal PDF 2026");
+        showToast(`Data ${yrs[0]} - ${yrs[yrs.length - 1]} berhasil dikembalikan ke posisi awal`);
       }
     });
   }
 
   function renderAll() {
     updateClock();
+    renderCashSections();
     if (!currentUser) return;
     if (currentUser.role === "admin") {
       renderDashboard();
@@ -2517,7 +3229,12 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
   }
 
   window.onload = function () {
-    document.getElementById("payDate").value = new Date().toISOString().slice(0, 10);
+    const todayIso = new Date().toISOString().slice(0, 10);
+    document.getElementById("payDate").value = todayIso;
+    const cashDateEl = document.getElementById("cashDate");
+    if (cashDateEl) cashDateEl.value = todayIso;
+    populateYearSelectors();
+    members = getMembersOfYear(getSelectedYear());
     populateMemberSelect();
     populateRegisterSelect();
     updateClock();
