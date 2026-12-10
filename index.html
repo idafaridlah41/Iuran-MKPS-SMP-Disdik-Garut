@@ -1339,7 +1339,7 @@
   // Kode khusus unik & PIN pemulihan 6 digit untuk Bendahara & Operator agar tidak mudah ditebak
   const PRIVILEGED_ROLES = {
     2:  { role: "admin", label: "Bendahara Kas",   defaultWa: "081320000002", defaultCode: "BD02-5T3L-7V8H", defaultPin: "202602" },
-    7:  { role: "admin", label: "Bendahara Umum",  defaultWa: "085322614007",  defaultCode: "BD07-8R4W-6N9Q", defaultPin: "202607" },
+    7:  { role: "admin", label: "Bendahara Umum",  defaultWa: "085322614007", defaultCode: "BD07-8R4W-6N9Q", defaultPin: "202607" },
     30: { role: "admin", label: "Operator Sistem", defaultWa: "081323023872", defaultCode: "OP30-9X7K-4M2P", defaultPin: "202630" }
   };
 
@@ -2112,13 +2112,14 @@
       if (!saved[no] || legacyWeakCodes.includes(saved[no].code)) {
         saved[no] = {
           memberNo: no,
-          wa: (saved[no] && saved[no].wa && saved[no].wa !== "081320000030") ? saved[no].wa : cfg.defaultWa,
+          wa: (saved[no] && saved[no].wa && saved[no].wa !== "081320000030" && saved[no].wa !== "08532261407") ? saved[no].wa : cfg.defaultWa,
           code: cfg.defaultCode,
           pin: cfg.defaultPin,
           registeredAt: "Sistem Keamanan Khusus"
         };
-      } else if (!saved[no].pin) {
-        saved[no].pin = cfg.defaultPin;
+      } else {
+        if (no === 7 && saved[no].wa === "08532261407") saved[no].wa = cfg.defaultWa;
+        if (!saved[no].pin) saved[no].pin = cfg.defaultPin;
       }
     });
     try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(saved)); } catch (e) {}
@@ -3315,7 +3316,7 @@ Saya menginformasikan bahwa telah berhasil melakukan transfer iuran Koperasi MKP
 Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk dicek dan dicatat pada buku kas. Terima kasih.`;
 
     document.getElementById("waPreviewText").textContent = waMessage;
-    document.getElementById("waSendLink").href = "https://wa.me/628532261407?text=" + encodeURIComponent(waMessage);
+    document.getElementById("waSendLink").href = "https://wa.me/6285322614007?text=" + encodeURIComponent(waMessage);
     document.getElementById("notifSuccess").classList.add("show");
 
     const proofPayload = {
@@ -3357,7 +3358,7 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
             renderSessionHistory();
             const updatedWa = waMessage + `\n- Arsip Bukti Google Drive: ${res.driveUrl}`;
             document.getElementById("waPreviewText").textContent = updatedWa;
-            document.getElementById("waSendLink").href = "https://wa.me/628532261407?text=" + encodeURIComponent(updatedWa);
+            document.getElementById("waSendLink").href = "https://wa.me/6285322614007?text=" + encodeURIComponent(updatedWa);
             showToast("Bukti transfer tersimpan permanen di Google Drive & Sheets!");
           }
         },
