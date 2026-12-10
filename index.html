@@ -404,6 +404,27 @@
       gap: 10px;
     }
 
+    @media print {
+      header, nav, .toolbar, .btn, form, .modal-backdrop, .toast, #authGate {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 11pt;
+      }
+      main {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+
     .progress-bar {
       height: 10px;
       background: #e2e8f0;
@@ -690,6 +711,8 @@
 
     <div class="toolbar-group admin-only">
       <button class="btn btn-outline btn-sm" onclick="exportCSV()">Ekspor CSV</button>
+      <button class="btn btn-outline btn-sm" onclick="exportWordDoc()">Simpan Word (.doc)</button>
+      <button class="btn btn-primary btn-sm" onclick="printOfficialReport()">Cetak / Simpan PDF</button>
       <button class="btn btn-outline btn-sm" onclick="confirmResetData()">Reset Data Awal PDF</button>
     </div>
   </div>
@@ -1164,7 +1187,7 @@
   const IS_GAS_ENV = typeof google !== "undefined" && google.script && google.script.run;
 
   // Tempel URL Web App Google Apps Script Anda di bawah ini jika aplikasi di-host di GitHub Pages / Vercel
-  // Contoh: "https://script.google.com/macros/s/AKfycby3xpVwlVz0wfhPdQL6KAiGtno0VWG1SxlkkMNRo0ffUzVxocTpmXEC1SN7DvTzftw7tQ/exec"
+  // Contoh: "https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxxxxxxxxx/exec"
   const GAS_WEBAPP_URL = "";
 
   function getSelectedYear() {
@@ -3173,6 +3196,201 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
     a.download = `rekap-iuran-mkps-garut-${yr}.csv`;
     a.click();
     showToast(`File CSV Tahun ${yr} berhasil diunduh`);
+  }
+
+  /* Menyusun HTML Laporan Resmi Koperasi MKPS SMP Garut untuk Word (.doc) dan Cetak/PDF */
+  function buildOfficialReportHtml(yr) {
+    const yrMembers = getMembersOfYear(yr);
+    const cutoff = getActiveCutoff();
+    const cashSummary = computeCashSummary();
+    const todayStr = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+    let totalPaidMonths = 0;
+    const memberRows = yrMembers.map(m => {
+      let paidAll = 0;
+      let paidCut = 0;
+      const cells = m.status.map((sym, idx) => {
+        if (isPaidStatus(sym)) {
+          paidAll++;
+          if (idx < cutoff) paidCut++;
+        }
+        const disp = sym === " " ? "-" : sym;
+        return `<td style="text-align:center; border:1px solid #94a3b8; padding:4px;">${disp}</td>`;
+      }).join("");
+      totalPaidMonths += paidAll;
+      const dueCut = Math.max(0, cutoff - paidCut) * FEE;
+      return `
+        <tr>
+          <td style="text-align:center; border:1px solid #94a3b8; padding:4px;">${m.no}</td>
+          <td style="border:1px solid #94a3b8; padding:4px 6px;">${m.nama}</td>
+          ${cells}
+          <td style="text-align:center; border:1px solid #94a3b8; padding:4px;"><strong>${paidAll}</strong></td>
+          <td style="text-align:right; border:1px solid #94a3b8; padding:4px 6px;">${fmtRp(paidAll * FEE)}</td>
+          <td style="text-align:right; border:1px solid #94a3b8; padding:4px 6px; color:${dueCut > 0 ? '#b91c1c' : '#15803d'};">${dueCut > 0 ? fmtRp(dueCut) : 'Lunas'}</td>
+        </tr>
+      `;
+    }).join("");
+
+    let runningCash = 0;
+    const cashRows = cashLedger.map((item, idx) => {
+      const nom = Number(item.nominal || 0);
+      const isMasuk = item.jenis !== "keluar";
+      runningCash += isMasuk ? nom : -nom;
+      return `
+        <tr>
+          <td style="text-align:center; border:1px solid #94a3b8; padding:5px;">${idx + 1}</td>
+          <td style="border:1px solid #94a3b8; padding:5px;">${item.tanggal || "-"}</td>
+          <td style="border:1px solid #94a3b8; padding:5px;">${item.uraian}</td>
+          <td style="text-align:right; border:1px solid #94a3b8; padding:5px;">${isMasuk ? fmtRp(nom) : "-"}</td>
+          <td style="text-align:right; border:1px solid #94a3b8; padding:5px;">${!isMasuk ? fmtRp(nom) : "-"}</td>
+          <td style="text-align:right; border:1px solid #94a3b8; padding:5px;"><strong>${fmtRp(runningCash)}</strong></td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <div style="font-family: 'Times New Roman', Times, serif; color:#0f172a; line-height:1.4;">
+        <div style="text-align:center; border-bottom:3px double #0f172a; padding-bottom:10px; margin-bottom:16px;">
+          <h2 style="margin:0; font-size:16pt; text-transform:uppercase;">KOPERASI MUSYAWARAH KERJA PENGAWAS SEKOLAH (MKPS) SMP</h2>
+          <h3 style="margin:4px 0; font-size:13pt;">KABUPATEN GARUT</h3>
+          <p style="margin:0; font-size:10.5pt;">Laporan Rekapitulasi Iuran Anggota Tahun Buku ${yr} (Periode s.d. ${MONTH_FULL[cutoff - 1]} ${yr}) &amp; Posisi Buku Kas</p>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; margin-bottom:16px; font-size:10pt;">
+          <tr>
+            <td style="border:1px solid #94a3b8; padding:8px; width:33.3%; background:#f8fafc;">
+              <strong>Total Iuran Terkumpul (${yr})</strong><br>
+              <span style="font-size:12pt; font-weight:bold;">${fmtRp(totalPaidMonths * FEE)}</span> (${totalPaidMonths} bln-anggota)
+            </td>
+            <td style="border:1px solid #94a3b8; padding:8px; width:33.3%; background:#f8fafc;">
+              <strong>Total Pemasukan / Pengeluaran Kas</strong><br>
+              Masuk: ${fmtRp(cashSummary.totalMasuk)} | Keluar: ${fmtRp(cashSummary.totalKeluar)}
+            </td>
+            <td style="border:1px solid #94a3b8; padding:8px; width:33.3%; background:#ecfdf5;">
+              <strong>Saldo Akhir Kas Terkini</strong><br>
+              <span style="font-size:12pt; font-weight:bold; color:#0a4237;">${fmtRp(cashSummary.saldoAkhir)}</span>
+            </td>
+          </tr>
+        </table>
+
+        <h4 style="margin:12px 0 6px; font-size:11.5pt;">A. Rekapitulasi Iuran 39 Anggota Tahun ${yr}</h4>
+        <table style="width:100%; border-collapse:collapse; font-size:8.5pt; margin-bottom:18px;">
+          <thead>
+            <tr style="background:#e2e8f0;">
+              <th style="border:1px solid #94a3b8; padding:5px;">No</th>
+              <th style="border:1px solid #94a3b8; padding:5px; text-align:left;">Nama Anggota</th>
+              ${MONTHS.map(m => `<th style="border:1px solid #94a3b8; padding:4px;">${m}</th>`).join("")}
+              <th style="border:1px solid #94a3b8; padding:5px;">Bln</th>
+              <th style="border:1px solid #94a3b8; padding:5px; text-align:right;">Total Bayar</th>
+              <th style="border:1px solid #94a3b8; padding:5px; text-align:right;">Sisa s.d. ${MONTHS[cutoff - 1]}</th>
+            </tr>
+          </thead>
+          <tbody>${memberRows}</tbody>
+        </table>
+
+        <h4 style="margin:12px 0 6px; font-size:11.5pt;">B. Rincian Mutasi Buku Kas Koperasi MKPS</h4>
+        <table style="width:100%; border-collapse:collapse; font-size:9pt; margin-bottom:22px;">
+          <thead>
+            <tr style="background:#e2e8f0;">
+              <th style="border:1px solid #94a3b8; padding:5px;">No</th>
+              <th style="border:1px solid #94a3b8; padding:5px; text-align:left;">Tanggal</th>
+              <th style="border:1px solid #94a3b8; padding:5px; text-align:left;">Uraian Transaksi</th>
+              <th style="border:1px solid #94a3b8; padding:5px; text-align:right;">Pemasukan</th>
+              <th style="border:1px solid #94a3b8; padding:5px; text-align:right;">Pengeluaran</th>
+              <th style="border:1px solid #94a3b8; padding:5px; text-align:right;">Saldo</th>
+            </tr>
+          </thead>
+          <tbody>${cashRows}</tbody>
+        </table>
+
+        <table style="width:100%; border-collapse:collapse; font-size:10pt; margin-top:20px;">
+          <tr>
+            <td style="width:50%; text-align:center; vertical-align:top;">
+              Mengetahui,<br>Operator Sistem MKPS SMP Garut<br><br><br><br>
+              <strong><u>Ida Faridlah, S.Ag., M.Ag.</u></strong>
+            </td>
+            <td style="width:50%; text-align:center; vertical-align:top;">
+              Garut, ${todayStr}<br>Bendahara Umum MKPS SMP Garut<br><br><br><br>
+              <strong><u>Imas Komariah, S.Pd., M.Pd.</u></strong>
+            </td>
+          </tr>
+        </table>
+      </div>
+    `;
+  }
+
+  /* Unduh Dokumen Microsoft Word (.doc) Siap Edit */
+  function exportWordDoc() {
+    const yr = getSelectedYear();
+    const reportBody = buildOfficialReportHtml(yr);
+    const wordHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:w="urn:schemas-microsoft-com:office:word"
+            xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="utf-8" />
+        <title>Laporan Iuran & Kas MKPS SMP Garut ${yr}</title>
+        <style>
+          @page { size: A4 landscape; margin: 1.5cm; }
+          body { font-family: 'Times New Roman', serif; }
+        </style>
+      </head>
+      <body>${reportBody}</body>
+      </html>
+    `;
+    const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Laporan-Iuran-dan-Kas-MKPS-Garut-${yr}.doc`;
+    a.click();
+    showToast(`Dokumen Word (.doc) Tahun ${yr} berhasil diunduh!`);
+  }
+
+  /* Cetak Langsung ke Printer atau Simpan sebagai PDF Resmi (Landscape A4) */
+  function printOfficialReport() {
+    const yr = getSelectedYear();
+    const reportBody = buildOfficialReportHtml(yr);
+    const printWin = window.open("", "_blank", "width=1100,height=800");
+    if (!printWin) {
+      window.print();
+      return;
+    }
+    printWin.document.write(`
+      <!DOCTYPE html>
+      <html lang="id">
+      <head>
+        <meta charset="UTF-8" />
+        <title>Cetak / Simpan PDF - Laporan MKPS SMP Garut ${yr}</title>
+        <style>
+          @page { size: A4 landscape; margin: 12mm; }
+          body { margin: 0; padding: 12px; background: #fff; }
+          .no-print-bar {
+            background: #0a4237; color: #fff; padding: 10px 16px; border-radius: 8px;
+            margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
+            font-family: sans-serif; font-size: 13px;
+          }
+          .no-print-bar button {
+            background: #fff; color: #0a4237; border: none; padding: 7px 14px;
+            border-radius: 6px; font-weight: bold; cursor: pointer;
+          }
+          @media print {
+            .no-print-bar { display: none !important; }
+            body { padding: 0; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="no-print-bar">
+          <span>Pratinjau Cetak / Simpan PDF Resmi (Pilih tujuan printer atau <strong>Save as PDF</strong>)</span>
+          <button onclick="window.print()">Cetak / Simpan PDF Sekarang</button>
+        </div>
+        ${reportBody}
+      </body>
+      </html>
+    `);
+    printWin.document.close();
+    printWin.focus();
+    setTimeout(() => { printWin.print(); }, 350);
   }
 
   function confirmResetData() {
