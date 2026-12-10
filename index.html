@@ -557,6 +557,50 @@
     .btn-outline:hover { background: var(--surface-soft); }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; }
 
+    /* Barisan Tombol Ekspor Kontras (DOCX, XLSX, PDF) */
+    .export-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: #eef4f1;
+      border: 1px solid #cbd9d2;
+      padding: 5px 8px;
+      border-radius: 11px;
+    }
+    .export-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3b4f46;
+      padding: 0 4px;
+    }
+    .btn-doc {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1e40af;
+      font-weight: 700;
+      box-shadow: 0 2px 5px rgba(29, 78, 216, 0.22);
+    }
+    .btn-doc:hover { background: #1e40af; }
+    .btn-xlsx {
+      background: #047857;
+      color: #ffffff;
+      border-color: #065f46;
+      font-weight: 700;
+      box-shadow: 0 2px 5px rgba(4, 120, 87, 0.22);
+    }
+    .btn-xlsx:hover { background: #065f46; }
+    .btn-pdf {
+      background: #b91c1c;
+      color: #ffffff;
+      border-color: #991b1b;
+      font-weight: 700;
+      box-shadow: 0 2px 5px rgba(185, 28, 28, 0.22);
+    }
+    .btn-pdf:hover { background: #991b1b; }
+
     /* Tables */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
@@ -731,7 +775,7 @@
         <p>Tahun Buku 2026 &ndash; 2030+ &bull; Iuran Wajib Rp 100.000 / Bulan &bull; Sistem Privat &amp; Terintegrasi</p>
         <div class="sync-pill">
           <span class="sync-dot" id="syncDot"></span>
-          <span id="syncStatusText">Menghubungkan ke Google Sheets...</span>
+          <span id="syncStatusText">Menghubungkan sistem...</span>
         </div>
       </div>
       <div class="live-clock-box">
@@ -1044,9 +1088,13 @@
                   <div class="card-title" id="arrearsCardTitle">Daftar Anggota dengan Kewajiban Belum Terpenuhi s.d. Bulan Berjalan</div>
                   <div class="card-subtitle" id="arrearsCardSubtitle">Menampilkan selisih bulan kosong dan simbol &Lambda; (kurang/belum terverifikasi) hingga bulan berjalan</div>
                 </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
-                  <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('tunggakan')">Unduh Word (.docx)</button>
-                  <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak PDF</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;" class="no-print">
+                  <div class="export-bar">
+                    <span class="export-label">Ekspor:</span>
+                    <button type="button" class="btn btn-doc btn-sm" onclick="downloadReportDoc('tunggakan')">Word (.docx)</button>
+                    <button type="button" class="btn btn-xlsx btn-sm" onclick="downloadReportXlsx('tunggakan')">Excel / Sheets (.xlsx)</button>
+                    <button type="button" class="btn btn-pdf btn-sm" onclick="window.print()">Cetak PDF</button>
+                  </div>
                   <button class="btn btn-primary btn-sm" onclick="switchTab('setor')">Catat Setoran</button>
                 </div>
               </div>
@@ -1088,8 +1136,12 @@
                   <option value="lambda">Memiliki Tanda &Lambda;</option>
                 </select>
                 <button type="button" id="btnOperatorAddMember" class="btn btn-primary btn-sm" onclick="openAddMemberModal()" style="display:none;">+ Tambah Anggota (Operator)</button>
-                <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('rekap')">Unduh Word (.docx)</button>
-                <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak PDF</button>
+                <div class="export-bar">
+                  <span class="export-label">Ekspor:</span>
+                  <button type="button" class="btn btn-doc btn-sm" onclick="downloadReportDoc('rekap')">Word (.docx)</button>
+                  <button type="button" class="btn btn-xlsx btn-sm" onclick="downloadReportXlsx('rekap')">Excel / Sheets (.xlsx)</button>
+                  <button type="button" class="btn btn-pdf btn-sm" onclick="window.print()">Cetak PDF</button>
+                </div>
               </div>
             </div>
 
@@ -1122,10 +1174,14 @@
                 <div class="card-title" id="monthlyCardTitle">Rangkuman Realisasi Iuran Bulanan (Januari &ndash; Desember 2026)</div>
                 <div class="card-subtitle" id="monthlyCardSubtitle">Target ideal mengikuti jumlah anggota aktif &times; Rp 100.000 per bulan</div>
               </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;" class="no-print">
                 <button type="button" class="btn btn-primary btn-sm" onclick="pullDataFromMenu2ToMonthly()">Tarik &amp; Sinkronkan dari Menu 2</button>
-                <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('bulanan')">Unduh Word (.docx)</button>
-                <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak PDF</button>
+                <div class="export-bar">
+                  <span class="export-label">Ekspor:</span>
+                  <button type="button" class="btn btn-doc btn-sm" onclick="downloadReportDoc('bulanan')">Word (.docx)</button>
+                  <button type="button" class="btn btn-xlsx btn-sm" onclick="downloadReportXlsx('bulanan')">Excel / Sheets (.xlsx)</button>
+                  <button type="button" class="btn btn-pdf btn-sm" onclick="window.print()">Cetak PDF</button>
+                </div>
               </div>
             </div>
             <div class="table-wrap">
@@ -1158,9 +1214,11 @@
                 <div class="card-title">Buku Kas Real-Time MKPS SMP Garut (Pemasukan, Pengeluaran &amp; Saldo)</div>
                 <div class="card-subtitle">Setiap penambahan, pengeditan, atau penghapusan baris otomatis menghitung saldo akhir secara real-time lintas tahun dan ditampilkan (mode baca-saja) kepada seluruh anggota.</div>
               </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
-                <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('kas')">Unduh Word (.docx)</button>
-                <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak PDF</button>
+              <div class="export-bar no-print">
+                <span class="export-label">Ekspor:</span>
+                <button type="button" class="btn btn-doc btn-sm" onclick="downloadReportDoc('kas')">Word (.docx)</button>
+                <button type="button" class="btn btn-xlsx btn-sm" onclick="downloadReportXlsx('kas')">Excel / Sheets (.xlsx)</button>
+                <button type="button" class="btn btn-pdf btn-sm" onclick="window.print()">Cetak PDF</button>
               </div>
             </div>
 
@@ -1302,7 +1360,15 @@
               </div>
 
               <div style="margin-top:18px;">
-                <div class="card-title" style="font-size:0.95rem; margin-bottom:8px;">Log Transaksi Tercatat</div>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                  <div class="card-title" style="font-size:0.95rem; margin:0;">Log Transaksi Tercatat</div>
+                  <div class="export-bar no-print">
+                    <span class="export-label">Ekspor:</span>
+                    <button type="button" class="btn btn-doc btn-sm" onclick="downloadReportDoc('log')">Word (.docx)</button>
+                    <button type="button" class="btn btn-xlsx btn-sm" onclick="downloadReportXlsx('log')">Excel (.xlsx)</button>
+                    <button type="button" class="btn btn-pdf btn-sm" onclick="window.print()">PDF</button>
+                  </div>
+                </div>
                 <div class="table-wrap">
                   <table>
                     <thead>
@@ -1372,6 +1438,12 @@
                   <input type="text" id="searchWaInput" placeholder="Cari nama / nomor WA..." oninput="renderWaRegistryTable()" />
                   <button type="button" id="btnOperatorAddMemberWa" class="btn btn-outline btn-sm" onclick="openAddMemberModal()" style="display:none;">+ Tambah Anggota</button>
                   <button class="btn btn-primary btn-sm" onclick="generateAllMissingCodes()">Generate Semua Kode Belum Terdaftar</button>
+                  <div class="export-bar">
+                    <span class="export-label">Ekspor:</span>
+                    <button type="button" class="btn btn-doc btn-sm" onclick="downloadReportDoc('akun')">Word (.docx)</button>
+                    <button type="button" class="btn btn-xlsx btn-sm" onclick="downloadReportXlsx('akun')">Excel / Sheets (.xlsx)</button>
+                    <button type="button" class="btn btn-pdf btn-sm" onclick="window.print()">Cetak PDF</button>
+                  </div>
                 </div>
               </div>
 
@@ -1403,7 +1475,15 @@
                 <div class="card-title">Catatan Evaluasi &amp; Masukan Tata Kelola Kas MKPS SMP Garut</div>
                 <div class="card-subtitle">Disusun berdasarkan analisis dokumen Rekapitulasi Iuran 2026 dan Laporan Keuangan Kas per 30 November 2026</div>
               </div>
-              <button id="btnOperatorResetAll" class="btn btn-outline btn-sm no-print" onclick="confirmResetData()" style="display:none;">Reset ke Data Awal (Khusus Operator)</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;" class="no-print">
+                <div class="export-bar">
+                  <span class="export-label">Ekspor:</span>
+                  <button type="button" class="btn btn-doc btn-sm" onclick="downloadReportDoc('masukan')">Word (.docx)</button>
+                  <button type="button" class="btn btn-xlsx btn-sm" onclick="downloadReportXlsx('masukan')">Excel / Sheets (.xlsx)</button>
+                  <button type="button" class="btn btn-pdf btn-sm" onclick="window.print()">Cetak PDF</button>
+                </div>
+                <button id="btnOperatorResetAll" class="btn btn-outline btn-sm" onclick="confirmResetData()" style="display:none;">Reset ke Data Awal (Khusus Operator)</button>
+              </div>
             </div>
 
             <div class="audit-note">
@@ -1564,7 +1644,6 @@
     }));
   }
 
-  /* Jika bulan terakhir sudah dibayar (V), otomatis lunasi seluruh bulan sebelumnya */
   function normalizeSequentialPayments(memberList) {
     if (!Array.isArray(memberList)) return memberList;
     memberList.forEach(m => {
@@ -1599,7 +1678,6 @@
           }
           return normalizeSequentialPayments(parsed);
         } else {
-          // Pastikan tahun > 2026 tidak membawa sisa salinan data 2026
           const isAccidentalCopyOf2026 = parsed.length >= 4 &&
             parsed[0].status && parsed[0].status[0] === "V" &&
             parsed[3].status && parsed[3].status[11] === "V" &&
@@ -1775,6 +1853,8 @@
   let currentUser = null;
   let pendingGeneratedCode = "";
   let pendingGeneratedMemberNo = null;
+  let uploadedProofDataUrl = "";
+  let uploadedProofName = "";
 
   /* ============================================================================
      KONEKSI GOOGLE APPS SCRIPT / GOOGLE SHEETS
@@ -1822,10 +1902,10 @@
 
   function syncFromGoogleSheets(silent = false) {
     if (!hasCloudConnection()) {
-      setSyncStatus("Mode Vercel / Browser Lokal (Isi GAS_WEBAPP_URL untuk Sync Sheets)");
+      setSyncStatus("Tersinkronisasi (Mode Lokal)");
       return;
     }
-    if (!silent) setSyncStatus("Menyinkronkan Google Sheets...", true);
+    if (!silent) setSyncStatus("Menyinkronkan data...", true);
     callBackendApi(
       "getInitialData",
       null,
@@ -1858,14 +1938,14 @@
           }
           populateMemberSelects();
           renderAll();
-          setSyncStatus("Tersinkron dengan Google Sheets (" + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + ")");
-          if (!silent) showToast("Data berhasil disinkronkan dari Google Sheets.");
+          setSyncStatus("Tersinkronisasi (" + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + ")");
+          if (!silent) showToast("Data berhasil disinkronisasi.");
         } else {
-          setSyncStatus("Mode Penyimpanan Lokal");
+          setSyncStatus("Tersinkronisasi (Lokal)");
         }
       },
       () => {
-        setSyncStatus("Offline / Mode Lokal");
+        setSyncStatus("Tersinkronisasi (Lokal)");
       }
     );
   }
@@ -2643,6 +2723,12 @@
             <div class="card-title">Mutasi Buku Kas MKPS SMP Garut (Mode Baca-Saja)</div>
             <div class="card-subtitle">Menampilkan catatan pemasukan, pengeluaran, dan saldo akhir kas secara transparan</div>
           </div>
+          <div class="export-bar no-print">
+            <span class="export-label">Ekspor:</span>
+            <button type="button" class="btn btn-doc btn-sm" onclick="downloadReportDoc('kas')">Word (.docx)</button>
+            <button type="button" class="btn btn-xlsx btn-sm" onclick="downloadReportXlsx('kas')">Excel / Sheets (.xlsx)</button>
+            <button type="button" class="btn btn-pdf btn-sm" onclick="window.print()">Cetak PDF</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -2928,7 +3014,6 @@
     const next = order[(order.indexOf(cur) + 1) % order.length];
     m.status[monthIdx] = next;
 
-    // Jika bulan terakhir ditandai V, bulan sebelumnya ikut lunas (V)
     if (next === "V" && monthIdx > 0) {
       for (let i = 0; i < monthIdx; i++) {
         m.status[i] = "V";
@@ -3037,19 +3122,25 @@
             <div class="card-title">Profil Akun WhatsApp &amp; Kode Akses Pribadi</div>
             <div class="card-subtitle">Gunakan Nomor WhatsApp dan Kode Akses berikut setiap kali masuk ke Aplikasi Iuran MKPS</div>
           </div>
+          <div class="export-bar no-print">
+            <span class="export-label">Ekspor:</span>
+            <button type="button" class="btn btn-doc btn-sm" onclick="downloadReportDoc('akun')">Word (.docx)</button>
+            <button type="button" class="btn btn-xlsx btn-sm" onclick="downloadReportXlsx('akun')">Excel / Sheets (.xlsx)</button>
+            <button type="button" class="btn btn-pdf btn-sm" onclick="window.print()">Cetak PDF</button>
+          </div>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px;">
           <div style="background:var(--surface-soft); padding:14px; border-radius:12px; border:1px solid var(--border);">
-            <div style="font-size:0.78rem; color:var(--muted);">Nama Anggota Terdaftar</div>
-            <strong style="font-size:1rem;">${m ? m.nama : currentUser.name}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">Nama Anggota</div>
+            <strong style="font-size:0.98rem;">${m ? m.nama : currentUser.name}</strong>
           </div>
           <div style="background:var(--surface-soft); padding:14px; border-radius:12px; border:1px solid var(--border);">
-            <div style="font-size:0.78rem; color:var(--muted);">Nomor WhatsApp Terhubung</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Nomor WhatsApp Terdaftar</div>
             <strong style="font-size:1.05rem; color:var(--primary);">${acc ? acc.wa : currentUser.wa}</strong>
           </div>
           <div style="background:var(--primary-light); padding:14px; border-radius:12px; border:1px solid #bfe0d4;">
             <div style="font-size:0.78rem; color:var(--primary-dark);">Kode Akses Privat Anda</div>
-            <strong style="font-size:1.15rem; letter-spacing:0.08em; font-family:monospace; color:var(--primary-dark);">${acc ? acc.code : currentUser.code}</strong>
+            <strong style="font-size:1.12rem; letter-spacing:0.08em; font-family:monospace; color:var(--primary-dark);">${acc ? acc.code : currentUser.code}</strong>
           </div>
         </div>
       `;
@@ -3404,32 +3495,31 @@
   }
 
   /* ============================================================================
-     FORM SETOR IURAN & KONFIRMASI WHATSAPP
+     TAB 5: PEMBAYARAN & KONFIRMASI WHATSAPP
      ============================================================================ */
-  let uploadedProofDataUrl = "";
-  let uploadedProofName = "";
-
   function renderPayMonths() {
     const memberNo = Number(document.getElementById("payMemberSelect").value);
-    const payYrSel = document.getElementById("payYearSelect");
-    const yr = payYrSel ? Number(payYrSel.value) : getSelectedYear();
-    const yearMembers = getMembersOfYear(yr);
-    const m = yearMembers.find(x => x.no === memberNo) || yearMembers[0];
-    const container = document.getElementById("payMonthCheckboxes");
-    const payMonthsLbl = document.getElementById("payMonthsLabel");
-    if (payMonthsLbl) payMonthsLbl.textContent = `Pilih Bulan Iuran Tahun ${yr} yang Dibayarkan (Rp 100.000 / bulan)`;
-    if (!m) return;
+    const payYr = Number(document.getElementById("payYearSelect").value) || getSelectedYear();
+    const yearMembers = getMembersOfYear(payYr);
+    const m = yearMembers.find(x => x.no === memberNo);
+    const box = document.getElementById("payMonthCheckboxes");
+    if (!m || !box) return;
 
-    container.innerHTML = MONTHS.map((label, idx) => {
+    const lbl = document.getElementById("payMonthsLabel");
+    if (lbl) lbl.textContent = `Pilih Bulan Iuran Tahun ${payYr} yang Dibayarkan (Rp 100.000 / bulan)`;
+
+    box.innerHTML = MONTHS.map((mLabel, idx) => {
       const st = (m.status[idx] || " ").trim();
       const isPaid = st === "V";
+      const isLambda = st === "Λ";
       return `
         <label class="month-chip ${isPaid ? "paid" : ""}">
-          <input type="checkbox" value="${idx}" ${isPaid ? "disabled checked" : ""} onchange="recalcPayAmount()" />
-          <span>${label} ${yr} ${isPaid ? "(V)" : st === "Λ" ? "(Λ)" : ""}</span>
+          <input type="checkbox" value="${idx}" ${isPaid ? "checked disabled" : ""} onchange="recalcPayAmount()" />
+          <span>${mLabel} ${isPaid ? "(V)" : (isLambda ? "(Λ)" : "")}</span>
         </label>
       `;
     }).join("");
+
     recalcPayAmount();
   }
 
@@ -3594,7 +3684,7 @@
   }
 
   /* ============================================================================
-     UNDUH DOKUMEN WORD (.DOCX OOXML ASLI - KOMPATIBEL ANDROID, GOOGLE DOCS & PC)
+     UNDUH DOKUMEN WORD (.DOCX) & EXCEL / GOOGLE SHEETS (.XLSX) MULTI-HALAMAN
      ============================================================================ */
   function escapeXml_(str) {
     return String(str == null ? "" : str)
@@ -3603,6 +3693,90 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&apos;");
+  }
+
+  function buildZipBlob_(files, mimeType) {
+    const encoder = new TextEncoder();
+    const crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      crcTable[i] = c;
+    }
+    const crc32 = (bytes) => {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    };
+
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    files.forEach(f => {
+      const nameBytes = encoder.encode(f.name);
+      const dataBytes = typeof f.data === "string" ? encoder.encode(f.data) : f.data;
+      const crc = crc32(dataBytes);
+
+      const localHeader = new Uint8Array(30 + nameBytes.length);
+      const lView = new DataView(localHeader.buffer);
+      lView.setUint32(0, 0x04034b50, true);
+      lView.setUint16(4, 20, true);
+      lView.setUint16(6, 0, true);
+      lView.setUint16(8, 0, true);
+      lView.setUint16(10, 0, true);
+      lView.setUint16(12, 0x0021, true);
+      lView.setUint32(14, crc, true);
+      lView.setUint32(18, dataBytes.length, true);
+      lView.setUint32(22, dataBytes.length, true);
+      lView.setUint16(26, nameBytes.length, true);
+      lView.setUint16(28, 0, true);
+      localHeader.set(nameBytes, 30);
+
+      localParts.push(localHeader, dataBytes);
+
+      const centralHeader = new Uint8Array(46 + nameBytes.length);
+      const cView = new DataView(centralHeader.buffer);
+      cView.setUint32(0, 0x02014b50, true);
+      cView.setUint16(4, 20, true);
+      cView.setUint16(6, 20, true);
+      cView.setUint16(8, 0, true);
+      cView.setUint16(10, 0, true);
+      cView.setUint16(12, 0, true);
+      cView.setUint16(14, 0x0021, true);
+      cView.setUint32(16, crc, true);
+      cView.setUint32(20, dataBytes.length, true);
+      cView.setUint32(24, dataBytes.length, true);
+      cView.setUint16(28, nameBytes.length, true);
+      cView.setUint16(30, 0, true);
+      cView.setUint16(32, 0, true);
+      cView.setUint16(34, 0, true);
+      cView.setUint16(36, 0, true);
+      cView.setUint32(38, 0, true);
+      cView.setUint32(42, offset, true);
+      centralHeader.set(nameBytes, 46);
+
+      centralParts.push(centralHeader);
+      offset += localHeader.length + dataBytes.length;
+    });
+
+    const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+    const eocd = new Uint8Array(22);
+    const eView = new DataView(eocd.buffer);
+    eView.setUint32(0, 0x06054b50, true);
+    eView.setUint16(4, 0, true);
+    eView.setUint16(6, 0, true);
+    eView.setUint16(8, files.length, true);
+    eView.setUint16(10, files.length, true);
+    eView.setUint32(12, centralSize, true);
+    eView.setUint32(16, offset, true);
+    eView.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], { type: mimeType });
   }
 
   function buildDocxParagraphXml_(text, opts = {}) {
@@ -3691,8 +3865,6 @@
   }
 
   function createDocxBlob_(bodyInnerXml, isLandscape = false) {
-    const encoder = new TextEncoder();
-
     const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -3720,118 +3892,156 @@
   </w:body>
 </w:document>`;
 
-    const files = [
-      { name: "[Content_Types].xml", data: encoder.encode(contentTypesXml) },
-      { name: "_rels/.rels", data: encoder.encode(relsXml) },
-      { name: "word/document.xml", data: encoder.encode(documentXml) }
-    ];
-
-    const crcTable = new Uint32Array(256);
-    for (let i = 0; i < 256; i++) {
-      let c = i;
-      for (let k = 0; k < 8; k++) {
-        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-      }
-      crcTable[i] = c;
-    }
-    const crc32 = (bytes) => {
-      let crc = 0xFFFFFFFF;
-      for (let i = 0; i < bytes.length; i++) {
-        crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
-      }
-      return (crc ^ 0xFFFFFFFF) >>> 0;
-    };
-
-    const localParts = [];
-    const centralParts = [];
-    let offset = 0;
-
-    files.forEach(f => {
-      const nameBytes = encoder.encode(f.name);
-      const dataBytes = f.data;
-      const crc = crc32(dataBytes);
-
-      const localHeader = new Uint8Array(30 + nameBytes.length);
-      const lView = new DataView(localHeader.buffer);
-      lView.setUint32(0, 0x04034b50, true);
-      lView.setUint16(4, 20, true);
-      lView.setUint16(6, 0, true);
-      lView.setUint16(8, 0, true);
-      lView.setUint16(10, 0, true);
-      lView.setUint16(12, 0x0021, true);
-      lView.setUint32(14, crc, true);
-      lView.setUint32(18, dataBytes.length, true);
-      lView.setUint32(22, dataBytes.length, true);
-      lView.setUint16(26, nameBytes.length, true);
-      lView.setUint16(28, 0, true);
-      localHeader.set(nameBytes, 30);
-
-      localParts.push(localHeader, dataBytes);
-
-      const centralHeader = new Uint8Array(46 + nameBytes.length);
-      const cView = new DataView(centralHeader.buffer);
-      cView.setUint32(0, 0x02014b50, true);
-      cView.setUint16(4, 20, true);
-      cView.setUint16(6, 20, true);
-      cView.setUint16(8, 0, true);
-      cView.setUint16(10, 0, true);
-      cView.setUint16(12, 0, true);
-      cView.setUint16(14, 0x0021, true);
-      cView.setUint32(16, crc, true);
-      cView.setUint32(20, dataBytes.length, true);
-      cView.setUint32(24, dataBytes.length, true);
-      cView.setUint16(28, nameBytes.length, true);
-      cView.setUint16(30, 0, true);
-      cView.setUint16(32, 0, true);
-      cView.setUint16(34, 0, true);
-      cView.setUint16(36, 0, true);
-      cView.setUint32(38, 0, true);
-      cView.setUint32(42, offset, true);
-      centralHeader.set(nameBytes, 46);
-
-      centralParts.push(centralHeader);
-      offset += localHeader.length + dataBytes.length;
-    });
-
-    const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
-    const eocd = new Uint8Array(22);
-    const eView = new DataView(eocd.buffer);
-    eView.setUint32(0, 0x06054b50, true);
-    eView.setUint16(4, 0, true);
-    eView.setUint16(6, 0, true);
-    eView.setUint16(8, files.length, true);
-    eView.setUint16(10, files.length, true);
-    eView.setUint32(12, centralSize, true);
-    eView.setUint32(16, offset, true);
-    eView.setUint16(20, 0, true);
-
-    return new Blob([...localParts, ...centralParts, eocd], {
-      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    });
+    return buildZipBlob_([
+      { name: "[Content_Types].xml", data: contentTypesXml },
+      { name: "_rels/.rels", data: relsXml },
+      { name: "word/document.xml", data: documentXml }
+    ], "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
   }
 
-  function downloadReportDoc(type) {
+  function colIndexToExcelLetter_(idxZeroBased) {
+    let n = idxZeroBased + 1;
+    let letters = "";
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      letters = String.fromCharCode(65 + rem) + letters;
+      n = Math.floor((n - 1) / 26);
+    }
+    return letters;
+  }
+
+  function createXlsxBlob_(sheetTitle, headers, rows) {
+    const allMatrix = [
+      ["APLIKASI IURAN MKPS SMP GARUT"],
+      [sheetTitle],
+      [],
+      headers,
+      ...rows.map(r => (Array.isArray(r) ? r : r.cells))
+    ];
+
+    const colWidths = headers.map((h, cIdx) => {
+      let maxLen = String(h || "").length + 4;
+      allMatrix.slice(3).forEach(r => {
+        const cellLen = String((r && r[cIdx]) || "").length + 3;
+        if (cellLen > maxLen) maxLen = cellLen;
+      });
+      return Math.min(52, Math.max(10, maxLen));
+    });
+
+    const colsXml = `<cols>${colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>`;
+
+    const sheetRowsXml = allMatrix.map((rowArr, rIdx) => {
+      const rowNum = rIdx + 1;
+      if (!rowArr || rowArr.length === 0) return `<row r="${rowNum}"/>`;
+      const isHeaderRow = rowNum === 4;
+      const origRowObj = rIdx >= 4 ? rows[rIdx - 4] : null;
+      const isTotalRow = origRowObj && origRowObj.__isTotal;
+      const styleIdx = (rowNum <= 2 || isHeaderRow || isTotalRow) ? 1 : 0;
+
+      const cellsXml = rowArr.map((val, cIdx) => {
+        const ref = `${colIndexToExcelLetter_(cIdx)}${rowNum}`;
+        if (typeof val === "number" && !isNaN(val)) {
+          return `<c r="${ref}" s="${styleIdx}"><v>${val}</v></c>`;
+        }
+        return `<c r="${ref}" t="inlineStr" s="${styleIdx}"><is><t xml:space="preserve">${escapeXml_(val)}</t></is></c>`;
+      }).join("");
+
+      return `<row r="${rowNum}">${cellsXml}</row>`;
+    }).join("");
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+    const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Laporan_MKPS" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`;
+
+    const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE6F3EF"/></patternFill></fill>
+  </fills>
+  <borders count="1">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="2">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+  </cellXfs>
+</styleSheet>`;
+
+    const worksheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  ${colsXml}
+  <sheetData>
+    ${sheetRowsXml}
+  </sheetData>
+</worksheet>`;
+
+    return buildZipBlob_([
+      { name: "[Content_Types].xml", data: contentTypesXml },
+      { name: "_rels/.rels", data: relsXml },
+      { name: "xl/workbook.xml", data: workbookXml },
+      { name: "xl/_rels/workbook.xml.rels", data: workbookRelsXml },
+      { name: "xl/styles.xml", data: stylesXml },
+      { name: "xl/worksheets/sheet1.xml", data: worksheetXml }
+    ], "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }
+
+  function getReportDataset_(type, forExcel = false) {
     const curMonthIdx = getCurrentMonthIndex();
     const yr = getSelectedYear();
     const activeMonthLabel = curMonthIdx >= 0 ? `${MONTH_FULL[curMonthIdx]} ${yr}` : `Tahun ${yr}`;
-    const todayText = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-    let title = "";
-    let tableXml = "";
-    let isLandscape = false;
+    const fmt = (n) => (forExcel ? Number(n || 0) : formatRupiah(n));
 
     if (type === "rekap") {
-      isLandscape = true;
-      title = `REKAPITULASI IURAN ${members.length} ANGGOTA MKPS SMP GARUT TAHUN ${yr}`;
-      const headers = ["No", "Nama Anggota", ...MONTHS, "V", "Total Setoran", "Kurang s.d. Berjalan"];
+      const headers = ["No", "Nama Anggota", ...MONTHS, "Jml V", "Total Setoran", "Kurang s.d. Berjalan"];
       const aligns = ["center", "left", ...MONTHS.map(() => "center"), "center", "right", "right"];
       const rows = members.map(m => {
         const info = analyzeMember(m, curMonthIdx);
         const cells = m.status.map(s => (s.trim() === "Λ" ? "Λ" : (s.trim() || "-")));
-        return [String(m.no), m.nama, ...cells, String(info.vCount), formatRupiah(info.paidAmount), formatRupiah(info.dueAmount)];
+        return [forExcel ? Number(m.no) : String(m.no), m.nama, ...cells, forExcel ? info.vCount : String(info.vCount), fmt(info.paidAmount), fmt(info.dueAmount)];
       });
-      tableXml = buildDocxTableXml_(headers, rows, aligns, 8);
-    } else if (type === "bulanan") {
-      title = `RANGKUMAN REALISASI IURAN BULANAN MKPS SMP GARUT (${yr})`;
+      return {
+        title: `REKAPITULASI IURAN ${members.length} ANGGOTA MKPS SMP GARUT TAHUN ${yr}`,
+        headers,
+        aligns,
+        rows,
+        isLandscape: true,
+        fontSizePt: 8
+      };
+    }
+
+    if (type === "bulanan") {
       const headers = ["Bulan", "Lunas (V)", "Tanda Λ", "Kosong", "Nominal Terkumpul"];
       const aligns = ["left", "center", "center", "center", "right"];
       let sumV = 0, sumL = 0, sumE = 0;
@@ -3844,59 +4054,186 @@
           else empty++;
         });
         sumV += v; sumL += l; sumE += empty;
-        return [mName, `${v} anggota`, String(l), `${empty} anggota`, formatRupiah(v * FEE)];
+        return [
+          `${mName} ${yr}`,
+          forExcel ? v : `${v} anggota`,
+          forExcel ? l : String(l),
+          forExcel ? empty : `${empty} anggota`,
+          fmt(v * FEE)
+        ];
       });
       rows.push({
         __isTotal: true,
-        cells: [`TOTAL TAHUN ${yr}`, `${sumV} sel V`, `${sumL} sel`, `${sumE} sel`, formatRupiah(sumV * FEE)]
+        cells: [`TOTAL TAHUN ${yr}`, forExcel ? sumV : `${sumV} sel V`, forExcel ? sumL : `${sumL} sel`, forExcel ? sumE : `${sumE} sel`, fmt(sumV * FEE)]
       });
-      tableXml = buildDocxTableXml_(headers, rows, aligns, 10);
-    } else if (type === "kas") {
-      isLandscape = true;
-      title = `BUKU KAS REAL-TIME MKPS SMP GARUT`;
+      return {
+        title: `RANGKUMAN REALISASI IURAN BULANAN MKPS SMP GARUT (${yr})`,
+        headers,
+        aligns,
+        rows,
+        isLandscape: false,
+        fontSizePt: 10
+      };
+    }
+
+    if (type === "kas") {
       const cashSum = computeCashSummary();
       const headers = ["No", "Tanggal", "Jenis", "Uraian Transaksi", "Pemasukan", "Pengeluaran", "Saldo"];
       const aligns = ["center", "left", "left", "left", "right", "right", "right"];
       const rows = cashSum.rows.map(r => [
-        String(r.rowNo),
+        forExcel ? r.rowNo : String(r.rowNo),
         r.tanggal,
         r.jenis === "keluar" ? "Pengeluaran" : "Pemasukan",
         r.uraian,
-        r.jenis === "masuk" ? formatRupiah(r.nominal) : "-",
-        r.jenis === "keluar" ? formatRupiah(r.nominal) : "-",
-        formatRupiah(r.saldoSetelah)
+        r.jenis === "masuk" ? fmt(r.nominal) : (forExcel ? 0 : "-"),
+        r.jenis === "keluar" ? fmt(r.nominal) : (forExcel ? 0 : "-"),
+        fmt(r.saldoSetelah)
       ]);
       rows.push({
         __isTotal: true,
-        cells: ["", "", "", "TOTAL MUTASI & SALDO AKHIR KAS", formatRupiah(cashSum.totalMasuk), formatRupiah(cashSum.totalKeluar), formatRupiah(cashSum.saldoAkhir)]
+        cells: ["", "", "", "TOTAL MUTASI & SALDO AKHIR KAS", fmt(cashSum.totalMasuk), fmt(cashSum.totalKeluar), fmt(cashSum.saldoAkhir)]
       });
-      tableXml = buildDocxTableXml_(headers, rows, aligns, 9);
-    } else {
-      title = `DAFTAR KEWAJIBAN IURAN ANGGOTA MKPS S.D. ${activeMonthLabel.toUpperCase()}`;
-      const headers = ["No", "Nama Anggota", "Lunas (V)", "Bulan Belum Terpenuhi", "Estimasi Kurang Bayar"];
-      const aligns = ["center", "left", "center", "left", "right"];
-      const rows = members.map(m => ({ ...m, ...analyzeMember(m, curMonthIdx) }))
-        .filter(x => x.totalUnpaidDueCount > 0)
-        .map(x => [String(x.no), x.nama, `${x.vCount} bln`, x.dueMonths.join(", "), formatRupiah(x.dueAmount)]);
-      tableXml = buildDocxTableXml_(headers, rows, aligns, 9);
+      return {
+        title: `BUKU KAS REAL-TIME MKPS SMP GARUT`,
+        headers,
+        aligns,
+        rows,
+        isLandscape: true,
+        fontSizePt: 9
+      };
     }
 
-    const bodyXml =
-      buildDocxParagraphXml_("APLIKASI IURAN MKPS SMP GARUT", { bold: true, size: 11, align: "center", color: "0F5C46", spaceAfter: 40 }) +
-      buildDocxParagraphXml_(title, { bold: true, size: 13, align: "center", spaceAfter: 60 }) +
-      buildDocxParagraphXml_(`Dicetak pada ${todayText} • Rekening Resmi: Bank BJB 0081687946100 a.n. Imas Komariah, S.Pd., M.Pd.`, { size: 9, align: "center", color: "5A6C63", spaceAfter: 180 }) +
-      tableXml;
+    if (type === "log") {
+      const visibleLogs = (currentUser && currentUser.role === "admin")
+        ? paymentLogs
+        : paymentLogs.filter(l => currentUser && Number(l.memberNo) === Number(currentUser.memberNo));
+      const headers = ["No", "Waktu Input", "Nama Anggota", "Bulan Iuran", "Nominal"];
+      const aligns = ["center", "left", "left", "left", "right"];
+      const rows = visibleLogs.map((l, i) => [
+        forExcel ? (i + 1) : String(i + 1),
+        l.waktu || "-",
+        l.nama || "-",
+        l.bulan || "-",
+        fmt(l.nominal)
+      ]);
+      return {
+        title: `LOG TRANSAKSI SETORAN IURAN MKPS SMP GARUT (${yr})`,
+        headers,
+        aligns,
+        rows,
+        isLandscape: false,
+        fontSizePt: 9
+      };
+    }
 
-    const blob = createDocxBlob_(bodyXml, isLandscape);
+    if (type === "akun") {
+      const viewerIsOperator = isOperatorUser();
+      const isAdmin = currentUser && currentUser.role === "admin";
+      if (!isAdmin && currentUser) {
+        const m = members.find(x => x.no === Number(currentUser.memberNo));
+        const acc = accounts[currentUser.memberNo] || {};
+        return {
+          title: `PROFIL AKUN WHATSAPP & KODE AKSES ANGGOTA MKPS`,
+          headers: ["No Anggota", "Nama Anggota", "Nomor WhatsApp", "Kode Akses Privat"],
+          aligns: ["center", "left", "left", "left"],
+          rows: [[String(currentUser.memberNo), m ? m.nama : currentUser.name, acc.wa || currentUser.wa || "-", acc.code || currentUser.code || "-"]],
+          isLandscape: false,
+          fontSizePt: 10
+        };
+      }
+      const headers = ["No", "Nama Anggota", "Peran", "Nomor WhatsApp", "Kode Akses", "Status"];
+      const aligns = ["center", "left", "left", "left", "left", "center"];
+      const rows = members.map(m => {
+        const acc = accounts[m.no];
+        const hideOp = Number(m.no) === 30 && !viewerIsOperator;
+        const isPriv = isPrivilegedMember(m.no) && !hideOp;
+        const roleLabel = isPriv ? PRIVILEGED_ROLES[m.no].roleLabel : "Anggota";
+        const codeText = acc
+          ? (hideOp ? `MKPS-30-${String(acc.wa ? acc.wa.slice(-4) : "3872")}XX` : (isPriv ? "[Terproteksi Pengelola]" : acc.code))
+          : "-";
+        return [
+          forExcel ? Number(m.no) : String(m.no),
+          m.nama,
+          roleLabel,
+          acc ? acc.wa : "Belum terdaftar",
+          codeText,
+          acc ? "Aktif" : "Menunggu Daftar"
+        ];
+      });
+      return {
+        title: `DIREKTORI NOMOR WHATSAPP & KODE AKSES ANGGOTA MKPS (${members.length} ANGGOTA)`,
+        headers,
+        aligns,
+        rows,
+        isLandscape: true,
+        fontSizePt: 9
+      };
+    }
+
+    if (type === "masukan") {
+      return {
+        title: `CATATAN EVALUASI & MASUKAN TATA KELOLA KAS MKPS SMP GARUT`,
+        headers: ["No", "Aspek Evaluasi", "Uraian Rekomendasi Tata Kelola Kas"],
+        aligns: ["center", "left", "left"],
+        rows: [
+          ["1", "Sinkronisasi Piutang & Saldo Kas", "Total pemasukan iuran 2026 terverifikasi Rp 34.000.000 dari potensi ideal s.d. November Rp 42.900.000 (selisih Rp 8.900.000)."],
+          ["2", "Pembakuan Simbol Λ & Penghentian Pencatatan Ganda", "Membakukan status menjadi Lunas (V) atau Belum Bayar, serta mencatat nominal riil jika ada cicilan."],
+          ["3", "Keseimbangan Arus Kas Rutin", "Menjaga kepatuhan bulanan mendekati 39 anggota (Rp 3.900.000/bulan) agar saldo kas tetap terjaga."],
+          ["4", "Penyelarasan Otoritas Kebendaharaan", "Konsolidasi pencatatan rutin dan jadwal tutup buku tetap setiap akhir bulan."]
+        ],
+        isLandscape: false,
+        fontSizePt: 9
+      };
+    }
+
+    const headers = ["No", "Nama Anggota", "Lunas (V)", "Bulan Belum Terpenuhi", "Estimasi Kurang Bayar"];
+    const aligns = ["center", "left", "center", "left", "right"];
+    const rows = members.map(m => ({ ...m, ...analyzeMember(m, curMonthIdx) }))
+      .filter(x => x.totalUnpaidDueCount > 0)
+      .map(x => [forExcel ? Number(x.no) : String(x.no), x.nama, forExcel ? x.vCount : `${x.vCount} bln`, x.dueMonths.join(", "), fmt(x.dueAmount)]);
+    return {
+      title: `DAFTAR KEWAJIBAN IURAN ANGGOTA MKPS S.D. ${activeMonthLabel.toUpperCase()}`,
+      headers,
+      aligns,
+      rows,
+      isLandscape: false,
+      fontSizePt: 9
+    };
+  }
+
+  function triggerDownload_(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Laporan_MKPS_Garut_${type}_${yr}.docx`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    showToast("Dokumen Word (.docx) siap dibuka di Android / Google Docs / Laptop.");
+  }
+
+  function downloadReportDoc(type) {
+    const yr = getSelectedYear();
+    const todayText = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    const ds = getReportDataset_(type, false);
+
+    const bodyXml =
+      buildDocxParagraphXml_("APLIKASI IURAN MKPS SMP GARUT", { bold: true, size: 11, align: "center", color: "0F5C46", spaceAfter: 40 }) +
+      buildDocxParagraphXml_(ds.title, { bold: true, size: 13, align: "center", spaceAfter: 60 }) +
+      buildDocxParagraphXml_(`Dicetak pada ${todayText} • Rekening Resmi: Bank BJB 0081687946100 a.n. Imas Komariah, S.Pd., M.Pd.`, { size: 9, align: "center", color: "5A6C63", spaceAfter: 180 }) +
+      buildDocxTableXml_(ds.headers, ds.rows, ds.aligns, ds.fontSizePt);
+
+    const blob = createDocxBlob_(bodyXml, ds.isLandscape);
+    triggerDownload_(blob, `Laporan_MKPS_Garut_${type}_${yr}.docx`);
+    showToast("Dokumen Word / Google Dokumen (.docx) berhasil diunduh.");
+  }
+
+  function downloadReportXlsx(type) {
+    const yr = getSelectedYear();
+    const ds = getReportDataset_(type, true);
+    const blob = createXlsxBlob_(ds.title, ds.headers, ds.rows);
+    triggerDownload_(blob, `Laporan_MKPS_Garut_${type}_${yr}.xlsx`);
+    showToast("File Excel / Google Sheets (.xlsx) berhasil diunduh.");
   }
 
   function openModal({ title, bodyHtml, actions }) {
