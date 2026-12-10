@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikasi Iuran Anggota Koperasi MKPS SMP Garut</title>
+  <title>Aplikasi Iuran MKPS SMP Garut</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -748,7 +748,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           <span>Menu</span>
         </button>
-        <h1>Aplikasi Iuran Anggota Koperasi MKPS SMP Garut</h1>
+        <h1>Aplikasi Iuran MKPS SMP Garut</h1>
       </div>
       <p id="headerSubtitle">Tahun Buku 2026 &ndash; 2030+ &bull; Iuran Wajib Rp 100.000 / Bulan &bull; Sistem Privat &amp; Terintegrasi</p>
       <div id="activeUserBar" class="user-pill" style="display:none;">
@@ -792,7 +792,10 @@
     </div>
     <div class="form-row">
       <label for="loginCode">Kode Akses</label>
-      <input type="text" id="loginCode" placeholder="Masukkan kode akses Anda..." style="text-transform:uppercase;" required />
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="password" id="loginCode" placeholder="Masukkan kode akses Anda..." style="text-transform:uppercase; flex:1;" required />
+        <button type="button" id="toggleLoginCodeVis" class="btn btn-outline btn-sm" onclick="toggleLoginCodeVisibility()" style="padding:9px 11px;">Lihat</button>
+      </div>
     </div>
     <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.95rem;">
       Masuk ke Dashboard
@@ -844,7 +847,7 @@
   <aside id="mainNav" class="sidebar" aria-label="Navigasi Utama">
     <div style="display:flex; flex-direction:column; flex:1; min-height:0;">
       <div class="sidebar-head">
-        <span class="sidebar-brand-label">Menu Koperasi</span>
+        <span class="sidebar-brand-label">Menu MKPS Garut</span>
         <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Sembunyikan / Tampilkan Label Sidebar" aria-label="Toggle Sidebar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
         </button>
@@ -864,6 +867,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span class="nav-label">3. Rangkuman Bulanan</span>
         </button>
+        <button class="tab-btn admin-only" data-tab="buku-kas" title="4. Buku Kas & Saldo" onclick="switchTab('buku-kas', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span class="nav-label">4. Buku Kas &amp; Saldo</span>
+        </button>
 
         <!-- Menu Khusus Anggota Biasa -->
         <button class="tab-btn member-only" data-tab="profil-saya" title="1. Status Iuran Saya" onclick="switchTab('profil-saya', this)">
@@ -878,13 +885,13 @@
         </button>
 
         <!-- Menu Pengelolaan Akun & Tata Kelola (Bendahara & Operator) -->
-        <button class="tab-btn admin-only" data-tab="akses-wa" title="5. Akun WA & Kode" onclick="switchTab('akses-wa', this)">
+        <button class="tab-btn admin-only" data-tab="akses-wa" title="6. Akun WA & Kode" onclick="switchTab('akses-wa', this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span class="nav-label">5. Akun WA &amp; Kode</span>
+          <span class="nav-label">6. Akun WA &amp; Kode</span>
         </button>
-        <button class="tab-btn admin-only" data-tab="bendahara" title="6. Masukan Bendahara" onclick="switchTab('bendahara', this)">
+        <button class="tab-btn admin-only" data-tab="bendahara" title="7. Masukan Bendahara" onclick="switchTab('bendahara', this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <span class="nav-label">6. Masukan Bendahara</span>
+          <span class="nav-label">7. Masukan Bendahara</span>
         </button>
       </div>
     </div>
@@ -942,54 +949,61 @@
       <div id="memberCashReadOnlySection"></div>
     </section>
 
-    <!-- TAB 1: DASHBOARD WAKTU BERJALAN & BUKU KAS (BENDAHARA & OPERATOR) -->
+    <!-- TAB 1: DASHBOARD WAKTU BERJALAN & BUKU KAS REAL-TIME (BENDAHARA & OPERATOR) -->
     <section id="panel-dashboard" class="panel active">
       <div class="kpi-grid" id="kpiContainer"></div>
 
-      <!-- BUKU KAS UMUM KOPERASI (KELOLA PEMASUKAN, PENGELUARAN & SALDO AKHIR) -->
-      <div class="card">
+      <!-- KELOLA PEMASUKAN, PENGELUARAN & SALDO AKHIR REAL-TIME LANGSUNG DI DASHBOARD -->
+      <div class="card" style="border-color:#bbf7d0;">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
           <div>
-            <h2 style="margin-bottom:4px;">Buku Kas Umum Koperasi MKPS (Pemasukan, Pengeluaran &amp; Saldo Akhir)</h2>
+            <span class="badge b-ok">POSISI KAS REAL-TIME &bull; TAMBAH / EDIT / HAPUS BARIS</span>
+            <h2 style="margin:6px 0 4px;">Buku Kas MKPS SMP Garut (Pemasukan, Pengeluaran &amp; Saldo Akhir)</h2>
             <p style="margin:0; font-size:0.86rem; color:var(--muted);">
-              Kelola mutasi kas koperasi secara transparan. Saldo akhir dan rincian pemasukan/pengeluaran otomatis tampil (mode baca-saja) di halaman seluruh anggota.
+              Bendahara &amp; Operator dapat langsung menambah, mengedit, atau menghapus baris transaksi pemasukan dan pengeluaran. Saldo akhir otomatis terhitung dan tampil (mode baca-saja) di halaman anggota.
             </p>
           </div>
           <div style="background:var(--primary-soft); border:1px solid #6ee7b7; padding:10px 16px; border-radius:10px; text-align:right;">
             <div style="font-size:0.75rem; font-weight:700; color:var(--primary-dark);">SALDO AKHIR KAS TERKINI</div>
-            <div id="cashLiveBalanceValue" style="font-size:1.35rem; font-weight:800; color:var(--primary-dark);">Rp 0</div>
+            <div id="dashLiveBalanceValue" style="font-size:1.35rem; font-weight:800; color:var(--primary-dark);">Rp 0</div>
           </div>
         </div>
 
-        <form id="cashEntryForm" onsubmit="submitCashEntry(event)" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:16px;">
-          <div style="font-weight:700; font-size:0.9rem; color:var(--primary-dark); margin-bottom:10px;">+ Catat Transaksi Pemasukan / Pengeluaran Kas</div>
+        <div class="kpi-grid" id="dashboardCashMiniKpi" style="margin-bottom:16px;"></div>
+
+        <form id="dashCashEntryForm" onsubmit="submitCashEntry(event, 'dash')" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:16px;">
+          <input type="hidden" id="dashCashEditId" value="" />
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div id="dashCashFormTitle" style="font-weight:700; font-size:0.9rem; color:var(--primary-dark);">+ Tambah Baris Pemasukan / Pengeluaran Kas</div>
+            <button type="button" id="dashCashCancelEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="cancelEditCashEntry('dash')">Batal Edit</button>
+          </div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px;">
             <div>
               <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Tanggal</label>
-              <input type="date" id="cashDate" required style="width:100%;" />
+              <input type="date" id="dashCashDate" required style="width:100%;" />
             </div>
             <div>
               <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Jenis Mutasi</label>
-              <select id="cashType" required style="width:100%;">
+              <select id="dashCashType" required style="width:100%;">
                 <option value="masuk">Pemasukan (+)</option>
                 <option value="keluar">Pengeluaran (-)</option>
               </select>
             </div>
             <div>
               <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Uraian Transaksi</label>
-              <input type="text" id="cashDesc" placeholder="Contoh: Pemasukan Iuran / Konsumsi Rapat" required style="width:100%;" />
+              <input type="text" id="dashCashDesc" placeholder="Contoh: Pemasukan Iuran / Konsumsi Rapat" required style="width:100%;" />
             </div>
             <div>
               <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Nominal (Rp)</label>
-              <input type="number" id="cashAmount" min="1000" step="100" placeholder="Contoh: 500000" required style="width:100%;" />
+              <input type="number" id="dashCashAmount" min="1000" step="100" placeholder="Contoh: 500000" required style="width:100%;" />
             </div>
             <div style="display:flex; align-items:flex-end;">
-              <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Mutasi Kas</button>
+              <button type="submit" id="dashCashSubmitBtn" class="btn btn-primary" style="width:100%;">Simpan Baris Kas</button>
             </div>
           </div>
         </form>
 
-        <div id="adminCashLedgerWrap"></div>
+        <div id="dashCashLedgerWrap"></div>
       </div>
 
       <div class="grid-2">
@@ -1107,13 +1121,68 @@
       </div>
     </section>
 
-    <!-- TAB 4: SETOR IURAN & KONFIRMASI WHATSAPP -->
+    <!-- TAB 4: BUKU KAS REAL-TIME (PEMASUKAN, PENGELUARAN & SALDO AKHIR - KHUSUS BENDAHARA & OPERATOR) -->
+    <section id="panel-buku-kas" class="panel">
+      <div class="kpi-grid" id="cashPanelKpiGrid"></div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+          <div>
+            <span class="badge b-l">AKSES KHUSUS BENDAHARA &amp; OPERATOR</span>
+            <h2 style="margin:6px 0 4px;">Buku Kas Real-Time MKPS SMP Garut (Pemasukan, Pengeluaran &amp; Saldo)</h2>
+            <p style="margin:0; font-size:0.86rem; color:var(--muted);">
+              Setiap catatan pemasukan dan pengeluaran yang ditambah, diedit, atau dihapus otomatis menghitung saldo akhir secara real-time dan ditampilkan (mode baca-saja) kepada seluruh anggota.
+            </p>
+          </div>
+          <div style="background:var(--primary-soft); border:1px solid #6ee7b7; padding:10px 16px; border-radius:10px; text-align:right;">
+            <div style="font-size:0.75rem; font-weight:700; color:var(--primary-dark);">SALDO AKHIR KAS TERKINI</div>
+            <div id="cashLiveBalanceValue" style="font-size:1.35rem; font-weight:800; color:var(--primary-dark);">Rp 0</div>
+          </div>
+        </div>
+
+        <form id="tabCashEntryForm" onsubmit="submitCashEntry(event, 'tab')" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:16px;">
+          <input type="hidden" id="tabCashEditId" value="" />
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div id="tabCashFormTitle" style="font-weight:700; font-size:0.9rem; color:var(--primary-dark);">+ Tambah Baris Pemasukan / Pengeluaran Kas Real-Time</div>
+            <button type="button" id="tabCashCancelEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="cancelEditCashEntry('tab')">Batal Edit</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px;">
+            <div>
+              <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Tanggal</label>
+              <input type="date" id="tabCashDate" required style="width:100%;" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Jenis Mutasi</label>
+              <select id="tabCashType" required style="width:100%;">
+                <option value="masuk">Pemasukan (+)</option>
+                <option value="keluar">Pengeluaran (-)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Uraian Transaksi</label>
+              <input type="text" id="tabCashDesc" placeholder="Contoh: Pemasukan Iuran / Konsumsi Rapat" required style="width:100%;" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Nominal (Rp)</label>
+              <input type="number" id="tabCashAmount" min="1000" step="100" placeholder="Contoh: 500000" required style="width:100%;" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="submit" id="tabCashSubmitBtn" class="btn btn-primary" style="width:100%;">Simpan Baris Kas</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="adminCashLedgerWrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETOR IURAN & KONFIRMASI WHATSAPP -->
     <section id="panel-setor" class="panel">
       <div class="grid-2">
         <div class="card">
           <h2>Formulir Setor Iuran &amp; Konfirmasi Transfer</h2>
           <div class="bank-box">
-            <div style="font-size:0.8rem; font-weight:700; color:var(--primary-dark);">REKENING RESMI KOPERASI MKPS SMP GARUT</div>
+            <div style="font-size:0.8rem; font-weight:700; color:var(--primary-dark);">REKENING RESMI MKPS SMP GARUT</div>
             <div class="bank-norek">0019268756100</div>
             <div style="font-size:0.9rem; font-weight:600;">a.n. Imas Komariah (Bendahara Umum MKPS)</div>
             <div style="margin-top:8px;">
@@ -1291,7 +1360,7 @@
       <div class="card" style="line-height:1.7;">
         <h2>Masukan &amp; Catatan Konsolidasi Tata Kelola Keuangan MKPS</h2>
         <p style="color:var(--muted); margin-top:-6px;">
-          Disarikan dari evaluasi pencatatan rekap iuran anggota dan laporan arus kas Koperasi MKPS SMP Kabupaten Garut.
+          Disarikan dari evaluasi pencatatan rekap iuran anggota dan laporan arus kas MKPS SMP Kabupaten Garut.
         </p>
 
         <p><strong>1. Rekonsiliasi Arus Kas Bulanan dengan Kartu Kontrol Anggota:</strong> Perlu dilakukan pencocokan rutin setiap akhir bulan antara mutasi rekening tabungan (a.n. Imas Komariah) dengan tanda centang <code>V</code> pada tabel 39 anggota agar pembayaran rapel maupun pembayaran di muka langsung teridentifikasi jelas.</p>
@@ -1571,35 +1640,21 @@
           const dede = parsed.find(m => m.no === 10);
           if (dede && dede.status && dede.status[6] === " ") {
             dede.status[6] = "V";
-            localStorage.setItem(key, JSON.stringify(parsed));
           }
         }
         return parsed;
       }
-      // Migrasi otomatis data 2026 lama jika ada
-      if (yr === 2026) {
-        const legacy = localStorage.getItem("mkps_smp_garut_iuran_2026_v1");
-        if (legacy) {
-          const parsedLegacy = JSON.parse(legacy);
-          const dede = parsedLegacy.find(m => m.no === 10);
-          if (dede && dede.status && dede.status[6] === " ") dede.status[6] = "V";
-          localStorage.setItem(key, JSON.stringify(parsedLegacy));
-          return parsedLegacy;
-        }
-      }
     } catch (e) {}
-    return yr === 2026 ? JSON.parse(JSON.stringify(INITIAL_MEMBERS)) : createEmptyYearMembers();
+    return yr === 2026
+      ? JSON.parse(JSON.stringify(INITIAL_MEMBERS))
+      : createEmptyYearMembers();
   }
 
   function saveMembersForYear(yr) {
-    const targetYr = Number(yr) || getSelectedYear();
+    const key = STORAGE_KEY_PREFIX + yr;
     try {
-      localStorage.setItem(STORAGE_KEY_PREFIX + targetYr, JSON.stringify(getMembersOfYear(targetYr)));
+      localStorage.setItem(key, JSON.stringify(getMembersOfYear(yr)));
     } catch (e) {}
-  }
-
-  function saveMembers() {
-    saveMembersForYear(getSelectedYear());
   }
 
   function loadLogs() {
@@ -1611,7 +1666,9 @@
   }
 
   function saveLogs() {
-    try { localStorage.setItem(LOG_KEY, JSON.stringify(paymentLogs)); } catch (e) {}
+    try {
+      localStorage.setItem(LOG_KEY, JSON.stringify(paymentLogs));
+    } catch (e) {}
   }
 
   function loadCashLedger() {
@@ -1626,7 +1683,9 @@
   }
 
   function saveCashLedger() {
-    try { localStorage.setItem(CASH_KEY, JSON.stringify(cashLedger)); } catch (e) {}
+    try {
+      localStorage.setItem(CASH_KEY, JSON.stringify(cashLedger));
+    } catch (e) {}
   }
 
   function computeCashSummary() {
@@ -1644,28 +1703,48 @@
     };
   }
 
-  function submitCashEntry(e) {
+  function submitCashEntry(e, scope = "tab") {
     e.preventDefault();
     if (!currentUser || currentUser.role !== "admin") return;
-    const tanggal = document.getElementById("cashDate").value;
-    const jenis = document.getElementById("cashType").value;
-    const uraian = (document.getElementById("cashDesc").value || "").trim();
-    const nominal = Number(document.getElementById("cashAmount").value || 0);
+    const prefix = scope === "dash" ? "dashCash" : "tabCash";
+    const editId = (document.getElementById(prefix + "EditId").value || "").trim();
+    const tanggal = document.getElementById(prefix + "Date").value;
+    const jenis = document.getElementById(prefix + "Type").value;
+    const uraian = (document.getElementById(prefix + "Desc").value || "").trim();
+    const nominal = Number(document.getElementById(prefix + "Amount").value || 0);
     if (!tanggal || !uraian || nominal <= 0) return;
 
-    const entry = {
-      id: "KAS-" + Date.now(),
-      tanggal,
-      jenis,
-      uraian,
-      nominal,
-      oleh: `${currentUser.nama} (${currentUser.roleLabel})`
-    };
-    cashLedger.push(entry);
-    saveCashLedger();
+    if (editId) {
+      const idx = cashLedger.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        cashLedger[idx] = {
+          ...cashLedger[idx],
+          tanggal,
+          jenis,
+          uraian,
+          nominal,
+          oleh: `${currentUser.nama} (${currentUser.roleLabel}) • Diedit`
+        };
+      }
+      cancelEditCashEntry("dash");
+      cancelEditCashEntry("tab");
+      showToast("Baris mutasi kas berhasil diperbarui.");
+    } else {
+      const entry = {
+        id: "KAS-" + Date.now(),
+        tanggal,
+        jenis,
+        uraian,
+        nominal,
+        oleh: `${currentUser.nama} (${currentUser.roleLabel})`
+      };
+      cashLedger.push(entry);
+      document.getElementById(prefix + "Desc").value = "";
+      document.getElementById(prefix + "Amount").value = "";
+      showToast(`Baris baru (${jenis === "masuk" ? "Pemasukan" : "Pengeluaran"}) berhasil ditambahkan.`);
+    }
 
-    document.getElementById("cashDesc").value = "";
-    document.getElementById("cashAmount").value = "";
+    saveCashLedger();
 
     if (hasCloudConnection()) {
       setSyncStatus("Menyimpan mutasi kas ke Sheets...", true);
@@ -1677,7 +1756,47 @@
       );
     }
     renderAll();
-    showToast(`Mutasi kas (${jenis === "masuk" ? "Pemasukan" : "Pengeluaran"}) berhasil dicatat.`);
+  }
+
+  function startEditCashEntry(id) {
+    if (!currentUser || currentUser.role !== "admin") return;
+    const item = cashLedger.find(x => x.id === id);
+    if (!item) return;
+
+    ["dash", "tab"].forEach(scope => {
+      const prefix = scope === "dash" ? "dashCash" : "tabCash";
+      const idEl = document.getElementById(prefix + "EditId");
+      if (!idEl) return;
+      idEl.value = item.id;
+      document.getElementById(prefix + "Date").value = item.tanggal || new Date().toISOString().slice(0, 10);
+      document.getElementById(prefix + "Type").value = item.jenis || "masuk";
+      document.getElementById(prefix + "Desc").value = item.uraian || "";
+      document.getElementById(prefix + "Amount").value = item.nominal || "";
+      document.getElementById(prefix + "FormTitle").textContent = "✏️ Edit Baris Transaksi Kas: " + item.uraian;
+      document.getElementById(prefix + "SubmitBtn").textContent = "Perbarui Baris Kas";
+      document.getElementById(prefix + "CancelEditBtn").style.display = "inline-flex";
+    });
+
+    const dashPanel = document.getElementById("panel-dashboard");
+    const targetForm = (dashPanel && dashPanel.classList.contains("active"))
+      ? document.getElementById("dashCashEntryForm")
+      : document.getElementById("tabCashEntryForm");
+    if (targetForm) {
+      targetForm.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    showToast("Silakan ubah rincian pada formulir lalu klik Perbarui Baris Kas.");
+  }
+
+  function cancelEditCashEntry(scope = "tab") {
+    const prefix = scope === "dash" ? "dashCash" : "tabCash";
+    const idEl = document.getElementById(prefix + "EditId");
+    if (!idEl) return;
+    idEl.value = "";
+    document.getElementById(prefix + "Desc").value = "";
+    document.getElementById(prefix + "Amount").value = "";
+    document.getElementById(prefix + "FormTitle").textContent = "+ Tambah Baris Pemasukan / Pengeluaran Kas";
+    document.getElementById(prefix + "SubmitBtn").textContent = "Simpan Baris Kas";
+    document.getElementById(prefix + "CancelEditBtn").style.display = "none";
   }
 
   function deleteCashEntry(id) {
@@ -1685,24 +1804,26 @@
     const item = cashLedger.find(x => x.id === id);
     if (!item) return;
     openModal({
-      title: "Hapus Catatan Mutasi Kas",
+      title: "Hapus Baris Mutasi Kas",
       message: `Hapus transaksi "${item.uraian}" sebesar ${fmtRp(item.nominal)} dari Buku Kas?`,
-      confirmText: "Ya, Hapus",
+      confirmText: "Ya, Hapus Baris",
       cancelText: "Batal",
       isDanger: true,
       onConfirm: () => {
         cashLedger = cashLedger.filter(x => x.id !== id);
         saveCashLedger();
+        cancelEditCashEntry("dash");
+        cancelEditCashEntry("tab");
         if (hasCloudConnection()) {
           callBackendApi("saveCashLedger", cashLedger);
         }
         renderAll();
-        showToast("Catatan kas berhasil dihapus.");
+        showToast("Baris kas berhasil dihapus.");
       }
     });
   }
 
-  function buildCashLedgerTableHtml(allowDelete) {
+  function buildCashLedgerTableHtml(allowManage) {
     let running = 0;
     const rows = cashLedger.map((item, idx) => {
       const nom = Number(item.nominal || 0);
@@ -1720,7 +1841,14 @@
           <td class="num" style="color:var(--success); font-weight:600;">${isMasuk ? fmtRp(nom) : "-"}</td>
           <td class="num" style="color:var(--danger); font-weight:600;">${!isMasuk ? fmtRp(nom) : "-"}</td>
           <td class="num"><strong>${fmtRp(running)}</strong></td>
-          ${allowDelete ? `<td class="ctr"><button type="button" class="btn btn-outline btn-sm" onclick="deleteCashEntry('${item.id}')">Hapus</button></td>` : ""}
+          ${allowManage ? `
+            <td class="ctr">
+              <div style="display:inline-flex; gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="startEditCashEntry('${item.id}')">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteCashEntry('${item.id}')">Hapus</button>
+              </div>
+            </td>
+          ` : ""}
         </tr>
       `;
     }).join("");
@@ -1738,19 +1866,19 @@
               <th class="num">Pemasukan</th>
               <th class="num">Pengeluaran</th>
               <th class="num">Saldo</th>
-              ${allowDelete ? '<th class="ctr">Aksi</th>' : ''}
+              ${allowManage ? '<th class="ctr">Aksi</th>' : ''}
             </tr>
           </thead>
           <tbody>
-            ${rows || `<tr><td colspan="${allowDelete ? 8 : 7}" class="ctr">Belum ada catatan mutasi kas.</td></tr>`}
+            ${rows || `<tr><td colspan="${allowManage ? 8 : 7}" class="ctr">Belum ada catatan mutasi kas.</td></tr>`}
           </tbody>
           <tfoot>
             <tr style="background:var(--primary-soft); font-weight:700;">
-              <td colspan="4">TOTAL MUTASI &amp; SALDO AKHIR KAS KOPERASI</td>
+              <td colspan="4">TOTAL MUTASI &amp; SALDO AKHIR KAS MKPS</td>
               <td class="num" style="color:var(--success);">${fmtRp(summary.totalMasuk)}</td>
               <td class="num" style="color:var(--danger);">${fmtRp(summary.totalKeluar)}</td>
               <td class="num" style="color:var(--primary-dark);">${fmtRp(summary.saldoAkhir)}</td>
-              ${allowDelete ? '<td></td>' : ''}
+              ${allowManage ? '<td></td>' : ''}
             </tr>
           </tfoot>
         </table>
@@ -1762,6 +1890,35 @@
     const summary = computeCashSummary();
     const liveValEl = document.getElementById("cashLiveBalanceValue");
     if (liveValEl) liveValEl.textContent = fmtRp(summary.saldoAkhir);
+    const dashLiveValEl = document.getElementById("dashLiveBalanceValue");
+    if (dashLiveValEl) dashLiveValEl.textContent = fmtRp(summary.saldoAkhir);
+
+    const kpiCardsHtml = `
+      <div class="kpi-card">
+        <div class="kpi-label">Total Pemasukan Kas</div>
+        <div class="kpi-value" style="color:var(--success);">${fmtRp(summary.totalMasuk)}</div>
+        <div class="kpi-sub">${cashLedger.filter(x => x.jenis !== "keluar").length} transaksi pemasukan tercatat</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Pengeluaran Kas</div>
+        <div class="kpi-value" style="color:var(--danger);">${fmtRp(summary.totalKeluar)}</div>
+        <div class="kpi-sub">${cashLedger.filter(x => x.jenis === "keluar").length} transaksi pengeluaran tercatat</div>
+      </div>
+      <div class="kpi-card" style="background:var(--primary-soft); border-color:#6ee7b7;">
+        <div class="kpi-label" style="color:var(--primary-dark);">Saldo Akhir Kas Real-Time</div>
+        <div class="kpi-value" style="color:var(--primary-dark);">${fmtRp(summary.saldoAkhir)}</div>
+        <div class="kpi-sub" style="color:var(--primary-dark);">Otomatis tersinkronisasi untuk Bendahara, Operator &amp; Anggota</div>
+      </div>
+    `;
+
+    const dashMiniKpi = document.getElementById("dashboardCashMiniKpi");
+    if (dashMiniKpi) dashMiniKpi.innerHTML = kpiCardsHtml;
+
+    const cashPanelKpi = document.getElementById("cashPanelKpiGrid");
+    if (cashPanelKpi) cashPanelKpi.innerHTML = kpiCardsHtml;
+
+    const dashWrap = document.getElementById("dashCashLedgerWrap");
+    if (dashWrap) dashWrap.innerHTML = buildCashLedgerTableHtml(true);
 
     const adminWrap = document.getElementById("adminCashLedgerWrap");
     if (adminWrap) adminWrap.innerHTML = buildCashLedgerTableHtml(true);
@@ -1772,7 +1929,7 @@
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
             <div>
-              <span class="badge b-ok">TRANSPARANSI KEUANGAN KOPERASI (MODE BACA-SAJA)</span>
+              <span class="badge b-ok">TRANSPARANSI KEUANGAN MKPS (MODE BACA-SAJA)</span>
               <h3 style="margin:6px 0 2px;">Laporan Saldo Terkini, Pemasukan &amp; Pengeluaran Kas MKPS</h3>
               <p style="margin:0; font-size:0.84rem; color:var(--muted);">
                 Diperbarui langsung oleh Bendahara Umum (Imas Komariah) &amp; Operator Sistem. Seluruh anggota dapat memantau posisi kas secara transparan.
@@ -1789,341 +1946,41 @@
     }
   }
 
-  function fmtRp(n) {
-    return "Rp " + Number(n || 0).toLocaleString("id-ID");
-  }
-
-  function getAutoCutoffMonth() {
-    const now = new Date();
-    const sysYr = now.getFullYear();
-    const selYr = getSelectedYear();
-    if (sysYr < selYr) return 1;
-    if (sysYr > selYr) return 12;
-    return now.getMonth() + 1;
-  }
-
-  function getActiveCutoff() {
-    const el = document.getElementById("cutoffMonth");
-    if (!el) return getAutoCutoffMonth();
-    const val = el.value;
-    return val === "auto" ? getAutoCutoffMonth() : parseInt(val, 10);
-  }
-
-  function isIncludeLambda() {
-    const el = document.getElementById("lambdaPolicy");
-    return el ? el.value === "include" : false;
-  }
-
-  function isPaidStatus(sym) {
-    if (sym === "V") return true;
-    if (sym === "Λ" && isIncludeLambda()) return true;
-    return false;
-  }
-
-  function updateClock() {
-    const now = new Date();
-    const str = now.toLocaleString("id-ID", {
-      weekday: "long", day: "numeric", month: "long", year: "numeric",
-      hour: "2-digit", minute: "2-digit", second: "2-digit"
-    });
-    const clockEl = document.getElementById("liveClock");
-    if (clockEl) clockEl.textContent = str + " WIB";
-    const cutoff = getActiveCutoff();
-    const selYr = getSelectedYear();
-    const cutoffEl = document.getElementById("activeCutoffLabel");
-    if (cutoffEl) {
-      cutoffEl.textContent = "Periode cek: Jan - " + MONTH_FULL[cutoff - 1] + " " + selYr + " (" + cutoff + " bln)";
-    }
-  }
-
-  function switchTab(name, btn) {
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    const targetPanel = document.getElementById("panel-" + name);
-    if (targetPanel) targetPanel.classList.add("active");
-    if (btn) btn.classList.add("active");
-    closeMobileSidebar();
-  }
-
-  /* Kontrol Otomasi Hide / Show Sidebar (Desktop Collapsible & Mobile Slide Drawer) */
-  function toggleSidebar() {
-    const sidebar = document.getElementById("mainNav");
-    const backdrop = document.getElementById("sidebarBackdrop");
-    if (!sidebar) return;
-
-    if (window.innerWidth <= 900) {
-      const willOpen = !sidebar.classList.contains("mobile-open");
-      sidebar.classList.toggle("mobile-open", willOpen);
-      if (backdrop) backdrop.classList.toggle("open", willOpen);
-    } else {
-      const willCollapse = !sidebar.classList.contains("collapsed");
-      sidebar.classList.toggle("collapsed", willCollapse);
-      try { localStorage.setItem("mkps_sidebar_collapsed", willCollapse ? "1" : "0"); } catch (e) {}
-    }
-  }
-
-  function closeMobileSidebar() {
-    const sidebar = document.getElementById("mainNav");
-    const backdrop = document.getElementById("sidebarBackdrop");
-    if (sidebar) sidebar.classList.remove("mobile-open");
-    if (backdrop) backdrop.classList.remove("open");
-  }
-
-  /* Ekstrak nama inti tanpa gelar akademik/keagamaan untuk pencocokan otomatis */
-  function stripAcademicTitles(fullName) {
-    return String(fullName || "")
-      .toLowerCase()
-      .replace(/\b(dr|drs|dra|ir|prof|h|hj)\./g, " ")
-      .replace(/,\s*(s\.pd\.i|s\.pd|m\.pd|m\.m\.pd|s\.ag|m\.ag|s\.si|ma|m\.a)\.?/g, " ")
-      .replace(/\b(s\.pd\.i|s\.pd|m\.pd|m\.m\.pd|s\.ag|m\.ag|s\.si|ma|m\.a)\b/g, " ")
-      .replace(/[^a-z\s]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  /* Ambil nama lengkap berkapitalisasi rapi tanpa gelar untuk diisikan ke kolom input saat diklik */
-  function extractCleanDisplayName(fullName) {
-    return String(fullName || "")
-      .replace(/\b(Dr|Drs|Dra|Ir|Prof|H|Hj)\.\s*/gi, "")
-      .split(",")[0]
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function applyMatchedMemberToInput(memberNo) {
-    const m = members.find(x => x.no === memberNo);
-    if (!m) return;
-    const nameInput = document.getElementById("regNameNoTitle");
-    const sel = document.getElementById("regMemberNo");
-    const waInput = document.getElementById("regWaNumber");
-    const previewBox = document.getElementById("matchPreviewBox");
-
-    const cleanName = extractCleanDisplayName(m.nama);
-    if (nameInput) nameInput.value = cleanName;
-    if (sel) sel.value = String(m.no);
-    if (previewBox) {
-      previewBox.style.cursor = "default";
-      previewBox.title = "";
-      previewBox.innerHTML = `Terpilih: <strong>No. ${m.no} &mdash; ${m.nama}</strong> &#10003;`;
-    }
-    syncRegisterExistingAccountState(m.no);
-    const acc = accounts[m.no];
-    if (!acc && waInput) waInput.focus();
-    showToast("Nama lengkap " + cleanName + " berhasil diisikan.");
-  }
-
-  function syncRegisterExistingAccountState(memberNo) {
-    const box = document.getElementById("alreadyRegisteredBox");
-    const waInput = document.getElementById("regWaNumber");
-    const waHint = document.getElementById("regWaHint");
-    const submitBtn = document.getElementById("btnSubmitRegister");
-    if (!box || !waInput) return;
-
-    const acc = accounts[memberNo];
-    const priv = PRIVILEGED_ROLES[memberNo];
-    const m = members.find(x => x.no === memberNo);
-
-    if (priv) {
-      box.style.display = "block";
-      box.style.background = "#fffbeb";
-      box.style.borderColor = "#fcd34d";
-      box.innerHTML = `
-        <div style="font-size:0.84rem; color:#92400e;">
-          <strong>Akun Pengelola Terproteksi (${priv.label}):</strong> Akun atas nama <strong>${m ? m.nama : ""}</strong> memiliki hak akses pengeditan kas &amp; rekap seluruh anggota. Demi keamanan, pendaftaran ulang lewat jalur publik dinonaktifkan. Silakan gunakan tab <em>Masuk</em> atau fitur <em>Lupa Kode Akses Pengurus</em>.
-        </div>
-      `;
-      waInput.value = "";
-      waInput.disabled = true;
-      if (submitBtn) submitBtn.disabled = true;
-      return;
-    }
-
-    waInput.disabled = false;
-    if (submitBtn) submitBtn.disabled = false;
-
-    if (acc) {
-      waInput.value = acc.wa;
-      box.style.display = "block";
-      box.style.background = "var(--primary-soft)";
-      box.style.borderColor = "#34d399";
-      box.innerHTML = `
-        <div style="font-size:0.84rem; color:var(--primary-dark);">
-          <strong>Akun Sudah Terdaftar!</strong> Nomor WhatsApp <code>${acc.wa}</code> dan Kode Akses <code>${acc.code}</code> otomatis dimunculkan tanpa perlu mengetik ulang.
-        </div>
-        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="quickLoginFromRegister(${memberNo})">
-            Langsung Masuk dengan Akun Ini
-          </button>
-          <span style="font-size:0.78rem; color:var(--muted); align-self:center;">Atau ubah nomor di bawah jika ganti nomor WA.</span>
-        </div>
-      `;
-      if (waHint) waHint.textContent = "Nomor WA lama otomatis tampil. Klik 'Langsung Masuk' di atas, atau tekan tombol hijau di bawah jika ingin memperbarui nomor WA.";
-      if (submitBtn) submitBtn.textContent = "Perbarui Nomor WA & Buat Kode Baru";
-    } else {
-      box.style.display = "none";
-      waInput.value = "";
-      if (waHint) waHint.textContent = "Sistem akan men-generate Kode Akses Unik secara otomatis, menyimpannya ke akun Anda, dan membalas kode tersebut untuk langsung masuk.";
-      if (submitBtn) submitBtn.textContent = "Daftarkan Nomor WA & Generate Kode Akses";
-    }
-  }
-
-  function onRegSelectChanged() {
-    const sel = document.getElementById("regMemberNo");
-    if (!sel) return;
-    syncRegisterExistingAccountState(parseInt(sel.value, 10));
-  }
-
-  function quickLoginFromRegister(memberNo) {
-    const acc = accounts[memberNo];
-    const m = members.find(x => x.no === memberNo);
-    const priv = PRIVILEGED_ROLES[memberNo];
-    if (!acc || !m || priv) return;
-    saveSession({
-      memberNo,
-      nama: m.nama,
-      wa: acc.wa,
-      code: acc.code,
-      role: "member",
-      roleLabel: "Anggota Privat"
-    });
-    applyAuthState();
-    showToast("Berhasil masuk otomatis sebagai " + m.nama);
-  }
-
-  /* Auto-fill kode akses khusus anggota biasa saat mengetik nomor WhatsApp di form Login */
-  function autoSyncLoginCode() {
-    const waInput = normalizeWa(document.getElementById("loginWa").value);
-    const codeInput = document.getElementById("loginCode");
-    const hint = document.getElementById("loginAutoHint");
-    if (!codeInput || !hint) return;
-
-    if (waInput.length < 10) {
-      hint.style.display = "none";
-      return;
-    }
-
-    const matched = Object.values(accounts).find(a => a.wa === waInput);
-    if (!matched) {
-      hint.style.display = "none";
-      return;
-    }
-
-    const priv = PRIVILEGED_ROLES[matched.memberNo];
-    const m = members.find(x => x.no === matched.memberNo);
-    if (priv) {
-      // Demi keamanan tinggi, akun Bendahara & Operator tidak diisi otomatis kodenya
-      hint.style.display = "block";
-      hint.style.background = "#fffbeb";
-      hint.style.color = "#92400e";
-      hint.textContent = `Terdeteksi akun terproteksi (${priv.label}). Silakan ketik Kode Akses Khusus Anda secara manual.`;
-      return;
-    }
-
-    codeInput.value = matched.code;
-    hint.style.display = "block";
-    hint.style.background = "var(--primary-soft)";
-    hint.style.color = "var(--primary-dark)";
-    hint.textContent = `Tersinkronisasi otomatis: ${m ? m.nama : "Anggota"} (Kode akses sudah diisi, silakan klik Masuk).`;
-  }
-
-  function previewMatchedMember() {
-    const input = stripAcademicTitles(document.getElementById("regNameNoTitle").value);
-    const previewBox = document.getElementById("matchPreviewBox");
-    const sel = document.getElementById("regMemberNo");
-    if (!previewBox || !sel) return;
-
-    if (!input || input.length < 2) {
-      previewBox.style.background = "var(--surface-alt)";
-      previewBox.style.borderColor = "var(--border)";
-      previewBox.style.color = "var(--muted)";
-      previewBox.style.cursor = "default";
-      previewBox.onclick = null;
-      previewBox.innerHTML = "Ketik nama Anda tanpa gelar; sistem akan mencocokkan otomatis dengan daftar resmi 39 anggota MKPS SMP Garut.";
-      document.getElementById("alreadyRegisteredBox").style.display = "none";
-      return;
-    }
-
-    const tokens = input.split(" ").filter(Boolean);
-    let bestMatch = null;
-    let bestScore = 0;
-
-    members.forEach(m => {
-      const cleanMember = stripAcademicTitles(m.nama);
-      let score = 0;
-      if (cleanMember === input) score += 100;
-      else if (cleanMember.includes(input)) score += 60;
-      tokens.forEach(t => {
-        if (t.length >= 2 && cleanMember.includes(t)) score += 20;
-      });
-      if (score > bestScore) {
-        bestScore = score;
-        bestMatch = m;
-      }
-    });
-
-    if (bestMatch && bestScore >= 20) {
-      sel.value = String(bestMatch.no);
-      syncRegisterExistingAccountState(bestMatch.no);
-      previewBox.style.background = "var(--primary-soft)";
-      previewBox.style.borderColor = "#86efac";
-      previewBox.style.color = "var(--primary-dark)";
-      previewBox.style.cursor = "pointer";
-      previewBox.title = "Klik untuk langsung mengisi nama lengkap ke kolom di atas";
-      previewBox.onclick = () => applyMatchedMemberToInput(bestMatch.no);
-      previewBox.innerHTML = `Cocok dengan Anggota <strong>No. ${bestMatch.no}: ${bestMatch.nama}</strong> <span style="display:inline-block; margin-left:6px; background:var(--primary); color:#fff; padding:2px 8px; border-radius:6px; font-size:0.74rem;">Klik untuk Pilih</span>`;
-    } else {
-      previewBox.style.background = "var(--accent-soft)";
-      previewBox.style.borderColor = "#fcd34d";
-      previewBox.style.color = "#92400e";
-      previewBox.style.cursor = "default";
-      previewBox.onclick = null;
-      previewBox.innerHTML = "Nama belum ditemukan otomatis. Silakan pilih nama resmi Anda pada dropdown di bawah.";
-    }
-  }
-
-  /* Normalisasi Nomor WhatsApp (08xxx / 628xxx -> 08xxx) */
-  function normalizeWa(raw) {
-    let digits = String(raw || "").replace(/\D/g, "");
-    if (digits.startsWith("62")) digits = "0" + digits.slice(2);
-    return digits;
-  }
-
-  function generateMemberCode(memberNo) {
-    const padNo = String(memberNo).padStart(2, "0");
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let rand = "";
-    for (let i = 0; i < 4; i++) {
-      rand += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return `MKPS-${padNo}-${rand}`;
-  }
-
   function loadAccounts() {
-    let saved = {};
-    try {
-      const raw = localStorage.getItem(ACCOUNTS_KEY) || localStorage.getItem("mkps_smp_garut_accounts_2026_v1");
-      if (raw) saved = JSON.parse(raw);
-    } catch (e) {}
-    // Pastikan Bendahara & Operator (No. 30 Ida Faridlah) memiliki kode khusus unik & PIN pemulihan 6 digit
+    let base = {};
     Object.keys(PRIVILEGED_ROLES).forEach(noStr => {
-      const no = parseInt(noStr, 10);
-      const cfg = PRIVILEGED_ROLES[no];
-      const legacyWeakCodes = ["BD-MKPS02", "BD-MKPS07", "OP-MKPS30"];
-      if (!saved[no] || legacyWeakCodes.includes(saved[no].code)) {
-        saved[no] = {
-          memberNo: no,
-          wa: (saved[no] && saved[no].wa && saved[no].wa !== "081320000030" && saved[no].wa !== "08532261407") ? saved[no].wa : cfg.defaultWa,
-          code: cfg.defaultCode,
-          pin: cfg.defaultPin,
-          registeredAt: "Sistem Keamanan Khusus"
-        };
-      } else {
-        if (no === 7 && saved[no].wa === "08532261407") saved[no].wa = cfg.defaultWa;
-        if (!saved[no].pin) saved[no].pin = cfg.defaultPin;
-      }
+      const no = Number(noStr);
+      const info = PRIVILEGED_ROLES[no];
+      const memberObj = INITIAL_MEMBERS.find(m => m.no === no);
+      base[no] = {
+        memberNo: no,
+        namaTanpaGelar: memberObj ? stripAcademicTitles(memberObj.nama) : info.label,
+        wa: info.defaultWa,
+        code: info.defaultCode,
+        pin: info.defaultPin,
+        registeredAt: "Sistem Keamanan Khusus"
+      };
     });
-    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(saved)); } catch (e) {}
-    return saved;
+
+    try {
+      const saved = localStorage.getItem(ACCOUNTS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        Object.keys(parsed).forEach(k => {
+          const no = Number(k);
+          if (parsed[k] && parsed[k].wa) {
+            // Migrasi otomatis nomor WA lama Bendahara Umum 08532261407 -> 085322614007
+            if (no === 7 && String(parsed[k].wa).replace(/\D/g, "") === "08532261407") {
+              parsed[k].wa = "085322614007";
+            }
+            base[no] = Object.assign(base[no] || {}, parsed[k]);
+          }
+        });
+      }
+    } catch (e) {}
+
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(base)); } catch (e) {}
+    return base;
   }
 
   function saveAccounts() {
@@ -2132,1166 +1989,1158 @@
 
   function loadSession() {
     try {
-      const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
-      if (raw) return JSON.parse(raw);
+      const saved = localStorage.getItem(SESSION_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.memberNo) {
+          if (Number(parsed.memberNo) === 7 && String(parsed.wa).replace(/\D/g, "") === "08532261407") {
+            parsed.wa = "085322614007";
+          }
+          return parsed;
+        }
+      }
     } catch (e) {}
     return null;
   }
 
-  function saveSession(userObj) {
-    currentUser = userObj;
+  function saveSession() {
     try {
-      if (userObj) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
-      } else {
-        localStorage.removeItem(SESSION_KEY);
-        sessionStorage.removeItem(SESSION_KEY);
-      }
+      if (currentUser) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      else localStorage.removeItem(SESSION_KEY);
     } catch (e) {}
   }
 
+  function normalizeWaNumber(raw) {
+    let digits = String(raw || "").replace(/\D/g, "");
+    if (digits.startsWith("62")) digits = "0" + digits.slice(2);
+    if (digits.startsWith("8")) digits = "0" + digits;
+    return digits;
+  }
+
+  function stripAcademicTitles(fullName) {
+    let clean = String(fullName || "")
+      .replace(/\b(Dr|Dra|Drs|Ir|Prof|H|Hj)\.?\s*/gi, " ")
+      .replace(/,\s*(S\.Pd\.I?|S\.Ag|S\.Si|S\.Kom|S\.E|S\.H|S\.Sos|M\.Pd\.I?|M\.M\.Pd|M\.Ag|M\.Si|M\.M|M\.H|MA|M\.A)\.?/gi, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return clean;
+  }
+
+  function generateAccessCode(memberNo) {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let rand = "";
+    for (let i = 0; i < 6; i++) {
+      rand += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return `MKPS${String(memberNo).padStart(2, "0")}-${rand}`;
+  }
+
   function switchAuthMode(mode) {
-    const isLogin = mode === "login";
-    document.getElementById("loginForm").style.display = isLogin ? "block" : "none";
-    document.getElementById("registerForm").style.display = isLogin ? "none" : "block";
-    document.getElementById("btnAuthLogin").classList.toggle("active", isLogin);
-    document.getElementById("btnAuthRegister").classList.toggle("active", !isLogin);
+    const loginForm = document.getElementById("loginForm");
+    const regForm = document.getElementById("registerForm");
+    const btnLogin = document.getElementById("btnAuthLogin");
+    const btnReg = document.getElementById("btnAuthRegister");
+    if (!loginForm || !regForm || !btnLogin || !btnReg) return;
+
+    if (mode === "register") {
+      loginForm.style.display = "none";
+      regForm.style.display = "block";
+      btnLogin.classList.remove("active");
+      btnReg.classList.add("active");
+      populateRegisterSelect();
+      onRegSelectChanged();
+    } else {
+      regForm.style.display = "none";
+      loginForm.style.display = "block";
+      btnReg.classList.remove("active");
+      btnLogin.classList.add("active");
+    }
+  }
+
+  function toggleLoginCodeVisibility() {
+    const codeInput = document.getElementById("loginCode");
+    const btn = document.getElementById("toggleLoginCodeVis");
+    if (!codeInput || !btn) return;
+    if (codeInput.type === "password") {
+      codeInput.type = "text";
+      btn.textContent = "Sembunyi";
+    } else {
+      codeInput.type = "password";
+      btn.textContent = "Lihat";
+    }
+  }
+
+  function autoSyncLoginCode() {
+    const waInput = document.getElementById("loginWa");
+    const codeInput = document.getElementById("loginCode");
+    const hintEl = document.getElementById("loginAutoHint");
+    if (!waInput || !codeInput || !hintEl) return;
+
+    const norm = normalizeWaNumber(waInput.value);
+    if (norm.length < 9) {
+      hintEl.style.display = "none";
+      return;
+    }
+
+    let matchedAcc = null;
+    Object.keys(accounts).forEach(k => {
+      const acc = accounts[k];
+      if (acc && normalizeWaNumber(acc.wa) === norm) {
+        matchedAcc = acc;
+      }
+    });
+
+    if (matchedAcc) {
+      const memberNo = Number(matchedAcc.memberNo);
+      const priv = PRIVILEGED_ROLES[memberNo];
+      const memberObj = INITIAL_MEMBERS.find(m => m.no === memberNo);
+
+      if (priv) {
+        // Demi keamanan, kode akses Bendahara & Operator TIDAK pernah diisi otomatis
+        codeInput.value = "";
+        hintEl.style.display = "block";
+        hintEl.style.background = "#fffbeb";
+        hintEl.style.color = "#92400e";
+        hintEl.innerHTML = `Akun Pengelola Terproteksi (<strong>${priv.label}</strong>). Demi keamanan data, silakan ketik <strong>Kode Akses Khusus</strong> Anda secara manual.`;
+      } else {
+        codeInput.value = matchedAcc.code || "";
+        hintEl.style.display = "block";
+        hintEl.style.background = "var(--primary-soft)";
+        hintEl.style.color = "var(--primary-dark)";
+        hintEl.innerHTML = `Akun dikenali: <strong>No. ${memberNo} &mdash; ${memberObj ? memberObj.nama : matchedAcc.namaTanpaGelar}</strong>. Kode akses otomatis terisi, silakan klik <em>Masuk ke Dashboard</em>.`;
+      }
+    } else {
+      hintEl.style.display = "none";
+    }
   }
 
   function populateRegisterSelect() {
     const sel = document.getElementById("regMemberNo");
     if (!sel) return;
-    sel.innerHTML = members.map(m => {
-      const acc = accounts[m.no];
-      const tag = acc ? " [Sudah Terdaftar]" : "";
+    const prevVal = sel.value;
+    sel.innerHTML = INITIAL_MEMBERS.map(m => {
+      const isRegistered = accounts[m.no] && accounts[m.no].wa;
+      const isPriv = Boolean(PRIVILEGED_ROLES[m.no]);
+      const tag = isPriv
+        ? ` [${PRIVILEGED_ROLES[m.no].label} - Terproteksi]`
+        : (isRegistered ? " [Sudah Terdaftar]" : " [Belum Terdaftar]");
       return `<option value="${m.no}">${m.no}. ${m.nama}${tag}</option>`;
     }).join("");
+    if (prevVal) sel.value = prevVal;
+  }
+
+  function previewMatchedMember() {
+    const queryRaw = (document.getElementById("regNameNoTitle").value || "").trim().toLowerCase();
+    const previewBox = document.getElementById("matchPreviewBox");
+    const sel = document.getElementById("regMemberNo");
+    if (!previewBox || !sel) return;
+
+    if (!queryRaw) {
+      previewBox.style.background = "var(--surface-alt)";
+      previewBox.style.borderColor = "var(--border)";
+      previewBox.style.color = "var(--muted)";
+      previewBox.innerHTML = "Ketik nama Anda tanpa gelar; sistem akan mencocokkan otomatis dengan daftar resmi 39 anggota MKPS SMP Garut.";
+      onRegSelectChanged();
+      return;
+    }
+
+    const tokens = queryRaw.split(/\s+/).filter(Boolean);
+    let bestMatch = null;
+    let bestScore = 0;
+
+    INITIAL_MEMBERS.forEach(m => {
+      const cleanName = stripAcademicTitles(m.nama).toLowerCase();
+      const fullLower = m.nama.toLowerCase();
+      let score = 0;
+      if (cleanName === queryRaw) score += 100;
+      else if (cleanName.startsWith(queryRaw)) score += 60;
+      else if (cleanName.includes(queryRaw) || fullLower.includes(queryRaw)) score += 40;
+
+      tokens.forEach(tk => {
+        if (tk.length >= 2 && cleanName.includes(tk)) score += 15;
+      });
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = m;
+      }
+    });
+
+    if (bestMatch && bestScore > 0) {
+      sel.value = String(bestMatch.no);
+      const cleanSelected = stripAcademicTitles(bestMatch.nama);
+      previewBox.style.background = "var(--primary-soft)";
+      previewBox.style.borderColor = "#34d399";
+      previewBox.style.color = "var(--primary-dark)";
+      previewBox.style.cursor = "pointer";
+      previewBox.onclick = function () {
+        document.getElementById("regNameNoTitle").value = cleanSelected;
+        const waField = document.getElementById("regWaNumber");
+        if (waField && !waField.disabled) waField.focus();
+      };
+      previewBox.innerHTML = `Cocok dengan Anggota <strong>No. ${bestMatch.no}: ${bestMatch.nama}</strong> &mdash; <span style="text-decoration:underline;">Klik untuk pilih</span>`;
+    } else {
+      previewBox.style.background = "#fef2f2";
+      previewBox.style.borderColor = "#fecaca";
+      previewBox.style.color = "#991b1b";
+      previewBox.onclick = null;
+      previewBox.innerHTML = "Nama belum cocok otomatis. Silakan pilih langsung nama Anda pada dropdown di bawah.";
+    }
+    onRegSelectChanged();
+  }
+
+  function onRegSelectChanged() {
+    const sel = document.getElementById("regMemberNo");
+    const alreadyBox = document.getElementById("alreadyRegisteredBox");
+    const waInput = document.getElementById("regWaNumber");
+    const btnSubmit = document.getElementById("btnSubmitRegister");
+    if (!sel || !alreadyBox || !waInput || !btnSubmit) return;
+
+    const no = Number(sel.value);
+    const priv = PRIVILEGED_ROLES[no];
+    const existing = accounts[no];
+    const memberObj = INITIAL_MEMBERS.find(m => m.no === no);
+
+    if (priv) {
+      alreadyBox.style.display = "block";
+      alreadyBox.style.background = "#fffbeb";
+      alreadyBox.style.borderColor = "#f59e0b";
+      alreadyBox.innerHTML = `
+        <div style="font-size:0.83rem; color:#92400e; line-height:1.5;">
+          <strong>Akun Pengelola Terproteksi (${priv.label}):</strong> Akun atas nama <strong>${memberObj ? memberObj.nama : priv.label}</strong> memiliki hak akses pengeditan kas &amp; rekap seluruh anggota. Demi keamanan, pendaftaran ulang lewat jalur publik dinonaktifkan. Silakan gunakan tab <em>Masuk</em> atau fitur <em>Lupa Kode Akses Bendahara / Operator</em>.
+        </div>
+      `;
+      waInput.value = "";
+      waInput.disabled = true;
+      btnSubmit.disabled = true;
+      btnSubmit.style.opacity = "0.55";
+      return;
+    }
+
+    waInput.disabled = false;
+    btnSubmit.disabled = false;
+    btnSubmit.style.opacity = "1";
+
+    if (existing && existing.wa) {
+      waInput.value = existing.wa;
+      alreadyBox.style.display = "block";
+      alreadyBox.style.background = "var(--primary-soft)";
+      alreadyBox.style.borderColor = "#34d399";
+      alreadyBox.innerHTML = `
+        <div style="font-size:0.84rem; color:var(--primary-dark); margin-bottom:8px;">
+          <strong>Akun Sudah Terdaftar!</strong> Nomor WhatsApp <strong>${existing.wa}</strong> dan Kode Akses <strong>${existing.code}</strong> sudah tersimpan untuk <strong>${memberObj ? memberObj.nama : ""}</strong>.
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="quickLoginExistingAccount(${no})">
+          Langsung Masuk Sekarang
+        </button>
+      `;
+      btnSubmit.textContent = "Perbarui Nomor WA & Gunakan Kode Tersimpan";
+    } else {
+      alreadyBox.style.display = "none";
+      waInput.value = "";
+      btnSubmit.textContent = "Daftarkan Nomor WA & Generate Kode Akses";
+    }
+  }
+
+  function quickLoginExistingAccount(memberNo) {
+    const acc = accounts[memberNo];
+    const m = INITIAL_MEMBERS.find(x => x.no === Number(memberNo));
+    if (!acc || !m) return;
+    const priv = PRIVILEGED_ROLES[m.no];
+    currentUser = {
+      memberNo: m.no,
+      nama: m.nama,
+      wa: acc.wa,
+      code: acc.code,
+      role: priv ? "admin" : "member",
+      roleLabel: priv ? priv.label : "Anggota MKPS"
+    };
+    saveSession();
+    applyAuthState();
+    showToast(`Selamat datang kembali, ${m.nama}!`);
   }
 
   function handleRegisterWa(e) {
     e.preventDefault();
-    const rawNameNoTitle = (document.getElementById("regNameNoTitle").value || "").trim();
-    const memberNo = parseInt(document.getElementById("regMemberNo").value, 10);
-    const waNorm = normalizeWa(document.getElementById("regWaNumber").value);
-    const m = members.find(x => x.no === memberNo);
-    if (!m) return;
-
+    const memberNo = Number(document.getElementById("regMemberNo").value);
     if (PRIVILEGED_ROLES[memberNo]) {
       openModal({
         title: "Akun Pengelola Terproteksi",
-        message: "Akun Bendahara dan Operator dilindungi keamanan khusus dan tidak dapat didaftarkan ulang melalui formulir publik. Gunakan menu 'Lupa Kode Akses Bendahara / Operator' pada halaman Masuk jika lupa kode.",
+        message: "Akun Bendahara dan Operator tidak dapat didaftarkan ulang melalui formulir publik. Silakan masuk menggunakan tab Masuk (No. WA / Kode).",
         confirmText: "Mengerti"
       });
       return;
     }
 
-    if (rawNameNoTitle.length < 3) {
+    const waNorm = normalizeWaNumber(document.getElementById("regWaNumber").value);
+    if (waNorm.length < 10 || waNorm.length > 15) {
       openModal({
-        title: "Nama Belum Lengkap",
-        message: "Silakan masukkan nama lengkap Anda tanpa gelar terlebih dahulu.",
+        title: "Nomor WhatsApp Tidak Valid",
+        message: "Masukkan nomor WhatsApp aktif yang valid (10 hingga 15 digit angka, contoh: 081234567890).",
         confirmText: "Perbaiki"
       });
       return;
     }
 
-    if (waNorm.length < 10 || waNorm.length > 14 || !waNorm.startsWith("08")) {
-      openModal({
-        title: "Format Nomor WhatsApp Tidak Valid",
-        message: "Masukkan nomor WhatsApp Indonesia yang valid diawali 08 (10-14 digit).",
-        confirmText: "Perbaiki"
-      });
-      return;
-    }
+    const memberObj = INITIAL_MEMBERS.find(m => m.no === memberNo);
+    const existing = accounts[memberNo];
+    const code = (existing && existing.code) ? existing.code : generateAccessCode(memberNo);
+    const namaTanpaGelar = (document.getElementById("regNameNoTitle").value || "").trim() || stripAcademicTitles(memberObj.nama);
 
-    // Cek apakah nomor WA sudah dipakai anggota lain
-    const duplicateEntry = Object.values(accounts).find(a => a.wa === waNorm && a.memberNo !== memberNo);
-    if (duplicateEntry) {
-      const owner = members.find(x => x.no === duplicateEntry.memberNo);
-      openModal({
-        title: "Nomor WhatsApp Sudah Terdaftar",
-        message: `Nomor ${waNorm} sudah terdaftar atas nama ${owner ? owner.nama : "anggota lain"}. Silakan gunakan nomor pribadi Anda atau masuk melalui tab Login.`,
-        confirmText: "Mengerti"
-      });
-      return;
-    }
-
-    const generatedCode = generateMemberCode(memberNo);
-
-    accounts[memberNo] = {
-      memberNo,
-      namaTanpaGelar: rawNameNoTitle,
+    const accObj = {
+      memberNo: memberNo,
+      namaTanpaGelar: namaTanpaGelar,
       wa: waNorm,
-      code: generatedCode,
+      code: code,
+      pin: "",
       registeredAt: new Date().toLocaleString("id-ID")
     };
+    accounts[memberNo] = accObj;
     saveAccounts();
     populateRegisterSelect();
-    if (hasCloudConnection()) {
-      setSyncStatus("Menyimpan akun WA ke Sheets...", true);
-      callBackendApi(
-        "saveAccount",
-        accounts[memberNo],
-        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026-2030"),
-        () => setSyncStatus("Tersimpan Lokal (Gagal Sync Sheets)")
-      );
-    }
-
-    // Isi otomatis kolom login & arahkan ke tab Login agar pengguna masuk memakai nomor WA & kode balasan sistem
-    document.getElementById("loginWa").value = waNorm;
-    document.getElementById("loginCode").value = generatedCode;
-    switchAuthMode("login");
-
-    // Tampilkan balasan sistem berisi penyandingan nama resmi & kode akses baru
-    const modal = document.getElementById("customModal");
-    document.getElementById("modalTitle").textContent = "Balasan Sistem: Pendaftaran Berhasil!";
-    document.getElementById("modalBody").innerHTML = `
-      <p style="margin-top:0;">Identitas <strong>${rawNameNoTitle}</strong> berhasil disandingkan dengan data resmi anggota MKPS:</p>
-      <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:0.86rem;">
-        <div><strong>No. Anggota:</strong> ${m.no}</div>
-        <div><strong>Nama Resmi MKPS:</strong> ${m.nama}</div>
-        <div><strong>Nomor WhatsApp:</strong> ${waNorm}</div>
-      </div>
-      <div class="generated-code-box">
-        <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">BALASAN KODE AKSES ANDA</div>
-        <div style="font-size:1.55rem; font-weight:800; color:var(--primary-dark); letter-spacing:0.06em; margin:4px 0;">${generatedCode}</div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="copyText('${generatedCode}', 'Kode akses berhasil disalin')">Salin Kode Akses</button>
-      </div>
-      <p style="margin-bottom:0; font-size:0.84rem; color:var(--muted);">Nomor WhatsApp dan Kode Akses di atas sudah diisikan otomatis ke form Masuk. Anda dapat langsung menekan tombol di bawah untuk masuk.</p>
-    `;
-    const actions = document.getElementById("modalActions");
-    actions.innerHTML = "";
-
-    const loginNowBtn = document.createElement("button");
-    loginNowBtn.type = "button";
-    loginNowBtn.className = "btn btn-outline";
-    loginNowBtn.textContent = "Ke Form Login";
-    loginNowBtn.onclick = () => {
-      closeModal();
-      showToast("Silakan tekan tombol Masuk ke Dashboard.");
-    };
-
-    const enterBtn = document.createElement("button");
-    enterBtn.type = "button";
-    enterBtn.className = "btn btn-primary";
-    enterBtn.textContent = "Langsung Masuk Sekarang";
-    enterBtn.onclick = () => {
-      closeModal();
-      saveSession({
-        memberNo,
-        nama: m.nama,
-        wa: waNorm,
-        code: generatedCode,
-        role: "member",
-        roleLabel: "Anggota Privat"
-      });
-      applyAuthState();
-      showToast("Selamat datang, " + m.nama);
-    };
-    actions.appendChild(loginNowBtn);
-    actions.appendChild(enterBtn);
-    modal.classList.add("open");
-  }
-
-  /* Pemulihan Darurat & Penggantian Kode Khusus Bendahara / Operator */
-  function openAdminRecoveryModal() {
-    const modal = document.getElementById("customModal");
-    document.getElementById("modalTitle").textContent = "Pemulihan Kode Akses Bendahara / Operator";
-    document.getElementById("modalBody").innerHTML = `
-      <p style="margin-top:0; font-size:0.86rem; color:var(--muted);">
-        Khusus <strong>Imas Komariah (No. 7)</strong>, <strong>Puspa Puspitasari (No. 2)</strong>, dan <strong>Ida Faridlah (No. 30)</strong>. Pilih akun Anda dan masukkan <strong>PIN Pemulihan 6 Digit</strong> untuk membuat kode akses baru seketika.
-      </p>
-      <div class="form-row">
-        <label style="font-size:0.82rem;">Pilih Akun Pengelola</label>
-        <select id="recAdminNo" style="width:100%;">
-          <option value="7">7. Imas Komariah, S.Pd., M.Pd. (Bendahara Umum)</option>
-          <option value="30">30. Ida Faridlah, S.Ag., M.Ag. (Operator Sistem)</option>
-          <option value="2">2. Puspa Puspitasari, S.Pd., M.Pd. (Bendahara Kas)</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label style="font-size:0.82rem;">PIN Pemulihan (6 Digit Angka)</label>
-        <input type="text" id="recAdminPin" maxlength="6" placeholder="Masukkan 6 digit PIN pemulihan" style="width:100%;" />
-      </div>
-      <div class="form-row" style="margin-bottom:0;">
-        <label style="font-size:0.82rem;">Buat Kode Akses Baru Anda (Min. 8 Karakter)</label>
-        <input type="text" id="recAdminNewCode" minlength="8" placeholder="Contoh: IMAS-MKPS-2026" style="width:100%; text-transform:uppercase;" />
-      </div>
-    `;
-    const actions = document.getElementById("modalActions");
-    actions.innerHTML = "";
-
-    const cancelBtn = document.createElement("button");
-    cancelBtn.type = "button";
-    cancelBtn.className = "btn btn-outline";
-    cancelBtn.textContent = "Batal";
-    cancelBtn.onclick = closeModal;
-
-    const resetBtn = document.createElement("button");
-    resetBtn.type = "button";
-    resetBtn.className = "btn btn-primary";
-    resetBtn.textContent = "Verifikasi PIN & Ganti Kode";
-    resetBtn.onclick = () => {
-      const no = parseInt(document.getElementById("recAdminNo").value, 10);
-      const pinInput = (document.getElementById("recAdminPin").value || "").trim();
-      const newCode = (document.getElementById("recAdminNewCode").value || "").trim().toUpperCase();
-      const acc = accounts[no];
-      const priv = PRIVILEGED_ROLES[no];
-      if (!acc || !priv) return;
-
-      const validPin = acc.pin || priv.defaultPin;
-      if (pinInput !== validPin) {
-        showToast("PIN Pemulihan 6 digit tidak sesuai!");
-        return;
-      }
-      if (newCode.length < 8) {
-        showToast("Kode akses baru minimal 8 karakter.");
-        return;
-      }
-
-      acc.code = newCode;
-      acc.registeredAt = "Dipulihkan: " + new Date().toLocaleString("id-ID");
-      saveAccounts();
-      if (hasCloudConnection()) {
-        callBackendApi("saveAccount", acc);
-      }
-
-      document.getElementById("loginWa").value = acc.wa;
-      document.getElementById("loginCode").value = newCode;
-      closeModal();
-      showToast("Kode akses baru berhasil disimpan dan diisikan ke form Masuk!");
-    };
-
-    actions.appendChild(cancelBtn);
-    actions.appendChild(resetBtn);
-    modal.classList.add("open");
-  }
-
-  function handleUpdateOwnAdminSecurity(e) {
-    e.preventDefault();
-    if (!currentUser || currentUser.role !== "admin") return;
-    const acc = accounts[currentUser.memberNo];
-    if (!acc) return;
-
-    const newWa = normalizeWa(document.getElementById("ownAdminWa").value);
-    const newCode = (document.getElementById("ownAdminCode").value || "").trim().toUpperCase();
-    const newPin = (document.getElementById("ownAdminPin").value || "").trim();
-
-    if (newWa.length < 10 || !newWa.startsWith("08")) {
-      showToast("Nomor WhatsApp tidak valid (harus diawali 08).");
-      return;
-    }
-    if (newCode.length < 8) {
-      showToast("Kode akses baru minimal 8 karakter.");
-      return;
-    }
-    if (!/^[0-9]{6}$/.test(newPin)) {
-      showToast("PIN Pemulihan harus tepat 6 digit angka.");
-      return;
-    }
-
-    acc.wa = newWa;
-    acc.code = newCode;
-    acc.pin = newPin;
-    acc.registeredAt = "Diperbarui Pengelola: " + new Date().toLocaleString("id-ID");
-    saveAccounts();
-
-    currentUser.wa = newWa;
-    currentUser.code = newCode;
-    saveSession(currentUser);
 
     if (hasCloudConnection()) {
-      setSyncStatus("Menyimpan keamanan pengelola ke Sheets...", true);
-      callBackendApi(
-        "saveAccount",
-        acc,
-        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026-2030"),
-        () => setSyncStatus("Tersimpan Lokal (Gagal Sync Sheets)")
-      );
+      callBackendApi("saveAccount", accObj);
     }
 
-    renderAccountsTable();
-    showToast("Kode Akses Khusus & PIN Pemulihan berhasil diperbarui!");
+    currentUser = {
+      memberNo: memberNo,
+      nama: memberObj ? memberObj.nama : namaTanpaGelar,
+      wa: waNorm,
+      code: code,
+      role: "member",
+      roleLabel: "Anggota MKPS"
+    };
+    saveSession();
+    applyAuthState();
+    openModal({
+      title: "Pendaftaran Berhasil & Masuk Otomatis",
+      message: `Nomor WhatsApp ${waNorm} berhasil didaftarkan untuk ${currentUser.nama}. Kode Akses unik Anda adalah ${code} (tersimpan otomatis untuk login berikutnya).`,
+      confirmText: "Lanjut ke Dashboard"
+    });
   }
 
   function handleLogin(e) {
     e.preventDefault();
-    const waInput = normalizeWa(document.getElementById("loginWa").value);
+    const waNorm = normalizeWaNumber(document.getElementById("loginWa").value);
     const codeInput = (document.getElementById("loginCode").value || "").trim().toUpperCase();
 
-    const matchedAcc = Object.values(accounts).find(a => a.wa === waInput && a.code.toUpperCase() === codeInput);
-    if (!matchedAcc) {
+    let foundAcc = null;
+    Object.keys(accounts).forEach(k => {
+      const acc = accounts[k];
+      if (!acc) return;
+      const accWa = normalizeWaNumber(acc.wa);
+      const accCode = String(acc.code || "").trim().toUpperCase();
+      if ((waNorm && accWa === waNorm && accCode === codeInput) || (!waNorm && accCode === codeInput)) {
+        foundAcc = acc;
+      }
+    });
+
+    if (!foundAcc) {
       openModal({
-        title: "Login Gagal",
-        message: "Kombinasi Nomor WhatsApp dan Kode Akses tidak cocok. Jika belum mendaftar, silakan klik tab 'Daftar Nomor WhatsApp' untuk membuat kode otomatis.",
+        title: "Gagal Masuk",
+        message: "Kombinasi Nomor WhatsApp dan Kode Akses tidak ditemukan atau tidak sesuai. Jika baru pertama kali masuk, silakan klik tab Daftar Nomor WhatsApp.",
         confirmText: "Coba Lagi"
       });
       return;
     }
 
-    const m = members.find(x => x.no === matchedAcc.memberNo);
-    const priv = PRIVILEGED_ROLES[matchedAcc.memberNo];
-    saveSession({
-      memberNo: matchedAcc.memberNo,
-      nama: m ? m.nama : "Anggota #" + matchedAcc.memberNo,
-      wa: matchedAcc.wa,
-      code: matchedAcc.code,
+    const memberNo = Number(foundAcc.memberNo);
+    const memberObj = INITIAL_MEMBERS.find(m => m.no === memberNo);
+    const priv = PRIVILEGED_ROLES[memberNo];
+
+    currentUser = {
+      memberNo: memberNo,
+      nama: memberObj ? memberObj.nama : foundAcc.namaTanpaGelar,
+      wa: foundAcc.wa,
+      code: foundAcc.code,
       role: priv ? "admin" : "member",
-      roleLabel: priv ? priv.label : "Anggota Privat"
-    });
+      roleLabel: priv ? priv.label : "Anggota MKPS"
+    };
+    saveSession();
     applyAuthState();
-    showToast("Berhasil masuk sebagai " + currentUser.nama);
+    showToast(`Berhasil masuk sebagai ${currentUser.nama}`);
+  }
+
+  function openAdminRecoveryModal() {
+    openModal({
+      title: "Pemulihan Kode Akses Bendahara / Operator",
+      message: "Masukkan Nomor WhatsApp pengelola dan PIN Pemulihan 6 Digit untuk membuat Kode Akses baru secara instan:",
+      customHtml: `
+        <div style="margin-top:10px;">
+          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Nomor WhatsApp Pengelola</label>
+          <input type="text" id="recAdminWa" placeholder="Contoh: 085322614007" style="width:100%; margin-bottom:10px;" />
+          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">PIN Pemulihan (6 Digit Angka)</label>
+          <input type="text" id="recAdminPin" maxlength="6" placeholder="Masukkan 6 digit PIN pemulihan" style="width:100%;" />
+        </div>
+      `,
+      confirmText: "Reset & Tampilkan Kode Baru",
+      cancelText: "Batal",
+      onConfirm: () => {
+        const waVal = normalizeWaNumber(document.getElementById("recAdminWa").value);
+        const pinVal = (document.getElementById("recAdminPin").value || "").trim();
+        let targetNo = null;
+        Object.keys(PRIVILEGED_ROLES).forEach(noStr => {
+          const no = Number(noStr);
+          const acc = accounts[no];
+          const priv = PRIVILEGED_ROLES[no];
+          const validWa = acc ? normalizeWaNumber(acc.wa) : priv.defaultWa;
+          const validPin = (acc && acc.pin) ? acc.pin : priv.defaultPin;
+          if (waVal === validWa && pinVal === validPin) {
+            targetNo = no;
+          }
+        });
+
+        if (!targetNo) {
+          showToast("Nomor WA atau PIN Pemulihan pengelola tidak cocok.");
+          return;
+        }
+
+        const newCode = `${targetNo === 30 ? "OP" : "BD"}${String(targetNo).padStart(2, "0")}-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+        accounts[targetNo].code = newCode;
+        saveAccounts();
+        if (hasCloudConnection()) {
+          callBackendApi("saveAccount", accounts[targetNo]);
+        }
+        document.getElementById("loginWa").value = accounts[targetNo].wa;
+        document.getElementById("loginCode").value = newCode;
+        showToast(`Kode akses baru berhasil dibuat: ${newCode}`);
+      }
+    });
+  }
+
+  function handleUpdateOwnAdminSecurity(e) {
+    e.preventDefault();
+    if (!currentUser || currentUser.role !== "admin") return;
+    const no = Number(currentUser.memberNo);
+    const newWa = normalizeWaNumber(document.getElementById("ownAdminWa").value);
+    const newCode = (document.getElementById("ownAdminCode").value || "").trim().toUpperCase();
+    const newPin = (document.getElementById("ownAdminPin").value || "").trim();
+
+    if (newWa.length < 10 || newCode.length < 8 || !/^\d{6}$/.test(newPin)) {
+      showToast("Pastikan No. WA valid, Kode minimal 8 karakter, dan PIN 6 digit angka.");
+      return;
+    }
+
+    accounts[no].wa = newWa;
+    accounts[no].code = newCode;
+    accounts[no].pin = newPin;
+    saveAccounts();
+    if (hasCloudConnection()) {
+      callBackendApi("saveAccount", accounts[no]);
+    }
+
+    currentUser.wa = newWa;
+    currentUser.code = newCode;
+    saveSession();
+    renderAccountsTable();
+    showToast("Keamanan akun pengelola berhasil diperbarui!");
   }
 
   function logoutUser() {
-    saveSession(null);
+    currentUser = null;
+    saveSession();
     applyAuthState();
-    showToast("Anda telah keluar dari akun.");
+    showToast("Anda telah keluar dari aplikasi.");
   }
 
   function applyAuthState() {
     const authGate = document.getElementById("authGate");
     const appShell = document.getElementById("appShell");
-    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-    const activeUserBar = document.getElementById("activeUserBar");
+    const userBar = document.getElementById("activeUserBar");
+    const mobileBtn = document.getElementById("mobileMenuBtn");
 
     if (!currentUser) {
       document.body.classList.add("logged-out");
-      authGate.style.display = "block";
+      if (authGate) authGate.style.display = "block";
       if (appShell) appShell.style.display = "none";
-      if (mobileMenuBtn) mobileMenuBtn.style.display = "none";
-      activeUserBar.style.display = "none";
-      closeMobileSidebar();
+      if (userBar) userBar.style.display = "none";
+      if (mobileBtn) mobileBtn.style.display = "none";
       return;
     }
 
     document.body.classList.remove("logged-out");
-    authGate.style.display = "none";
+    if (authGate) authGate.style.display = "none";
     if (appShell) appShell.style.display = "flex";
-    if (mobileMenuBtn) mobileMenuBtn.style.display = "";
-    activeUserBar.style.display = "inline-flex";
+    if (userBar) userBar.style.display = "inline-flex";
+    if (mobileBtn) mobileBtn.style.display = "";
 
-    try {
-      if (localStorage.getItem("mkps_sidebar_collapsed") === "1") {
-        document.getElementById("mainNav")?.classList.add("collapsed");
-      }
-    } catch (e) {}
-
-    document.getElementById("activeUserName").textContent = `${currentUser.memberNo ? currentUser.memberNo + ". " : ""}${currentUser.nama}`;
+    document.getElementById("activeUserName").textContent = `${currentUser.memberNo}. ${currentUser.nama}`;
     const roleTag = document.getElementById("activeUserRoleTag");
     roleTag.textContent = currentUser.roleLabel;
-    roleTag.className = currentUser.role === "admin" ? "role-tag" : "role-tag member";
+    roleTag.className = "role-tag" + (currentUser.role === "admin" ? "" : " member");
 
     const isAdmin = currentUser.role === "admin";
     document.querySelectorAll(".admin-only").forEach(el => {
       el.style.display = isAdmin ? "" : "none";
     });
     document.querySelectorAll(".member-only").forEach(el => {
-      el.style.display = isAdmin ? "none" : "";
+      el.style.display = !isAdmin ? "" : "none";
     });
 
-    // Kunci pilihan anggota di form setor jika login sebagai anggota biasa
-    const paySel = document.getElementById("payMember");
-    const lockHint = document.getElementById("payMemberLockHint");
-    if (!isAdmin) {
-      paySel.value = String(currentUser.memberNo);
-      paySel.disabled = true;
-      lockHint.style.display = "block";
-      const firstMemberBtn = document.querySelector('.tab-btn[data-tab="profil-saya"]');
-      switchTab("profil-saya", firstMemberBtn);
-    } else {
-      paySel.disabled = false;
-      lockHint.style.display = "none";
+    populateMemberSelect();
+    if (isAdmin) {
       const ownAcc = accounts[currentUser.memberNo];
       if (ownAcc) {
-        const waEl = document.getElementById("ownAdminWa");
-        const codeEl = document.getElementById("ownAdminCode");
-        const pinEl = document.getElementById("ownAdminPin");
-        if (waEl) waEl.value = ownAcc.wa || "";
-        if (codeEl) codeEl.value = ownAcc.code || "";
-        if (pinEl) pinEl.value = ownAcc.pin || (PRIVILEGED_ROLES[currentUser.memberNo]?.defaultPin || "");
+        const wEl = document.getElementById("ownAdminWa");
+        const cEl = document.getElementById("ownAdminCode");
+        const pEl = document.getElementById("ownAdminPin");
+        if (wEl) wEl.value = ownAcc.wa || "";
+        if (cEl) cEl.value = ownAcc.code || "";
+        if (pEl) pEl.value = ownAcc.pin || "";
       }
-      const firstAdminBtn = document.querySelector('.tab-btn[data-tab="dashboard"]');
-      switchTab("dashboard", firstAdminBtn);
+      const dashBtn = document.querySelector('.tab-btn[data-tab="dashboard"]');
+      switchTab("dashboard", dashBtn);
+    } else {
+      const profBtn = document.querySelector('.tab-btn[data-tab="profil-saya"]');
+      switchTab("profil-saya", profBtn);
     }
-
     renderPayMonths();
     renderSessionHistory();
     renderAll();
   }
 
-  /* Sistem Modal Dialog Kustom (Pengganti alert & confirm) */
-  function openModal({ title, message, confirmText = "Ya, Lanjutkan", cancelText = "", onConfirm = null, isDanger = false }) {
-    const modal = document.getElementById("customModal");
-    document.getElementById("modalTitle").textContent = title;
-    document.getElementById("modalBody").textContent = message;
-    const actions = document.getElementById("modalActions");
-    actions.innerHTML = "";
+  /* Navigasi Sidebar & Tab */
+  function toggleSidebar() {
+    const nav = document.getElementById("mainNav");
+    const backdrop = document.getElementById("sidebarBackdrop");
+    if (!nav) return;
+    if (window.innerWidth <= 900) {
+      const isOpen = nav.classList.toggle("mobile-open");
+      if (backdrop) backdrop.classList.toggle("open", isOpen);
+    } else {
+      nav.classList.toggle("collapsed");
+    }
+  }
+
+  function closeMobileSidebar() {
+    const nav = document.getElementById("mainNav");
+    const backdrop = document.getElementById("sidebarBackdrop");
+    if (nav) nav.classList.remove("mobile-open");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  function switchTab(tabKey, btnEl) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    const target = document.getElementById("panel-" + tabKey);
+    if (target) target.classList.add("active");
+    if (window.innerWidth <= 900) closeMobileSidebar();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = "none"; }, 3400);
+  }
+
+  function copyText(text, successMsg) {
+    const temp = document.createElement("textarea");
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    try {
+      document.execCommand("copy");
+      showToast(successMsg || "Teks berhasil disalin");
+    } catch (e) {
+      showToast("Gagal menyalin teks");
+    }
+    document.body.removeChild(temp);
+  }
+
+  function openModal({ title, message, customHtml = "", confirmText = "OK", cancelText = "", isDanger = false, onConfirm = null }) {
+    const backdrop = document.getElementById("customModal");
+    const titleEl = document.getElementById("modalTitle");
+    const bodyEl = document.getElementById("modalBody");
+    const actionsEl = document.getElementById("modalActions");
+    if (!backdrop) return;
+
+    titleEl.textContent = title || "Informasi";
+    bodyEl.innerHTML = `<p style="margin:0;">${message || ""}</p>${customHtml}`;
+    actionsEl.innerHTML = "";
 
     if (cancelText) {
       const cancelBtn = document.createElement("button");
       cancelBtn.type = "button";
       cancelBtn.className = "btn btn-outline";
       cancelBtn.textContent = cancelText;
-      cancelBtn.onclick = closeModal;
-      actions.appendChild(cancelBtn);
+      cancelBtn.onclick = () => backdrop.classList.remove("open");
+      actionsEl.appendChild(cancelBtn);
     }
 
-    const confirmBtn = document.createElement("button");
-    confirmBtn.type = "button";
-    confirmBtn.className = isDanger ? "btn btn-danger" : "btn btn-primary";
-    confirmBtn.textContent = confirmText;
-    confirmBtn.onclick = () => {
-      closeModal();
-      if (typeof onConfirm === "function") onConfirm();
+    const okBtn = document.createElement("button");
+    okBtn.type = "button";
+    okBtn.className = isDanger ? "btn btn-danger" : "btn btn-primary";
+    okBtn.textContent = confirmText;
+    okBtn.onclick = () => {
+      backdrop.classList.remove("open");
+      if (onConfirm) onConfirm();
     };
-    actions.appendChild(confirmBtn);
-    modal.classList.add("open");
+    actionsEl.appendChild(okBtn);
+
+    backdrop.classList.add("open");
   }
 
-  function closeModal() {
-    document.getElementById("customModal").classList.remove("open");
+  function fmtRp(num) {
+    return "Rp " + Number(num || 0).toLocaleString("id-ID");
   }
 
-  /* Tampilan Privat Khusus Anggota Biasa (Hanya menampilkan data dirinya sendiri untuk tahun terpilih) */
-  function renderMemberPrivateProfile() {
-    const container = document.getElementById("memberPrivateSummary");
-    if (!container || !currentUser || currentUser.role === "admin") return;
-
-    const yr = getSelectedYear();
-    const yrMembers = getMembersOfYear(yr);
-    const m = yrMembers.find(x => x.no === currentUser.memberNo);
-    if (!m) return;
-
-    const cutoff = getActiveCutoff();
-    let paidAll = 0;
-    let paidCut = 0;
-    let lamAll = 0;
-
-    m.status.forEach((sym, idx) => {
-      if (sym === "Λ") lamAll++;
-      if (isPaidStatus(sym)) {
-        paidAll++;
-        if (idx < cutoff) paidCut++;
-      }
-    });
-
-    const dueMonths = Math.max(0, cutoff - paidCut);
-    const totalPaidRp = paidAll * FEE;
-    const dueRp = dueMonths * FEE;
-
-    // Ringkasan lintas seluruh tahun aktif (2026 s.d. 2030+) agar anggota dapat memantau setiap tahun
-    const yearButtonsHtml = getAvailableYears().map(yItem => {
-      const cnt = (getMembersOfYear(yItem).find(x => x.no === m.no)?.status || []).filter(isPaidStatus).length;
-      return `
-        <button type="button" class="btn ${yr === yItem ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="switchActiveYearQuick(${yItem})">
-          ${yItem} (${cnt}/12)
-        </button>
-      `;
-    }).join("");
-
-    const monthCards = MONTHS.map((mName, idx) => {
-      const sym = m.status[idx];
-      const isV = sym === "V";
-      const isL = sym === "Λ";
-      const bg = isV ? "var(--success-soft)" : (isL ? "var(--accent-soft)" : "#f8fafc");
-      const border = isV ? "#86efac" : (isL ? "#fcd34d" : "var(--border)");
-      const statusText = isV ? "LUNAS (V)" : (isL ? "SIMBOL Λ" : "BELUM");
-      const color = isV ? "var(--success)" : (isL ? "#92400e" : "var(--muted)");
-      return `
-        <div style="background:${bg}; border:1px solid ${border}; border-radius:10px; padding:12px; text-align:center;">
-          <div style="font-size:0.8rem; font-weight:700; color:var(--text);">${MONTH_FULL[idx]} ${yr}</div>
-          <div style="font-size:0.88rem; font-weight:800; color:${color}; margin-top:4px;">${statusText}</div>
-          <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">${isV ? "Rp 100.000" : "-"}</div>
-        </div>
-      `;
-    }).join("");
-
-    container.innerHTML = `
-      <div class="card" style="background:linear-gradient(135deg, #f0fdf4, #ffffff); border-color:#bbf7d0;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
-          <div>
-            <span class="badge b-ok">AKUN PRIVAT ANGGOTA NO. ${m.no} &bull; TAHUN BUKU ${yr}</span>
-            <h2 style="margin:6px 0 2px;">${m.nama}</h2>
-            <div style="font-size:0.86rem; color:var(--muted);">
-              WhatsApp Terdaftar: <strong>${currentUser.wa}</strong> &bull; Kode Akses: <code>${currentUser.code}</code>
-            </div>
-            <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-              <span style="font-size:0.78rem; font-weight:700; color:var(--primary-dark); margin-right:2px;">Pilih Tahun:</span>
-              ${yearButtonsHtml}
-            </div>
-          </div>
-          <button type="button" class="btn btn-primary" onclick="jumpToMemberSetor()">
-            Setor Iuran ${yr} &amp; Konfirmasi WA
-          </button>
-        </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Total Iuran Anda (${yr})</div>
-          <div class="kpi-value">${fmtRp(totalPaidRp)}</div>
-          <div class="kpi-sub">${paidAll} bulan lunas${lamAll > 0 ? ` (+ ${lamAll} tanda Λ)` : ""}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Status s.d. ${MONTH_FULL[cutoff - 1]} ${yr}</div>
-          <div class="kpi-value" style="color:${dueRp > 0 ? 'var(--danger)' : 'var(--success)'};">
-            ${dueRp > 0 ? fmtRp(dueRp) : "LUNAS BERJALAN"}
-          </div>
-          <div class="kpi-sub">${dueMonths > 0 ? `Kekurangan ${dueMonths} bulan berjalan` : `Tidak ada tunggakan s.d. ${MONTH_FULL[cutoff - 1]} ${yr}`}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Sisa Kewajiban Tahun ${yr}</div>
-          <div class="kpi-value">${fmtRp(Math.max(0, 12 - paidAll) * FEE)}</div>
-          <div class="kpi-sub">Target tahunan 12 bulan = Rp 1.200.000</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Rincian Status Iuran Pribadi Anda (Januari &ndash; Desember ${yr})</h3>
-        <p style="font-size:0.86rem; color:var(--muted); margin-top:-6px;">
-          Informasi ini hanya tampil pada akun pribadi Anda, Bendahara, dan Operator MKPS. Gunakan tombol Pilih Tahun di atas untuk berpindah antar tahun buku.
-        </p>
-        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(135px, 1fr)); gap:10px; margin-top:14px;">
-          ${monthCards}
-        </div>
-      </div>
-    `;
+  function getCutoffMonth() {
+    const sel = document.getElementById("cutoffMonth");
+    if (!sel || sel.value === "auto") {
+      const now = new Date();
+      const yr = getSelectedYear();
+      if (yr < now.getFullYear()) return 12;
+      if (yr > now.getFullYear()) return 1;
+      return now.getMonth() + 1;
+    }
+    return parseInt(sel.value, 10) || 12;
   }
 
-  function switchActiveYearQuick(yr) {
-    const sel = document.getElementById("activeYear");
-    if (sel) sel.value = String(yr);
-    onYearChange();
+  function updateClock() {
+    const now = new Date();
+    const clockEl = document.getElementById("liveClock");
+    const cutoffEl = document.getElementById("activeCutoffLabel");
+    if (clockEl) {
+      clockEl.textContent = now.toLocaleDateString("id-ID", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      }) + " • " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " WIB";
+    }
+    if (cutoffEl) {
+      const yr = getSelectedYear();
+      const c = getCutoffMonth();
+      cutoffEl.textContent = `Periode cek: Jan - ${MONTH_FULL[c - 1]} ${yr} (${c} bln)`;
+    }
   }
 
-  function jumpToMemberSetor() {
-    const payYearEl = document.getElementById("payYear");
-    if (payYearEl) payYearEl.value = String(getSelectedYear());
-    renderPayMonths();
-    const setorBtn = document.querySelector('.tab-btn[data-tab="setor"]');
-    switchTab("setor", setorBtn);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  /* Tabel Manajemen Akun WA & Kode (Khusus Bendahara & Operator Ida Faridlah No. 30) */
-  function renderAccountsTable() {
-    const tbody = document.getElementById("accountsTableBody");
-    if (!tbody) return;
-
-    tbody.innerHTML = members.map(m => {
-      const acc = accounts[m.no];
-      const priv = PRIVILEGED_ROLES[m.no];
-      const roleBadge = priv
-        ? `<span class="badge b-l">${priv.label}</span>`
-        : `<span class="badge b-v">Anggota Privat</span>`;
-
-      if (!acc) {
-        return `
-          <tr>
-            <td>${m.no}</td>
-            <td><strong>${m.nama}</strong></td>
-            <td>${roleBadge}</td>
-            <td style="color:var(--muted);">Belum mendaftar WA</td>
-            <td><span class="badge b-e">Belum Ada</span></td>
-            <td class="ctr">
-              <button type="button" class="btn btn-outline btn-sm" onclick="adminCreateMemberCode(${m.no})">Buat Kode Manual</button>
-            </td>
-          </tr>
-        `;
-      }
-
-      const isOtherAdmin = priv && currentUser && currentUser.memberNo !== m.no;
-      const displayedCode = isOtherAdmin ? "•••••••••••• (Terproteksi)" : acc.code;
-      const actionHtml = isOtherAdmin
-        ? `<span style="font-size:0.78rem; color:var(--muted);">Kode Pribadi Pengelola</span>`
-        : `
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyText('${acc.wa} | Kode: ${acc.code}', 'Info login ${m.nama} disalin')">Salin Info</button>
-            ${!priv ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminResetMemberCode(${m.no})">Reset Kode</button>` : ''}
-          `;
-
-      return `
-        <tr>
-          <td>${m.no}</td>
-          <td><strong>${m.nama}</strong></td>
-          <td>${roleBadge}</td>
-          <td><code>${acc.wa}</code></td>
-          <td><strong style="color:var(--primary-dark); letter-spacing:0.04em;">${displayedCode}</strong></td>
-          <td class="ctr">${actionHtml}</td>
-        </tr>
-      `;
-    }).join("");
-  }
-
-  function adminCreateMemberCode(memberNo) {
-    const m = members.find(x => x.no === memberNo);
-    if (!m) return;
-    const defaultWa = "0813200000" + String(memberNo).padStart(2, "0");
-    const newCode = generateMemberCode(memberNo);
-    accounts[memberNo] = {
-      memberNo,
-      wa: defaultWa,
-      code: newCode,
-      registeredAt: "Dibuat oleh Operator/Bendahara"
+  function countMemberStats(m, cutoff, includeLambda) {
+    let vCount = 0;
+    let lCount = 0;
+    let paidCutoff = 0;
+    for (let i = 0; i < 12; i++) {
+      const st = (m.status[i] || " ").trim();
+      const isPaid = st === "V" || (includeLambda && st === "Λ");
+      if (st === "V") vCount++;
+      if (st === "Λ") lCount++;
+      if (i < cutoff && isPaid) paidCutoff++;
+    }
+    const dueMonths = Math.max(0, cutoff - paidCutoff);
+    return {
+      vCount,
+      lCount,
+      paidTotalMonths: includeLambda ? (vCount + lCount) : vCount,
+      dueMonths,
+      dueAmount: dueMonths * FEE
     };
-    saveAccounts();
-    if (hasCloudConnection()) {
-      callBackendApi("saveAccount", acc);
-    }
-    renderAccountsTable();
-    populateRegisterSelect();
-    showToast(`Kode akses ${newCode} dibuat untuk ${m.nama}`);
-  }
-
-  function adminResetMemberCode(memberNo) {
-    const m = members.find(x => x.no === memberNo);
-    const acc = accounts[memberNo];
-    if (!m || !acc) return;
-    const newCode = generateMemberCode(memberNo);
-    acc.code = newCode;
-    saveAccounts();
-    if (hasCloudConnection()) {
-      callBackendApi("saveAccount", acc);
-    }
-    renderAccountsTable();
-    showToast(`Kode akses baru untuk ${m.nama}: ${newCode}`);
   }
 
   function renderDashboard() {
     const yr = getSelectedYear();
-    const yrMembers = getMembersOfYear(yr);
-    const cutoff = getActiveCutoff();
-    const includeL = isIncludeLambda();
-    let totalAllPaidMonths = 0;
-    let totalCutoffPaidMonths = 0;
-    let totalLambda = 0;
-    let lunasPenuhCutoff = 0;
+    const list = getMembersOfYear(yr);
+    const cutoff = getCutoffMonth();
+    const includeLambda = document.getElementById("lambdaPolicy").value === "include";
 
+    let totalV = 0;
+    let totalL = 0;
+    let totalPaidCutoff = 0;
+    let compliantCount = 0;
     const dueList = [];
 
-    yrMembers.forEach(m => {
-      let paidAll = 0;
-      let paidCut = 0;
-      let lamAll = 0;
-      m.status.forEach((sym, idx) => {
-        if (sym === "Λ") lamAll++;
-        if (isPaidStatus(sym)) {
-          paidAll++;
-          if (idx < cutoff) paidCut++;
-        }
-      });
-      totalAllPaidMonths += paidAll;
-      totalCutoffPaidMonths += paidCut;
-      totalLambda += lamAll;
-
-      const dueMonths = Math.max(0, cutoff - paidCut);
-      if (dueMonths === 0) lunasPenuhCutoff++;
-      else dueList.push({ no: m.no, nama: m.nama, paidCut, lamAll, dueMonths });
+    list.forEach(m => {
+      const st = countMemberStats(m, cutoff, includeLambda);
+      totalV += st.vCount;
+      totalL += st.lCount;
+      totalPaidCutoff += (cutoff - st.dueMonths);
+      if (st.dueMonths === 0) compliantCount++;
+      else dueList.push({ member: m, stats: st });
     });
 
-    const targetCutoff = yrMembers.length * cutoff * FEE;
-    const collectedAll = totalAllPaidMonths * FEE;
-    const collectedCutoff = totalCutoffPaidMonths * FEE;
-    const gapCutoff = Math.max(0, targetCutoff - collectedCutoff);
-    const pct = targetCutoff > 0 ? ((collectedCutoff / targetCutoff) * 100).toFixed(1) : "0.0";
+    dueList.sort((a, b) => b.stats.dueAmount - a.stats.dueAmount || a.member.no - b.member.no);
+
+    const totalCollected = (includeLambda ? totalV + totalL : totalV) * FEE;
+    const targetCutoff = list.length * cutoff * FEE;
+    const realizedCutoff = totalPaidCutoff * FEE;
+    const totalDue = Math.max(0, targetCutoff - realizedCutoff);
+    const pct = targetCutoff > 0 ? ((realizedCutoff / targetCutoff) * 100).toFixed(1) : "0.0";
 
     document.getElementById("kpiContainer").innerHTML = `
       <div class="kpi-card">
         <div class="kpi-label">Total Iuran Terkumpul (${yr})</div>
-        <div class="kpi-value">${fmtRp(collectedAll)}</div>
-        <div class="kpi-sub">${totalAllPaidMonths} bulan-anggota (${includeL ? "V + Λ" : "V saja"}; ada ${totalLambda} &Lambda;)</div>
+        <div class="kpi-value">${fmtRp(totalCollected)}</div>
+        <div class="kpi-sub">${totalV} bln-anggota V &bull; ${totalL} simbol &Lambda;</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Realisasi s.d. ${MONTH_FULL[cutoff - 1]} ${yr}</div>
-        <div class="kpi-value">${fmtRp(collectedCutoff)}</div>
+        <div class="kpi-value" style="color:var(--success);">${fmtRp(realizedCutoff)}</div>
         <div class="kpi-sub">${pct}% dari target berjalan ${fmtRp(targetCutoff)}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Tunggakan s.d. ${MONTH_FULL[cutoff - 1]} ${yr}</div>
-        <div class="kpi-value" style="color:var(--danger);">${fmtRp(gapCutoff)}</div>
-        <div class="kpi-sub">${yrMembers.length * cutoff - totalCutoffPaidMonths} bulan-anggota belum tervalidasi</div>
+        <div class="kpi-value" style="color:${totalDue > 0 ? 'var(--danger)' : 'var(--success)'};">${fmtRp(totalDue)}</div>
+        <div class="kpi-sub">${dueList.length} anggota belum lunas s.d. bulan berjalan</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Kepatuhan Anggota (${yr})</div>
-        <div class="kpi-value">${lunasPenuhCutoff} / ${yrMembers.length}</div>
-        <div class="kpi-sub">Anggota lunas penuh ${cutoff} bulan; ${dueList.length} anggota perlu tindak lanjut</div>
+        <div class="kpi-value">${compliantCount} / ${list.length}</div>
+        <div class="kpi-sub">Anggota lunas tepat waktu s.d. ${MONTH_FULL[cutoff - 1]}</div>
       </div>
     `;
 
-    const full12 = yrMembers.filter(m => m.status.filter(isPaidStatus).length === 12).length;
-    const zeroAfterApr = yrMembers.filter(m => m.status.slice(4).every(s => s === " ")).length;
     document.getElementById("complianceSummary").innerHTML = `
-      <p style="margin-top:0;">Berdasarkan data berjalan tahun <strong>${yr}</strong> hingga <strong>${MONTH_FULL[cutoff - 1]} ${yr}</strong>:</p>
-      <ul style="padding-left:18px; margin-bottom:14px;">
-        <li><strong>${full12} anggota</strong> sudah lunas penuh 12 bulan (Januari-Desember ${yr}).</li>
-        <li><strong>${lunasPenuhCutoff} anggota</strong> tidak memiliki tunggakan s.d. ${MONTH_FULL[cutoff - 1]} ${yr}.</li>
-        <li><strong>${zeroAfterApr} anggota</strong> belum tercatat melakukan setoran sejak Mei ${yr} ke atas.</li>
-        <li>Terdapat total <strong>${totalLambda} tanda &Lambda;</strong> yang ${includeL ? "sedang dihitung sebagai lunas" : "belum diakui sebagai lunas penuh"}.</li>
+      <p style="margin-top:0;">Berdasarkan data tahun buku <strong>${yr}</strong> hingga <strong>${MONTH_FULL[cutoff - 1]} ${yr}</strong>:</p>
+      <ul style="padding-left:18px; margin:0; line-height:1.8;">
+        <li><strong>${compliantCount} anggota</strong> sudah lunas penuh s.d. ${MONTH_FULL[cutoff - 1]} ${yr}.</li>
+        <li><strong>${dueList.length} anggota</strong> masih memiliki kewajiban iuran berjalan.</li>
+        <li>Terdapat <strong>${totalL} sel simbol &Lambda;</strong> pada tahun ${yr}.</li>
       </ul>
-      <div style="background:var(--primary-soft); padding:12px; border-radius:8px; font-size:0.86rem;">
-        <strong>Rekomendasi Aksi Cepat:</strong> Gunakan pemilih <em>Tahun Buku (2026 &ndash; ${getAvailableYears().slice(-1)[0]})</em> di bilah atas untuk memantau arsip maupun realisasi iuran tahun-tahun mendatang secara real-time.
-      </div>
     `;
 
-    dueList.sort((a, b) => b.dueMonths - a.dueMonths || a.no - b.no);
-    document.getElementById("priorityDueBody").innerHTML = dueList.slice(0, 12).map(d => `
-      <tr>
-        <td>${d.no}</td>
-        <td><strong>${d.nama}</strong></td>
-        <td class="ctr"><span class="badge b-v">${d.paidCut}</span></td>
-        <td class="ctr"><span class="badge b-l">${d.lamAll}</span></td>
-        <td class="num">${fmtRp(d.paidCut * FEE)}</td>
-        <td class="num" style="color:var(--danger); font-weight:700;">${fmtRp(d.dueMonths * FEE)} (${d.dueMonths} bln)</td>
-        <td class="ctr">
-          <button class="btn btn-primary btn-sm" onclick="jumpToPay(${d.no}, ${yr})">Setor</button>
-        </td>
-      </tr>
-    `).join("") || `<tr><td colspan="7" class="ctr">Seluruh anggota telah lunas s.d. ${MONTH_FULL[cutoff - 1]} ${yr}.</td></tr>`;
+    document.getElementById("priorityDueBody").innerHTML = dueList.length
+      ? dueList.map(item => `
+        <tr>
+          <td>${item.member.no}</td>
+          <td><strong>${item.member.nama}</strong></td>
+          <td class="ctr"><span class="badge b-v">${item.stats.vCount}</span></td>
+          <td class="ctr"><span class="badge b-l">${item.stats.lCount}</span></td>
+          <td class="num">${fmtRp(item.stats.paidTotalMonths * FEE)}</td>
+          <td class="num" style="color:var(--danger); font-weight:700;">${fmtRp(item.stats.dueAmount)} (${item.stats.dueMonths} bln)</td>
+          <td class="ctr">
+            <button type="button" class="btn btn-primary btn-sm" onclick="jumpToPayMember(${item.member.no})">Setor</button>
+          </td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="7" class="ctr" style="padding:18px; color:var(--success); font-weight:700;">Seluruh 39 anggota sudah lunas s.d. ${MONTH_FULL[cutoff - 1]} ${yr}!</td></tr>`;
+  }
+
+  function cycleCellStatus(memberNo, monthIdx) {
+    if (!currentUser || currentUser.role !== "admin") return;
+    const yr = getSelectedYear();
+    const list = getMembersOfYear(yr);
+    const m = list.find(x => x.no === Number(memberNo));
+    if (!m) return;
+
+    const cur = (m.status[monthIdx] || " ").trim();
+    const next = cur === "V" ? "Λ" : (cur === "Λ" ? " " : "V");
+    m.status[monthIdx] = next;
+    saveMembersForYear(yr);
+
+    if (hasCloudConnection()) {
+      callBackendApi("updateMemberCell", {
+        year: yr,
+        memberNo: m.no,
+        monthIdx: monthIdx,
+        newSymbol: next
+      });
+    }
+    renderAll();
+    renderPayMonths();
+    showToast(`Status ${MONTHS[monthIdx]} ${yr} (${m.nama}) diubah menjadi "${next === " " ? "-" : next}"`);
   }
 
   function renderMembersTable() {
     const yr = getSelectedYear();
-    const yrMembers = getMembersOfYear(yr);
-    const titleEl = document.getElementById("membersTableTitle");
-    if (titleEl) titleEl.textContent = `Jumlah Iuran per Orang - Tahun ${yr} (39 Anggota)`;
+    const list = getMembersOfYear(yr);
+    const cutoff = getCutoffMonth();
+    const includeLambda = document.getElementById("lambdaPolicy").value === "include";
+    const q = (document.getElementById("searchMember").value || "").trim().toLowerCase();
 
-    const q = (document.getElementById("searchMember").value || "").toLowerCase().trim();
-    const cutoff = getActiveCutoff();
-    const filtered = yrMembers.filter(m => m.nama.toLowerCase().includes(q) || String(m.no) === q);
+    document.getElementById("membersTableTitle").textContent = `Jumlah Iuran per Orang - Tahun ${yr} (39 Anggota)`;
+
+    const filtered = list.filter(m =>
+      !q || m.nama.toLowerCase().includes(q) || String(m.no) === q
+    );
 
     document.getElementById("membersTableBody").innerHTML = filtered.map(m => {
-      let paidAll = 0;
-      let paidCut = 0;
-      const cells = m.status.map((sym, idx) => {
-        if (isPaidStatus(sym)) {
-          paidAll++;
-          if (idx < cutoff) paidCut++;
-        }
-        const cls = sym === "V" ? "b-v" : (sym === "Λ" ? "b-l" : "b-e");
-        const label = sym === " " ? "-" : sym;
-        return `<td class="ctr"><span class="badge ${cls}" style="cursor:pointer;" title="Klik untuk ubah status ${MONTHS[idx]} ${yr}" onclick="cycleCell(${m.no}, ${idx})">${label}</span></td>`;
+      const st = countMemberStats(m, cutoff, includeLambda);
+      const cells = m.status.map((raw, idx) => {
+        const s = (raw || " ").trim();
+        const cls = s === "V" ? "b-v" : (s === "Λ" ? "b-l" : "b-e");
+        const label = s === "" ? "-" : s;
+        return `<td class="ctr"><span class="badge ${cls}" style="cursor:pointer;" onclick="cycleCellStatus(${m.no}, ${idx})">${label}</span></td>`;
       }).join("");
 
-      const dueCut = Math.max(0, cutoff - paidCut) * FEE;
       return `
         <tr>
           <td>${m.no}</td>
           <td><strong>${m.nama}</strong></td>
           ${cells}
-          <td class="ctr"><strong>${paidAll}</strong></td>
-          <td class="num"><strong>${fmtRp(paidAll * FEE)}</strong></td>
-          <td class="num" style="color:${dueCut > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:700;">
-            ${dueCut > 0 ? fmtRp(dueCut) : 'Lunas'}
-          </td>
-          <td class="ctr">
-            <button class="btn btn-primary btn-sm" onclick="jumpToPay(${m.no}, ${yr})">Setor</button>
-          </td>
+          <td class="ctr"><strong>${st.paidTotalMonths}</strong></td>
+          <td class="num">${fmtRp(st.paidTotalMonths * FEE)}</td>
+          <td class="num" style="color:${st.dueAmount > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:700;">${st.dueAmount > 0 ? fmtRp(st.dueAmount) : "Lunas"}</td>
+          <td class="ctr"><button type="button" class="btn btn-outline btn-sm" onclick="jumpToPayMember(${m.no})">Setor</button></td>
         </tr>
       `;
     }).join("");
   }
 
-  function cycleCell(memberNo, monthIdx) {
-    const yr = getSelectedYear();
-    const yrMembers = getMembersOfYear(yr);
-    const m = yrMembers.find(x => x.no === memberNo);
-    if (!m) return;
-    const cur = m.status[monthIdx];
-    const next = cur === " " ? "V" : (cur === "V" ? "Λ" : " ");
-    m.status[monthIdx] = next;
-    saveMembersForYear(yr);
-    renderAll();
-    if (hasCloudConnection()) {
-      setSyncStatus(`Menyimpan perubahan ${yr} ke Sheets...`, true);
-      callBackendApi(
-        "updateMemberCell",
-        { year: yr, memberNo, monthIdx, newSymbol: next },
-        () => setSyncStatus("Terhubung: Google Sheets MKPS 2026-2027"),
-        () => setSyncStatus("Tersimpan Lokal (Gagal Sync Sheets)")
-      );
-    }
-    showToast(`Status ${m.nama} (${MONTHS[monthIdx]} ${yr}) diubah menjadi "${next === " " ? "Kosong" : next}"`);
-  }
-
   function renderMonthlyTable() {
     const yr = getSelectedYear();
-    const yrMembers = getMembersOfYear(yr);
-    const titleEl = document.getElementById("monthlyTableTitle");
-    if (titleEl) titleEl.textContent = `Rangkuman Iuran Seluruh Anggota per Bulan (Tahun ${yr})`;
+    const list = getMembersOfYear(yr);
+    const targetPerMonth = list.length * FEE;
+    document.getElementById("monthlyTableTitle").textContent = `Rangkuman Iuran Seluruh Anggota per Bulan (Tahun ${yr})`;
 
-    const targetMonth = yrMembers.length * FEE;
-    let sumV = 0, sumL = 0, sumE = 0;
-    const rows = MONTHS.map((mName, idx) => {
-      let v = 0, l = 0, e = 0;
-      yrMembers.forEach(m => {
-        if (m.status[idx] === "V") v++;
-        else if (m.status[idx] === "Λ") l++;
-        else e++;
+    let grandV = 0;
+    let grandL = 0;
+
+    document.getElementById("monthlyTableBody").innerHTML = MONTHS.map((mName, idx) => {
+      let v = 0;
+      let l = 0;
+      list.forEach(m => {
+        const s = (m.status[idx] || " ").trim();
+        if (s === "V") v++;
+        else if (s === "Λ") l++;
       });
-      sumV += v; sumL += l; sumE += e;
+      const empty = list.length - v - l;
+      grandV += v;
+      grandL += l;
       const realV = v * FEE;
       const realVL = (v + l) * FEE;
-      const activeReal = isIncludeLambda() ? realVL : realV;
-      const gap = Math.max(0, targetMonth - activeReal);
-      const pct = ((activeReal / targetMonth) * 100).toFixed(1);
+      const diff = targetPerMonth - realV;
+      const pct = Math.round((v / list.length) * 100);
 
       return `
         <tr>
           <td><strong>${MONTH_FULL[idx]} ${yr}</strong></td>
           <td class="ctr"><span class="badge b-v">${v}</span></td>
           <td class="ctr"><span class="badge b-l">${l}</span></td>
-          <td class="ctr"><span class="badge b-e">${e}</span></td>
+          <td class="ctr"><span class="badge b-e">${empty}</span></td>
           <td class="num">${fmtRp(realV)}</td>
           <td class="num">${fmtRp(realVL)}</td>
-          <td class="num" style="color:${gap > 0 ? 'var(--danger)' : 'var(--success)'};">${fmtRp(gap)}</td>
+          <td class="num" style="color:${diff > 0 ? 'var(--danger)' : 'var(--success)'};">${fmtRp(diff)}</td>
           <td>
             <div style="display:flex; align-items:center; gap:8px;">
-              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-              <span>${pct}%</span>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
+              <span style="font-size:0.78rem; font-weight:700;">${pct}%</span>
             </div>
           </td>
         </tr>
       `;
     }).join("");
 
-    document.getElementById("monthlyTableBody").innerHTML = rows;
-    const totalTarget = targetMonth * 12;
-    const totalActive = (isIncludeLambda() ? (sumV + sumL) : sumV) * FEE;
-    const totalPct = ((totalActive / totalTarget) * 100).toFixed(1);
     document.getElementById("monthlyTableFoot").innerHTML = `
       <tr style="background:var(--primary-soft); font-weight:700;">
-        <td>TOTAL 12 BULAN (${yr})</td>
-        <td class="ctr">${sumV}</td>
-        <td class="ctr">${sumL}</td>
-        <td class="ctr">${sumE}</td>
-        <td class="num">${fmtRp(sumV * FEE)}</td>
-        <td class="num">${fmtRp((sumV + sumL) * FEE)}</td>
-        <td class="num">${fmtRp(Math.max(0, totalTarget - totalActive))}</td>
-        <td>${totalPct}%</td>
+        <td>TOTAL TAHUN ${yr}</td>
+        <td class="ctr">${grandV}</td>
+        <td class="ctr">${grandL}</td>
+        <td class="ctr">${(list.length * 12) - grandV - grandL}</td>
+        <td class="num">${fmtRp(grandV * FEE)}</td>
+        <td class="num">${fmtRp((grandV + grandL) * FEE)}</td>
+        <td class="num">${fmtRp((list.length * 12 * FEE) - (grandV * FEE))}</td>
+        <td>${Math.round((grandV / (list.length * 12)) * 100)}%</td>
       </tr>
+    `;
+  }
+
+  function renderAccountsTable() {
+    const tbody = document.getElementById("accountsTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = INITIAL_MEMBERS.map(m => {
+      const priv = PRIVILEGED_ROLES[m.no];
+      const acc = accounts[m.no];
+      const isSelf = currentUser && Number(currentUser.memberNo) === m.no;
+      const roleHtml = priv
+        ? `<span class="badge b-l">${priv.label}</span>`
+        : `<span class="badge b-e">Anggota</span>`;
+      const waDisplay = (acc && acc.wa) ? acc.wa : `<span style="color:var(--muted);">Belum daftar</span>`;
+      let codeDisplay = "-";
+      if (acc && acc.code) {
+        codeDisplay = (priv && !isSelf) ? "•••••••••••• (Terproteksi)" : `<code>${acc.code}</code>`;
+      }
+      const actionHtml = (!priv && acc && acc.wa)
+        ? `<button type="button" class="btn btn-outline btn-sm" onclick="resetMemberWaAccount(${m.no})">Reset WA</button>`
+        : "-";
+
+      return `
+        <tr>
+          <td>${m.no}</td>
+          <td><strong>${m.nama}</strong></td>
+          <td>${roleHtml}</td>
+          <td>${waDisplay}</td>
+          <td>${codeDisplay}</td>
+          <td class="ctr">${actionHtml}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function resetMemberWaAccount(memberNo) {
+    const m = INITIAL_MEMBERS.find(x => x.no === Number(memberNo));
+    if (!m || PRIVILEGED_ROLES[m.no]) return;
+    openModal({
+      title: "Reset Akun WhatsApp Anggota",
+      message: `Hapus pendaftaran nomor WhatsApp dan kode akses milik ${m.nama} agar anggota tersebut dapat mendaftar ulang?`,
+      confirmText: "Ya, Reset Akun",
+      cancelText: "Batal",
+      isDanger: true,
+      onConfirm: () => {
+        delete accounts[m.no];
+        saveAccounts();
+        if (hasCloudConnection()) {
+          callBackendApi("saveAccount", { memberNo: m.no, namaTanpaGelar: "", wa: "", code: "", pin: "", registeredAt: "" });
+        }
+        renderAccountsTable();
+        populateRegisterSelect();
+        showToast(`Akun WA ${m.nama} berhasil direset.`);
+      }
+    });
+  }
+
+  function renderMemberPrivateProfile() {
+    const container = document.getElementById("memberPrivateSummary");
+    if (!container || !currentUser) return;
+    const yr = getSelectedYear();
+    const list = getMembersOfYear(yr);
+    const m = list.find(x => x.no === Number(currentUser.memberNo)) || list[0];
+    const cutoff = getCutoffMonth();
+    const st = countMemberStats(m, cutoff, false);
+
+    const monthBadges = MONTHS.map((mn, idx) => {
+      const s = (m.status[idx] || " ").trim();
+      const isV = s === "V";
+      const isL = s === "Λ";
+      return `
+        <div style="border:1px solid ${isV ? '#86efac' : (isL ? '#fde68a' : 'var(--border)')}; background:${isV ? '#f0fdf4' : (isL ? '#fffbeb' : '#fff')}; border-radius:10px; padding:10px; text-align:center;">
+          <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">${mn} ${yr}</div>
+          <div style="margin-top:4px; font-weight:800; font-size:0.95rem; color:${isV ? 'var(--success)' : (isL ? '#b45309' : '#94a3b8')};">
+            ${isV ? 'LUNAS (V)' : (isL ? 'SIMBOL Λ' : 'BELUM')}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+          <div>
+            <span class="badge b-ok">DATA PRIVAT ANGGOTA</span>
+            <h2 style="margin:6px 0 2px;">${m.no}. ${m.nama}</h2>
+            <p style="margin:0; font-size:0.86rem; color:var(--muted);">
+              No. WhatsApp: <strong>${currentUser.wa}</strong> &bull; Kode Akses: <strong>${currentUser.code}</strong>
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="switchTab('setor', document.querySelector('.tab-btn[data-tab=\'setor\']'))">
+            + Setor Iuran Sekarang
+          </button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card" style="box-shadow:none;">
+            <div class="kpi-label">Bulan Lunas (${yr})</div>
+            <div class="kpi-value" style="color:var(--success);">${st.vCount} / 12 Bln</div>
+            <div class="kpi-sub">Total setoran: ${fmtRp(st.vCount * FEE)}</div>
+          </div>
+          <div class="kpi-card" style="box-shadow:none;">
+            <div class="kpi-label">Kewajiban s.d. ${MONTH_FULL[cutoff - 1]} ${yr}</div>
+            <div class="kpi-value" style="color:${st.dueAmount > 0 ? 'var(--danger)' : 'var(--success)'};">${st.dueAmount > 0 ? fmtRp(st.dueAmount) : "Lunas"}</div>
+            <div class="kpi-sub">${st.dueMonths > 0 ? `${st.dueMonths} bulan belum tervalidasi` : "Tidak ada tunggakan berjalan"}</div>
+          </div>
+        </div>
+
+        <h3 style="font-size:0.98rem; margin-bottom:10px;">Rincian Status Iuran per Bulan (Tahun ${yr})</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:8px;">
+          ${monthBadges}
+        </div>
+      </div>
     `;
   }
 
   function populateMemberSelect() {
     const sel = document.getElementById("payMember");
-    const prev = sel.value;
-    sel.innerHTML = members.map(m => `<option value="${m.no}">${m.no}. ${m.nama}</option>`).join("");
-    if (prev) sel.value = prev;
-  }
+    const lockHint = document.getElementById("payMemberLockHint");
+    if (!sel) return;
 
-  function renderPayMonths() {
-    const memberNo = parseInt(document.getElementById("payMember").value, 10);
-    const payYearEl = document.getElementById("payYear");
-    const payYr = payYearEl ? parseInt(payYearEl.value, 10) : getSelectedYear();
-    const yrMembers = getMembersOfYear(payYr);
-    const m = yrMembers.find(x => x.no === memberNo);
-    if (!m) return;
-
-    const grid = document.getElementById("payMonthGrid");
-    grid.innerHTML = MONTHS.map((name, idx) => {
-      const sym = m.status[idx];
-      const isV = sym === "V";
-      const badge = sym === "V" ? `<span class="badge b-v">V</span>` : (sym === "Λ" ? `<span class="badge b-l">&Lambda;</span>` : `<span class="badge b-e">-</span>`);
-      return `
-        <label class="month-chip ${isV ? 'paid' : ''}">
-          <span>
-            <input type="checkbox" class="pay-month-cb" value="${idx}" ${isV ? 'disabled' : ''} onchange="updatePayAmount()" />
-            ${name} '${String(payYr).slice(2)}
-          </span>
-          ${badge}
-        </label>
-      `;
-    }).join("");
-    updatePayAmount();
-  }
-
-  function updatePayAmount() {
-    const checked = document.querySelectorAll(".pay-month-cb:checked");
-    checked.forEach(cb => cb.closest(".month-chip").classList.add("selected"));
-    document.querySelectorAll(".pay-month-cb:not(:checked)").forEach(cb => cb.closest(".month-chip").classList.remove("selected"));
-    document.getElementById("payAmount").value = checked.length * FEE;
-  }
-
-  function jumpToPay(memberNo, yearOpt) {
-    document.getElementById("payMember").value = String(memberNo);
-    if (yearOpt) {
-      const payYearEl = document.getElementById("payYear");
-      if (payYearEl) payYearEl.value = String(yearOpt);
+    if (currentUser && currentUser.role !== "admin") {
+      const m = INITIAL_MEMBERS.find(x => x.no === Number(currentUser.memberNo));
+      sel.innerHTML = m ? `<option value="${m.no}">${m.no}. ${m.nama}</option>` : "";
+      sel.disabled = true;
+      if (lockHint) lockHint.style.display = "block";
+    } else {
+      const prev = sel.value;
+      sel.disabled = false;
+      if (lockHint) lockHint.style.display = "none";
+      sel.innerHTML = INITIAL_MEMBERS.map(m => `<option value="${m.no}">${m.no}. ${m.nama}</option>`).join("");
+      if (prev) sel.value = prev;
     }
+  }
+
+  function jumpToPayMember(memberNo) {
+    const sel = document.getElementById("payMember");
+    if (sel) sel.value = String(memberNo);
+    const payYear = document.getElementById("payYear");
+    if (payYear) payYear.value = String(getSelectedYear());
     renderPayMonths();
     const setorBtn = document.querySelector('.tab-btn[data-tab="setor"]');
     switchTab("setor", setorBtn);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* Pengelolaan Unggah & Kompresi Bukti Transfer */
-  function handleProofUpload(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-    processProofFile(file);
+  function renderPayMonths() {
+    const grid = document.getElementById("payMonthGrid");
+    const sel = document.getElementById("payMember");
+    const payYearEl = document.getElementById("payYear");
+    if (!grid || !sel || !payYearEl) return;
+
+    const memberNo = Number(sel.value || (currentUser ? currentUser.memberNo : 1));
+    const payYr = Number(payYearEl.value || getSelectedYear());
+    const list = getMembersOfYear(payYr);
+    const m = list.find(x => x.no === memberNo) || list[0];
+
+    grid.innerHTML = MONTHS.map((mn, idx) => {
+      const st = (m.status[idx] || " ").trim();
+      const isPaid = st === "V";
+      return `
+        <label class="month-chip ${isPaid ? 'paid' : ''}" id="chip_${idx}">
+          <span>${mn} ${isPaid ? '(V)' : (st === 'Λ' ? '(Λ)' : '')}</span>
+          <input type="checkbox" value="${idx}" ${isPaid ? 'disabled' : ''} onchange="updatePayAmountFromSelection()" />
+        </label>
+      `;
+    }).join("");
+    updatePayAmountFromSelection();
+  }
+
+  function updatePayAmountFromSelection() {
+    const checkboxes = document.querySelectorAll('#payMonthGrid input[type="checkbox"]:checked');
+    checkboxes.forEach(cb => {
+      const chip = document.getElementById("chip_" + cb.value);
+      if (chip) chip.classList.add("selected");
+    });
+    document.querySelectorAll('#payMonthGrid input[type="checkbox"]:not(:checked)').forEach(cb => {
+      const chip = document.getElementById("chip_" + cb.value);
+      if (chip) chip.classList.remove("selected");
+    });
+    const amountEl = document.getElementById("payAmount");
+    if (amountEl) {
+      amountEl.value = checkboxes.length > 0 ? checkboxes.length * FEE : FEE;
+    }
+  }
+
+  function handleProofUpload(e) {
+    const file = e.target && e.target.files && e.target.files[0];
+    if (file) processProofFile(file);
   }
 
   function processProofFile(file) {
     if (file.size > 5 * 1024 * 1024) {
       openModal({
         title: "Ukuran File Terlalu Besar",
-        message: "Ukuran file bukti transfer maksimal 5 MB. Silakan pilih file foto/screenshot yang lebih kecil.",
-        confirmText: "Mengerti"
+        message: "Ukuran file bukti transfer maksimal 5 MB. Silakan kompres atau pilih file gambar/PDF yang lebih kecil.",
+        confirmText: "OK"
       });
       return;
     }
 
-    const wrap = document.getElementById("proofPreviewWrap");
-    const imgEl = document.getElementById("proofPreviewImg");
-    const pdfBadge = document.getElementById("proofPdfBadge");
-    document.getElementById("proofFileName").textContent = file.name;
-
-    if (file.type === "application/pdf") {
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        currentProof = { name: file.name, type: "pdf", dataUrl: ev.target.result };
-        imgEl.style.display = "none";
-        pdfBadge.style.display = "block";
-        wrap.classList.add("show");
-      };
-      reader.readAsDataURL(file);
-      return;
-    }
-
-    if (!file.type.startsWith("image/")) {
-      openModal({
-        title: "Format Tidak Didukung",
-        message: "Silakan unggah bukti pembayaran berupa gambar (JPG, PNG, WEBP) atau dokumen PDF.",
-        confirmText: "Mengerti"
-      });
-      return;
-    }
-
-    // Kompresi gambar agar ringan disimpan di riwayat localStorage & cepat disalin
     const reader = new FileReader();
     reader.onload = function (ev) {
-      const img = new Image();
-      img.onload = function () {
-        const maxDim = 960;
-        let w = img.width;
-        let h = img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          else { w = Math.round((w * maxDim) / h); h = maxDim; }
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-        const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-
-        currentProof = { name: file.name, type: "image", dataUrl: compressedDataUrl };
-        imgEl.src = compressedDataUrl;
-        imgEl.style.display = "inline-block";
-        pdfBadge.style.display = "none";
-        wrap.classList.add("show");
+      currentProof = {
+        name: file.name,
+        type: file.type,
+        dataUrl: ev.target.result
       };
-      img.src = ev.target.result;
+      const wrap = document.getElementById("proofPreviewWrap");
+      const nameEl = document.getElementById("proofFileName");
+      const imgEl = document.getElementById("proofPreviewImg");
+      const pdfEl = document.getElementById("proofPdfBadge");
+
+      if (wrap) wrap.classList.add("show");
+      if (nameEl) nameEl.textContent = file.name;
+      if (file.type === "application/pdf") {
+        if (imgEl) imgEl.style.display = "none";
+        if (pdfEl) pdfEl.style.display = "block";
+      } else {
+        if (pdfEl) pdfEl.style.display = "none";
+        if (imgEl) {
+          imgEl.src = ev.target.result;
+          imgEl.style.display = "inline-block";
+        }
+      }
     };
     reader.readAsDataURL(file);
   }
 
   function clearProofFile() {
     currentProof = null;
-    document.getElementById("payProofFile").value = "";
-    document.getElementById("proofPreviewWrap").classList.remove("show");
-    document.getElementById("proofPreviewImg").src = "";
-  }
-
-  function viewSavedProof(index) {
-    const item = paymentLogs[index];
-    if (!item || !item.proofData) return;
-    if (item.proofType === "pdf") {
-      const win = window.open();
-      if (win) {
-        win.document.write(`<iframe src="${item.proofData}" style="width:100%;height:100%;border:none;"></iframe>`);
-      }
-      return;
-    }
-    const modal = document.getElementById("customModal");
-    document.getElementById("modalTitle").textContent = "Bukti Transfer - " + item.nama;
-    document.getElementById("modalBody").innerHTML = `
-      <div style="text-align:center;">
-        <img src="${item.proofData}" style="max-width:100%; max-height:360px; border-radius:8px; border:1px solid var(--border);" alt="Bukti Transfer" />
-        <div style="font-size:0.82rem; color:var(--muted); margin-top:8px;">${item.bulan} (${fmtRp(item.nominal)}) &bull; ${item.waktu}</div>
-      </div>
-    `;
-    const actions = document.getElementById("modalActions");
-    actions.innerHTML = "";
-    const closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "btn btn-primary";
-    closeBtn.textContent = "Tutup";
-    closeBtn.onclick = closeModal;
-    actions.appendChild(closeBtn);
-    modal.classList.add("open");
-  }
-
-  async function copyProofImageToClipboard() {
-    if (!lastVerifiedReceipt || !lastVerifiedReceipt.proofData || lastVerifiedReceipt.proofType !== "image") {
-      showToast("Tidak ada gambar bukti transfer untuk disalin.");
-      return;
-    }
-    try {
-      const res = await fetch(lastVerifiedReceipt.proofData);
-      const blob = await res.blob();
-      const pngBlob = await convertBlobToPng(blob);
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
-      showToast("Gambar bukti berhasil disalin! Silakan Tempel (Paste) di WhatsApp Bendahara.");
-    } catch (err) {
-      showToast("Browser membatasi salin gambar otomatis. Gunakan tombol Unduh Kartu Bukti Setor.");
-    }
-  }
-
-  function convertBlobToPng(blob) {
-    return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(blob);
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement("canvas");
-        c.width = img.width;
-        c.height = img.height;
-        c.getContext("2d").drawImage(img, 0, 0);
-        c.toBlob(b => {
-          URL.revokeObjectURL(url);
-          b ? resolve(b) : reject(new Error("Gagal konversi PNG"));
-        }, "image/png");
-      };
-      img.onerror = reject;
-      img.src = url;
-    });
-  }
-
-  function downloadOfficialReceipt() {
-    if (!lastVerifiedReceipt) return;
-    const r = lastVerifiedReceipt;
-    const canvas = document.createElement("canvas");
-    canvas.width = 800;
-    canvas.height = r.proofType === "image" ? 960 : 480;
-    const ctx = canvas.getContext("2d");
-
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.fillStyle = "#0a4237";
-    ctx.fillRect(0, 0, canvas.width, 96);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 24px sans-serif";
-    ctx.fillText("BUKTI SETOR IURAN KOPERASI MKPS SMP GARUT", 32, 46);
-    ctx.font = "16px sans-serif";
-    ctx.fillStyle = "#d1fae5";
-    ctx.fillText(`Tahun Buku ${r.tahun || 2026} • Tervalidasi Sistem & Siap Konfirmasi WhatsApp`, 32, 74);
-
-    ctx.fillStyle = "#1e293b";
-    ctx.font = "bold 18px sans-serif";
-    const lines = [
-      ["Nama Anggota", ": " + r.nama + " (No. " + r.no + ")"],
-      ["Tahun & Bulan", ": " + r.bulan + " " + (r.tahun || 2026)],
-      ["Nominal Transfer", ": " + fmtRp(r.nominal)],
-      ["Rekening Tujuan", ": 0019268756100 a.n. Imas Komariah"],
-      ["Tanggal Transfer", ": " + r.tanggal],
-      ["Status Validasi", ": LUNAS (V) - Terlampir Bukti Transfer"]
-    ];
-    let y = 145;
-    lines.forEach(([k, v]) => {
-      ctx.font = "bold 17px sans-serif";
-      ctx.fillText(k, 32, y);
-      ctx.font = "17px sans-serif";
-      ctx.fillText(v, 220, y);
-      y += 38;
-    });
-
-    const triggerDownload = () => {
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = `Bukti-Iuran-MKPS-${r.nama.replace(/[^a-zA-Z0-9]/g, "_")}.png`;
-      a.click();
-      showToast("Kartu bukti setor berhasil diunduh");
-    };
-
-    if (r.proofType === "image" && r.proofData) {
-      const img = new Image();
-      img.onload = () => {
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.strokeRect(32, 390, 736, 530);
-        const scale = Math.min(716 / img.width, 510 / img.height);
-        const dw = img.width * scale;
-        const dh = img.height * scale;
-        ctx.drawImage(img, 32 + (736 - dw) / 2, 390 + (530 - dh) / 2, dw, dh);
-        triggerDownload();
-      };
-      img.src = r.proofData;
-    } else {
-      triggerDownload();
-    }
+    const input = document.getElementById("payProofFile");
+    const wrap = document.getElementById("proofPreviewWrap");
+    if (input) input.value = "";
+    if (wrap) wrap.classList.remove("show");
   }
 
   function submitPayment(e) {
     e.preventDefault();
-    const memberNo = parseInt(document.getElementById("payMember").value, 10);
-    const payYr = parseInt(document.getElementById("payYear").value || getSelectedYear(), 10);
-    const yrMembers = getMembersOfYear(payYr);
-    const m = yrMembers.find(x => x.no === memberNo);
-    const checked = Array.from(document.querySelectorAll(".pay-month-cb:checked")).map(cb => parseInt(cb.value, 10));
-    if (!m) return;
-    if (checked.length === 0) {
+    const memberNo = Number(document.getElementById("payMember").value);
+    const payYr = Number(document.getElementById("payYear").value || getSelectedYear());
+    const selectedBoxes = Array.from(document.querySelectorAll('#payMonthGrid input[type="checkbox"]:checked'));
+
+    if (selectedBoxes.length === 0) {
       openModal({
-        title: "Bulan Belum Dipilih",
-        message: "Silakan centang minimal 1 bulan iuran yang akan dibayarkan terlebih dahulu.",
-        confirmText: "Mengerti"
+        title: "Pilih Bulan Iuran",
+        message: "Silakan centang minimal satu bulan iuran yang dibayarkan.",
+        confirmText: "OK"
       });
       return;
     }
+
     if (!currentProof) {
       openModal({
-        title: "Bukti Transfer Wajib Diunggah",
-        message: "Silakan unggah foto atau screenshot struk bukti transfer terlebih dahulu sebagai bahan konfirmasi ke WhatsApp Bendahara MKPS.",
-        confirmText: "Unggah Sekarang"
+        title: "Bukti Transfer Belum Diunggah",
+        message: "Silakan unggah foto / screenshot bukti transfer atau dokumen PDF terlebih dahulu sebelum konfirmasi.",
+        confirmText: "OK"
       });
       return;
     }
 
-    const amount = Number(document.getElementById("payAmount").value || 0);
+    const list = getMembersOfYear(payYr);
+    const m = list.find(x => x.no === memberNo);
+    const monthIndices = selectedBoxes.map(cb => Number(cb.value));
+    const monthLabels = monthIndices.map(i => MONTH_FULL[i]).join(", ");
+    const amount = Number(document.getElementById("payAmount").value || (monthIndices.length * FEE));
     const payDate = document.getElementById("payDate").value;
-    const note = (document.getElementById("payNote").value || "").trim();
-
-    checked.forEach(idx => { m.status[idx] = "V"; });
-    saveMembersForYear(payYr);
-
-    // Sinkronkan tampilan tahun buku jika berbeda agar rekap langsung ter-update
-    const activeYrEl = document.getElementById("activeYear");
-    if (activeYrEl && parseInt(activeYrEl.value, 10) !== payYr) {
-      activeYrEl.value = String(payYr);
-      members = yrMembers;
-    }
-
-    const monthLabels = checked.map(idx => MONTH_FULL[idx]).join(", ");
+    const payNote = (document.getElementById("payNote").value || "").trim();
     const dateFmt = payDate ? new Date(payDate + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "-";
 
-    lastVerifiedReceipt = {
-      no: m.no,
-      nama: m.nama,
-      tahun: payYr,
-      bulan: monthLabels,
-      nominal: amount,
-      tanggal: dateFmt,
-      proofName: currentProof.name,
-      proofType: currentProof.type,
-      proofData: currentProof.dataUrl
-    };
+    monthIndices.forEach(idx => { m.status[idx] = "V"; });
+    saveMembersForYear(payYr);
 
-    const notifDetail = `Yth. ${m.nama}, pembayaran iuran Koperasi MKPS SMP Garut untuk bulan ${monthLabels} ${payYr} sebesar ${fmtRp(amount)} ke rekening 0019268756100 a.n. Imas Komariah (Bendahara Umum MKPS) pada tanggal ${dateFmt} beserta bukti transfer (${currentProof.name}) telah SUKSES dicatat dan terverifikasi lunas.`;
+    const logItem = {
+      waktu: new Date().toLocaleString("id-ID"),
+      memberNo: m.no,
+      nama: m.nama,
+      bulan: `${monthLabels} (${payYr})`,
+      nominal: amount,
+      tanggalTransfer: dateFmt,
+      note: payNote,
+      proofName: currentProof.name
+    };
+    paymentLogs.unshift(logItem);
+    saveLogs();
+
+    lastVerifiedReceipt = Object.assign({}, logItem, { year: payYr });
+
+    if (hasCloudConnection()) {
+      callBackendApi("submitPayment", {
+        year: payYr,
+        memberNo: m.no,
+        nama: m.nama,
+        monthIndices: monthIndices,
+        monthLabels: `${monthLabels} (${payYr})`,
+        nominal: amount,
+        tanggalTransfer: dateFmt,
+        note: payNote,
+        proofName: currentProof.name,
+        proofData: currentProof.dataUrl
+      });
+    }
+
+    const notifDetail = `Yth. ${m.nama}, pembayaran iuran MKPS SMP Garut untuk bulan ${monthLabels} ${payYr} sebesar ${fmtRp(amount)} ke rekening 0019268756100 a.n. Imas Komariah (Bendahara Umum MKPS) pada tanggal ${dateFmt} beserta bukti transfer (${currentProof.name}) telah SUKSES dicatat dan terverifikasi lunas.`;
     document.getElementById("notifDetailText").textContent = notifDetail;
 
     const notifProofSec = document.getElementById("notifProofSection");
     const notifProofImg = document.getElementById("notifProofImg");
     document.getElementById("notifProofName").textContent = currentProof.name;
-    if (currentProof.type === "image") {
+    if (currentProof.type !== "application/pdf") {
       notifProofImg.src = currentProof.dataUrl;
       notifProofImg.style.display = "inline-block";
     } else {
@@ -3303,203 +3152,185 @@
 `Assalamu'alaikum Wr. Wb.
 Yth. Ibu Imas Komariah (Bendahara Umum MKPS SMP Garut),
 
-Saya menginformasikan bahwa telah berhasil melakukan transfer iuran Koperasi MKPS SMP Garut dengan rincian berikut:
+Saya menginformasikan bahwa telah berhasil melakukan transfer iuran MKPS SMP Garut dengan rincian berikut:
 - Nama Anggota: ${m.nama}
-- No. Anggota: ${m.no}
-- Tahun & Bulan Iuran: ${monthLabels} ${payYr} (${checked.length} bulan)
+- No. Urut Anggota: ${m.no}
+- Tahun & Bulan Iuran: ${monthLabels} ${payYr} (${monthIndices.length} bulan)
 - Nominal Transfer: ${fmtRp(amount)}
-- Tujuan Rekening: 0019268756100 a.n. Imas Komariah
-- Tanggal Transfer: ${dateFmt}${note ? "\n- Catatan/Ref: " + note : ""}
-- Lampiran Bukti Transfer: Terunggah (${currentProof.name})
-- Status di Aplikasi: SUKSES BAYAR (Tervalidasi V)
+- Rekening Tujuan: 0019268756100 a.n. Imas Komariah
+- Tanggal Transfer: ${dateFmt}
+- Catatan / Referensi: ${payNote || "-"}
+- Bukti Transfer: Terlampir (${currentProof.name})
 
-Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk dicek dan dicatat pada buku kas. Terima kasih.`;
+Mohon konfirmasi pencatatannya. Terima kasih.
+Wassalamu'alaikum Wr. Wb.`;
 
     document.getElementById("waPreviewText").textContent = waMessage;
-    document.getElementById("waSendLink").href = "https://wa.me/6285322614007?text=" + encodeURIComponent(waMessage);
+    document.getElementById("waSendLink").href = `https://wa.me/6285322614007?text=${encodeURIComponent(waMessage)}`;
     document.getElementById("notifSuccess").classList.add("show");
 
-    const proofPayload = {
-      year: payYr,
-      memberNo: m.no,
-      nama: m.nama,
-      monthIndices: checked,
-      monthLabels: `${monthLabels} ${payYr}`,
-      nominal: amount,
-      tanggalTransfer: dateFmt,
-      note: note,
-      proofName: currentProof.name,
-      proofType: currentProof.type,
-      proofData: currentProof.dataUrl
-    };
-
-    paymentLogs.unshift({
-      memberNo: m.no,
-      waktu: new Date().toLocaleString("id-ID"),
-      nama: m.nama,
-      bulan: `${monthLabels} ${payYr}`,
-      nominal: amount,
-      proofName: currentProof.name,
-      proofType: currentProof.type,
-      proofData: currentProof.dataUrl
-    });
-    saveLogs();
-
-    if (hasCloudConnection()) {
-      setSyncStatus(`Mengunggah bukti & mencatat ke Sheets (${payYr})...`, true);
-      callBackendApi(
-        "submitPayment",
-        proofPayload,
-        res => {
-          setSyncStatus("Terhubung: Google Sheets MKPS 2026-2027");
-          if (res && res.driveUrl) {
-            paymentLogs[0].proofDriveUrl = res.driveUrl;
-            saveLogs();
-            renderSessionHistory();
-            const updatedWa = waMessage + `\n- Arsip Bukti Google Drive: ${res.driveUrl}`;
-            document.getElementById("waPreviewText").textContent = updatedWa;
-            document.getElementById("waSendLink").href = "https://wa.me/6285322614007?text=" + encodeURIComponent(updatedWa);
-            showToast("Bukti transfer tersimpan permanen di Google Drive & Sheets!");
-          }
-        },
-        () => setSyncStatus("Tersimpan Lokal (Cek Izin Drive/Sheets)")
-      );
-    }
-
-    clearProofFile();
+    renderPayMonths();
     renderSessionHistory();
     renderAll();
-    renderPayMonths();
-    showToast(`Sukses! Pembayaran ${payYr} & bukti transfer ${m.nama} telah tercatat.`);
-  }
-
-  function renderSessionHistory() {
-    const box = document.getElementById("sessionHistory");
-    // Anggota biasa hanya melihat riwayat transaksi miliknya sendiri
-    const visibleLogs = (currentUser && currentUser.role !== "admin")
-      ? paymentLogs.filter(l => l.memberNo === currentUser.memberNo || l.nama === currentUser.nama)
-      : paymentLogs;
-
-    if (visibleLogs.length === 0) {
-      box.innerHTML = "Belum ada input setoran baru pada sesi ini.";
-      return;
-    }
-    box.innerHTML = "<ul style='padding-left:0; list-style:none; margin:0;'>" + visibleLogs.slice(0, 8).map(l => {
-      const realIdx = paymentLogs.indexOf(l);
-      const actionBtn = l.proofData
-        ? `<button type="button" class="btn btn-outline btn-sm" onclick="viewSavedProof(${realIdx})">Lihat Bukti</button>`
-        : (l.proofDriveUrl ? `<a href="${l.proofDriveUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Buka Drive</a>` : "");
-      return `
-      <li style='margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px;'>
-        <div>
-          <strong>${l.nama}</strong> &mdash; ${l.bulan} (${fmtRp(l.nominal)})
-          <div style='font-size:0.78rem; color:var(--muted);'>Dicatat: ${l.waktu}${l.proofName ? " &bull; Bukti: " + l.proofName : ""}</div>
-        </div>
-        ${actionBtn}
-      </li>
-    `;
-    }).join("") + "</ul>";
-  }
-
-  /* Salin Teks yang Andal pada Semua Browser/iFrame */
-  function copyText(txt, msg) {
-    const ta = document.createElement("textarea");
-    ta.value = txt;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand("copy");
-      showToast(msg);
-    } catch (e) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => showToast(msg));
-      } else {
-        showToast("Gagal menyalin otomatis, silakan salin secara manual.");
-      }
-    }
-    document.body.removeChild(ta);
+    showToast("Setoran berhasil dicatat! Siap dikirim ke WhatsApp Bendahara.");
   }
 
   function copyWaText() {
     const txt = document.getElementById("waPreviewText").textContent;
-    copyText(txt, "Teks konfirmasi WhatsApp berhasil disalin");
+    copyText(txt, "Teks konfirmasi WhatsApp berhasil disalin!");
   }
 
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3200);
+  function copyProofImageToClipboard() {
+    const img = document.getElementById("notifProofImg");
+    if (!img || !img.src) {
+      showToast("Gunakan tombol Unduh Kartu Bukti Setor untuk mengirim dokumen.");
+      return;
+    }
+    fetch(img.src)
+      .then(r => r.blob())
+      .then(blob => {
+        if (navigator.clipboard && window.ClipboardItem) {
+          return navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+        }
+        throw new Error("UNSUPPORTED");
+      })
+      .then(() => showToast("Gambar bukti disalin! Tempel (Paste) di chat WhatsApp Bendahara."))
+      .catch(() => showToast("Silakan klik Unduh Kartu Bukti Setor lalu lampirkan di WhatsApp."));
+  }
+
+  function downloadOfficialReceipt() {
+    if (!lastVerifiedReceipt) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 520;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#0f5c4d";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+
+    ctx.fillStyle = "#0a4237";
+    ctx.fillRect(0, 0, canvas.width, 96);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("BUKTI SETOR IURAN MKPS SMP GARUT", 32, 46);
+    ctx.font = "16px sans-serif";
+    ctx.fillStyle = "#d1fae5";
+    ctx.fillText("Rekening Resmi: 0019268756100 a.n. Imas Komariah (Bendahara Umum)", 32, 74);
+
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "18px sans-serif";
+    const rows = [
+      ["Nama Anggota", `: ${lastVerifiedReceipt.nama} (No. ${lastVerifiedReceipt.memberNo})`],
+      ["Periode Iuran", `: ${lastVerifiedReceipt.bulan}`],
+      ["Nominal Setoran", `: ${fmtRp(lastVerifiedReceipt.nominal)}`],
+      ["Tanggal Transfer", `: ${lastVerifiedReceipt.tanggalTransfer}`],
+      ["Catatan / Ref", `: ${lastVerifiedReceipt.note || "-"}`],
+      ["Status Validasi", ": LUNAS / TERVERIFIKASI SISTEM"]
+    ];
+    rows.forEach((r, idx) => {
+      const y = 152 + idx * 46;
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(r[0], 40, y);
+      ctx.font = idx === 5 ? "bold 18px sans-serif" : "18px sans-serif";
+      ctx.fillStyle = idx === 5 ? "#15803d" : "#1e293b";
+      ctx.fillText(r[1], 240, y);
+      ctx.fillStyle = "#1e293b";
+    });
+
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = `Bukti-Setor-MKPS-No${lastVerifiedReceipt.memberNo}.png`;
+    a.click();
+    showToast("Kartu Bukti Setor berhasil diunduh!");
+  }
+
+  function renderSessionHistory() {
+    const box = document.getElementById("sessionHistory");
+    if (!box) return;
+    if (!paymentLogs.length) {
+      box.innerHTML = "Belum ada input setoran baru pada sesi ini.";
+      return;
+    }
+    box.innerHTML = paymentLogs.slice(0, 10).map(item => `
+      <div style="padding:8px 0; border-bottom:1px solid var(--border);">
+        <strong>${item.nama}</strong> &mdash; ${item.bulan}<br>
+        <span style="color:var(--success); font-weight:700;">${fmtRp(item.nominal)}</span> &bull; <span style="font-size:0.78rem;">${item.waktu}</span>
+      </div>
+    `).join("");
   }
 
   function exportCSV() {
     const yr = getSelectedYear();
-    const yrMembers = getMembersOfYear(yr);
-    const header = ["No", "Tahun", "Nama", ...MONTHS, "Total_V", "Total_Lambda", "Nominal_V_Rp"];
+    const list = getMembersOfYear(yr);
+    const cutoff = getCutoffMonth();
+    const includeLambda = document.getElementById("lambdaPolicy").value === "include";
+    const header = ["No", "Nama Anggota", ...MONTHS, "Total Bulan", "Total Bayar", "Sisa s.d. Cutoff"];
     const lines = [header.join(",")];
-    yrMembers.forEach(m => {
-      const vCnt = m.status.filter(s => s === "V").length;
-      const lCnt = m.status.filter(s => s === "Λ").length;
-      const cols = [m.no, yr, `"${m.nama.replace(/"/g, '""')}"`, ...m.status.map(s => s === " " ? "-" : s), vCnt, lCnt, vCnt * FEE];
-      lines.push(cols.join(","));
+
+    list.forEach(m => {
+      const st = countMemberStats(m, cutoff, includeLambda);
+      const row = [
+        m.no,
+        `"${m.nama.replace(/"/g, '""')}"`,
+        ...m.status.map(s => (s || "").trim() || "-"),
+        st.paidTotalMonths,
+        st.paidTotalMonths * FEE,
+        st.dueAmount
+      ];
+      lines.push(row.join(","));
     });
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+
+    const blob = new Blob(["\ufeff", lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `rekap-iuran-mkps-garut-${yr}.csv`;
+    a.download = `Rekap-Iuran-MKPS-SMP-Garut-${yr}.csv`;
     a.click();
-    showToast(`File CSV Tahun ${yr} berhasil diunduh`);
+    showToast(`File CSV Tahun ${yr} berhasil diunduh!`);
   }
 
-  /* Menyusun HTML Laporan Resmi Koperasi MKPS SMP Garut untuk Word (.doc) dan Cetak/PDF */
   function buildOfficialReportHtml(yr) {
-    const yrMembers = getMembersOfYear(yr);
-    const cutoff = getActiveCutoff();
+    const list = getMembersOfYear(yr);
+    const cutoff = getCutoffMonth();
+    const includeLambda = document.getElementById("lambdaPolicy").value === "include";
     const cashSummary = computeCashSummary();
     const todayStr = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
     let totalPaidMonths = 0;
-    const memberRows = yrMembers.map(m => {
-      let paidAll = 0;
-      let paidCut = 0;
-      const cells = m.status.map((sym, idx) => {
-        if (isPaidStatus(sym)) {
-          paidAll++;
-          if (idx < cutoff) paidCut++;
-        }
-        const disp = sym === " " ? "-" : sym;
-        return `<td style="text-align:center; border:1px solid #94a3b8; padding:4px;">${disp}</td>`;
+    const memberRows = list.map(m => {
+      const st = countMemberStats(m, cutoff, includeLambda);
+      totalPaidMonths += st.paidTotalMonths;
+      const cells = m.status.map(raw => {
+        const s = (raw || "").trim() || "-";
+        return `<td style="border:1px solid #94a3b8; padding:4px; text-align:center;">${s}</td>`;
       }).join("");
-      totalPaidMonths += paidAll;
-      const dueCut = Math.max(0, cutoff - paidCut) * FEE;
       return `
         <tr>
-          <td style="text-align:center; border:1px solid #94a3b8; padding:4px;">${m.no}</td>
-          <td style="border:1px solid #94a3b8; padding:4px 6px;">${m.nama}</td>
+          <td style="border:1px solid #94a3b8; padding:4px; text-align:center;">${m.no}</td>
+          <td style="border:1px solid #94a3b8; padding:4px;">${m.nama}</td>
           ${cells}
-          <td style="text-align:center; border:1px solid #94a3b8; padding:4px;"><strong>${paidAll}</strong></td>
-          <td style="text-align:right; border:1px solid #94a3b8; padding:4px 6px;">${fmtRp(paidAll * FEE)}</td>
-          <td style="text-align:right; border:1px solid #94a3b8; padding:4px 6px; color:${dueCut > 0 ? '#b91c1c' : '#15803d'};">${dueCut > 0 ? fmtRp(dueCut) : 'Lunas'}</td>
+          <td style="border:1px solid #94a3b8; padding:4px; text-align:center;">${st.paidTotalMonths}</td>
+          <td style="border:1px solid #94a3b8; padding:4px; text-align:right;">${fmtRp(st.paidTotalMonths * FEE)}</td>
+          <td style="border:1px solid #94a3b8; padding:4px; text-align:right;">${st.dueAmount > 0 ? fmtRp(st.dueAmount) : "Lunas"}</td>
         </tr>
       `;
     }).join("");
 
-    let runningCash = 0;
+    let running = 0;
     const cashRows = cashLedger.map((item, idx) => {
       const nom = Number(item.nominal || 0);
       const isMasuk = item.jenis !== "keluar";
-      runningCash += isMasuk ? nom : -nom;
+      running += isMasuk ? nom : -nom;
       return `
         <tr>
-          <td style="text-align:center; border:1px solid #94a3b8; padding:5px;">${idx + 1}</td>
-          <td style="border:1px solid #94a3b8; padding:5px;">${item.tanggal || "-"}</td>
-          <td style="border:1px solid #94a3b8; padding:5px;">${item.uraian}</td>
-          <td style="text-align:right; border:1px solid #94a3b8; padding:5px;">${isMasuk ? fmtRp(nom) : "-"}</td>
-          <td style="text-align:right; border:1px solid #94a3b8; padding:5px;">${!isMasuk ? fmtRp(nom) : "-"}</td>
-          <td style="text-align:right; border:1px solid #94a3b8; padding:5px;"><strong>${fmtRp(runningCash)}</strong></td>
+          <td style="border:1px solid #94a3b8; padding:4px; text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #94a3b8; padding:4px;">${item.tanggal || "-"}</td>
+          <td style="border:1px solid #94a3b8; padding:4px;">${item.uraian}</td>
+          <td style="border:1px solid #94a3b8; padding:4px; text-align:right;">${isMasuk ? fmtRp(nom) : "-"}</td>
+          <td style="border:1px solid #94a3b8; padding:4px; text-align:right;">${!isMasuk ? fmtRp(nom) : "-"}</td>
+          <td style="border:1px solid #94a3b8; padding:4px; text-align:right;">${fmtRp(running)}</td>
         </tr>
       `;
     }).join("");
@@ -3507,7 +3338,7 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
     return `
       <div style="font-family: 'Times New Roman', Times, serif; color:#0f172a; line-height:1.4;">
         <div style="text-align:center; border-bottom:3px double #0f172a; padding-bottom:10px; margin-bottom:16px;">
-          <h2 style="margin:0; font-size:16pt; text-transform:uppercase;">KOPERASI MUSYAWARAH KERJA PENGAWAS SEKOLAH (MKPS) SMP</h2>
+          <h2 style="margin:0; font-size:16pt; text-transform:uppercase;">MUSYAWARAH KERJA PENGAWAS SEKOLAH (MKPS) SMP</h2>
           <h3 style="margin:4px 0; font-size:13pt;">KABUPATEN GARUT</h3>
           <p style="margin:0; font-size:10.5pt;">Laporan Rekapitulasi Iuran Anggota Tahun Buku ${yr} (Periode s.d. ${MONTH_FULL[cutoff - 1]} ${yr}) &amp; Posisi Buku Kas</p>
         </div>
@@ -3544,7 +3375,7 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
           <tbody>${memberRows}</tbody>
         </table>
 
-        <h4 style="margin:12px 0 6px; font-size:11.5pt;">B. Rincian Mutasi Buku Kas Koperasi MKPS</h4>
+        <h4 style="margin:12px 0 6px; font-size:11.5pt;">B. Rincian Mutasi Buku Kas MKPS SMP Garut</h4>
         <table style="width:100%; border-collapse:collapse; font-size:9pt; margin-bottom:22px;">
           <thead>
             <tr style="background:#e2e8f0;">
@@ -3705,8 +3536,10 @@ Berikut saya lampirkan gambar bukti transfer pada chat ini. Mohon berkenan untuk
   window.onload = function () {
     const todayIso = new Date().toISOString().slice(0, 10);
     document.getElementById("payDate").value = todayIso;
-    const cashDateEl = document.getElementById("cashDate");
-    if (cashDateEl) cashDateEl.value = todayIso;
+    const dashCashDateEl = document.getElementById("dashCashDate");
+    if (dashCashDateEl) dashCashDateEl.value = todayIso;
+    const tabCashDateEl = document.getElementById("tabCashDate");
+    if (tabCashDateEl) tabCashDateEl.value = todayIso;
     populateYearSelectors();
     members = getMembersOfYear(getSelectedYear());
     populateMemberSelect();
