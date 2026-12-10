@@ -2159,13 +2159,12 @@
 
   function openAdminRecoveryModal() {
     openModal({
-      title: "Pemulihan Kode Akses Bendahara & Operator",
+      title: "Pemulihan Kode Akses Bendahara",
       bodyHtml: `
-        <p style="margin-bottom:10px;">Untuk keamanan, kode akses pengelola tidak ditampilkan secara terbuka. Pilih akun pengelola dan masukkan <strong>PIN Pemulihan 6 Digit</strong> untuk membuat Kode Akses baru:</p>
+        <p style="margin-bottom:10px;">Untuk keamanan, kode akses pengelola tidak ditampilkan secara terbuka. Pilih akun Bendahara dan masukkan <strong>PIN Pemulihan 6 Digit</strong> untuk membuat Kode Akses baru:</p>
         <div style="margin-bottom:10px;">
           <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Pilih Akun Pengelola</label>
           <select id="recAdminSelect" style="width:100%;">
-            <option value="30">Operator Sistem &mdash; Ida Faridlah, S.Ag., M.Ag. (No. 30)</option>
             <option value="7">Bendahara Umum &mdash; Imas Komariah, S.Pd., M.Pd. (No. 7)</option>
             <option value="2">Bendahara Kas &mdash; Puspa Puspitasari, S.Pd., M.Pd. (No. 2)</option>
           </select>
@@ -3055,6 +3054,16 @@
         </div>
       `;
     } else {
+      const secSel = document.getElementById("secAdminSelect");
+      if (secSel) {
+        const isOp = isOperatorUser();
+        secSel.innerHTML = (isOp ? `<option value="30">Operator &mdash; Ida Faridlah, S.Ag., M.Ag. (No. 30)</option>` : ``) +
+          `<option value="7">Bendahara Umum &mdash; Imas Komariah, S.Pd., M.Pd. (No. 7)</option>
+           <option value="2">Bendahara Kas &mdash; Puspa Puspitasari, S.Pd., M.Pd. (No. 2)</option>`;
+        if (currentUser && [2, 7, 30].includes(Number(currentUser.memberNo))) {
+          secSel.value = String(currentUser.memberNo);
+        }
+      }
       loadSelectedAdminSecurity();
       renderWaRegistryTable();
     }
@@ -3112,6 +3121,7 @@
     const tbody = document.getElementById("waRegistryBody");
     const waTitle = document.getElementById("waRegistryCardTitle");
     if (waTitle) waTitle.textContent = `Daftar Nomor WhatsApp & Kode Akses Seluruh Anggota (${members.length} Anggota)`;
+    const viewerIsOperator = isOperatorUser();
 
     const filtered = members.filter(m => {
       const acc = accounts[m.no];
@@ -3121,10 +3131,17 @@
 
     tbody.innerHTML = filtered.map(m => {
       const acc = accounts[m.no];
-      const isPriv = isPrivilegedMember(m.no);
+      const isOperatorRow = Number(m.no) === 30;
+      const hideOperatorRoleFromTreasurer = isOperatorRow && !viewerIsOperator;
+      const isPriv = isPrivilegedMember(m.no) && !hideOperatorRoleFromTreasurer;
       const roleLabel = isPriv ? PRIVILEGED_ROLES[m.no].roleLabel : "Anggota";
+      const maskedOpCode = `MKPS-30-${String(acc && acc.wa ? acc.wa.slice(-4) : "3872")}XX`;
       const codeDisplay = acc
-        ? (isPriv ? `<span style="color:var(--warning); font-weight:700;">[Terproteksi Pengelola]</span>` : `<code style="font-weight:700; color:var(--primary-dark);">${acc.code}</code>`)
+        ? (hideOperatorRoleFromTreasurer
+            ? `<code style="font-weight:700; color:var(--primary-dark);">${maskedOpCode}</code>`
+            : (isPriv
+                ? `<span style="color:var(--warning); font-weight:700;">[Terproteksi Pengelola]</span>`
+                : `<code style="font-weight:700; color:var(--primary-dark);">${acc.code}</code>`))
         : "-";
 
       return `
@@ -3136,9 +3153,11 @@
           <td>${codeDisplay}</td>
           <td>${acc ? `<span class="pill pill-ok">Aktif</span>` : `<span class="pill pill-warn">Menunggu Daftar</span>`}</td>
           <td class="no-print">
-            ${isPriv
-              ? `<span style="font-size:0.76rem; color:var(--muted);">Atur di panel atas</span>`
-              : `<button class="btn btn-outline btn-sm" onclick="adminAssignWa(${m.no})">${acc ? "Ubah WA" : "Daftarkan WA"}</button>`}
+            ${hideOperatorRoleFromTreasurer
+              ? `<span style="font-size:0.76rem; color:var(--muted);">Terverifikasi</span>`
+              : (isPriv
+                  ? `<span style="font-size:0.76rem; color:var(--muted);">Atur di panel atas</span>`
+                  : `<button class="btn btn-outline btn-sm" onclick="adminAssignWa(${m.no})">${acc ? "Ubah WA" : "Daftarkan WA"}</button>`)}
           </td>
         </tr>
       `;
