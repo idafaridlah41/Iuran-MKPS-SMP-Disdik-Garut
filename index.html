@@ -1969,9 +1969,9 @@
         Object.keys(parsed).forEach(k => {
           const no = Number(k);
           if (parsed[k] && parsed[k].wa) {
-            // Migrasi otomatis nomor WA lama Bendahara Umum 08532261407 -> 085322614007
-            if (no === 7 && String(parsed[k].wa).replace(/\D/g, "") === "08532261407") {
-              parsed[k].wa = "085322614007";
+            if (PRIVILEGED_ROLES[no] && !parsed[k].customAdminSecurity) {
+              // Pastikan akun pengelola selalu menggunakan nomor WA & kode default terbaru kecuali diubah manual oleh pengelola
+              return;
             }
             base[no] = Object.assign(base[no] || {}, parsed[k]);
           }
@@ -2323,14 +2323,16 @@
   function handleLogin(e) {
     e.preventDefault();
     const waNorm = normalizeWaNumber(document.getElementById("loginWa").value);
-    const codeInput = (document.getElementById("loginCode").value || "").trim().toUpperCase();
+    const codeInput = (document.getElementById("loginCode").value || "")
+      .replace(/[\s\u200B-\u200D\uFEFF]/g, "")
+      .toUpperCase();
 
     let foundAcc = null;
     Object.keys(accounts).forEach(k => {
       const acc = accounts[k];
       if (!acc) return;
       const accWa = normalizeWaNumber(acc.wa);
-      const accCode = String(acc.code || "").trim().toUpperCase();
+      const accCode = String(acc.code || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "").toUpperCase();
       if ((waNorm && accWa === waNorm && accCode === codeInput) || (!waNorm && accCode === codeInput)) {
         foundAcc = acc;
       }
@@ -2339,7 +2341,7 @@
     if (!foundAcc) {
       openModal({
         title: "Gagal Masuk",
-        message: "Kombinasi Nomor WhatsApp dan Kode Akses tidak ditemukan atau tidak sesuai. Jika baru pertama kali masuk, silakan klik tab Daftar Nomor WhatsApp.",
+        message: "Kombinasi Nomor WhatsApp dan Kode Akses tidak ditemukan atau tidak sesuai. Pastikan Nomor WA Bendahara adalah 085322614007 dan Kode Akses BD07-8R4W-6N9Q tanpa spasi tambahan.",
         confirmText: "Coba Lagi"
       });
       return;
@@ -2425,6 +2427,7 @@
     accounts[no].wa = newWa;
     accounts[no].code = newCode;
     accounts[no].pin = newPin;
+    accounts[no].customAdminSecurity = true;
     saveAccounts();
     if (hasCloudConnection()) {
       callBackendApi("saveAccount", accounts[no]);
