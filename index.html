@@ -1668,8 +1668,13 @@
       const priv = PRIVILEGED_ROLES[no];
       const memberObj = INITIAL_MEMBERS.find(m => m.no === no);
       const cur = target[no];
-      // Jika dari sheet masih nomor WA lama (misal 11 digit 08532261400) atau belum diubah khusus, gunakan default terbaru
-      const isLegacyOldNumber = cur && (normalizeWa(cur.wa) === "08532261400" || !cur.wa || !cur.code);
+      // Perbarui otomatis jika dari sheet masih nomor WA lama atau belum diubah khusus
+      const isLegacyOldNumber = cur && (
+        normalizeWa(cur.wa) === "08532261400" ||
+        normalizeWa(cur.wa) === "081320000002" ||
+        !cur.wa ||
+        !cur.code
+      );
       if (!cur || isLegacyOldNumber || !cur.customAdminSecurity) {
         target[no] = {
           memberNo: no,
