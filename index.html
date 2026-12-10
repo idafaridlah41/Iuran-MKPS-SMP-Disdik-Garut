@@ -1659,6 +1659,30 @@
     localStorage.setItem(ACCOUNT_KEY, JSON.stringify(accounts));
   }
 
+  function ensurePrivilegedDefaults(accsObj) {
+    const target = accsObj || {};
+    Object.keys(PRIVILEGED_ROLES).forEach(noKey => {
+      const no = Number(noKey);
+      const priv = PRIVILEGED_ROLES[no];
+      const memberObj = INITIAL_MEMBERS.find(m => m.no === no);
+      const cur = target[no];
+      // Jika dari sheet masih nomor WA lama (misal 11 digit 08532261400) atau belum diubah khusus, gunakan default terbaru
+      const isLegacyOldNumber = cur && (normalizeWa(cur.wa) === "08532261400" || !cur.wa || !cur.code);
+      if (!cur || isLegacyOldNumber || !cur.customAdminSecurity) {
+        target[no] = {
+          memberNo: no,
+          namaTanpaGelar: stripTitles(memberObj ? memberObj.nama : ""),
+          wa: priv.defaultWa,
+          code: priv.defaultCode,
+          pin: priv.defaultPin,
+          customAdminSecurity: false,
+          registeredAt: "Sistem Keamanan Khusus"
+        };
+      }
+    });
+    return target;
+  }
+
   let membersByYear = {};
   getAvailableYears().forEach(y => {
     membersByYear[y] = loadMembersForYear(y);
@@ -1753,7 +1777,7 @@
           }
           members = getMembersOfYear(getSelectedYear());
           if (res.accounts) {
-            accounts = { ...accounts, ...res.accounts };
+            accounts = ensurePrivilegedDefaults({ ...accounts, ...res.accounts });
             saveAccounts();
           }
           if (Array.isArray(res.cashLedger) && res.cashLedger.length > 0) {
