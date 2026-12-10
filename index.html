@@ -81,46 +81,177 @@
       color: #fff;
     }
 
-    nav {
+    /* Tata Letak Workspace + Sidebar Kiri Modern (Collapsible & Auto-Hide) */
+    .app-shell {
+      display: flex;
+      min-height: calc(100vh - 96px);
+      align-items: stretch;
+      position: relative;
+    }
+
+    aside.sidebar {
+      width: 268px;
+      flex-shrink: 0;
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       position: sticky;
       top: 0;
-      z-index: 20;
+      height: 100vh;
+      z-index: 35;
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 2px 0 12px rgba(15, 92, 77, 0.04);
+      overflow-x: hidden;
+    }
+
+    aside.sidebar.collapsed {
+      width: 72px;
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--border);
+      min-height: 60px;
+    }
+
+    aside.sidebar.collapsed .sidebar-head {
+      justify-content: center;
+      padding: 16px 8px;
+    }
+
+    .sidebar-brand-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    aside.sidebar.collapsed .sidebar-brand-label,
+    aside.sidebar.collapsed .nav-label,
+    aside.sidebar.collapsed .sidebar-foot-text {
+      display: none;
+    }
+
+    .sidebar-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .sidebar-toggle-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
     }
 
     .nav-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0 16px;
+      padding: 12px 10px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 6px;
+      flex: 1;
+      overflow-y: auto;
     }
 
     .tab-btn {
       background: transparent;
       border: none;
-      border-bottom: 3px solid transparent;
-      padding: 14px 16px;
-      font-size: 0.9rem;
+      border-left: 3px solid transparent;
+      border-radius: 10px;
+      padding: 12px 13px;
+      font-size: 0.89rem;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
-      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      width: 100%;
+      white-space: nowrap;
+      transition: all 0.18s ease;
     }
 
-    .tab-btn:hover { color: var(--primary); background: var(--surface-alt); }
-    .tab-btn.active {
+    aside.sidebar.collapsed .tab-btn {
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .tab-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      stroke-width: 2;
+    }
+
+    .tab-btn:hover {
       color: var(--primary);
-      border-bottom-color: var(--primary);
+      background: var(--surface-alt);
+    }
+
+    .tab-btn.active {
+      color: var(--primary-dark);
+      border-left-color: var(--primary);
       background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    .sidebar-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 30;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    .mobile-menu-trigger {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     main {
-      max-width: 1280px;
+      flex: 1;
+      min-width: 0;
+      max-width: 1320px;
       margin: 22px auto 48px;
-      padding: 0 16px;
+      padding: 0 20px;
     }
 
     .panel { display: none; animation: fadeIn 0.2s ease; }
@@ -405,7 +536,7 @@
     }
 
     @media print {
-      header, nav, .toolbar, .btn, form, .modal-backdrop, .toast, #authGate {
+      header, aside.sidebar, .sidebar-backdrop, .mobile-menu-trigger, .toolbar, .btn, form, .modal-backdrop, .toast, #authGate {
         display: none !important;
       }
       body {
@@ -413,6 +544,7 @@
         color: #000 !important;
         font-size: 11pt;
       }
+      .app-shell { display: block !important; }
       main {
         margin: 0 !important;
         padding: 0 !important;
@@ -541,30 +673,40 @@
       margin-top: 6px;
     }
     .role-tag {
-      background: #fef3c7;
-      color: #92400e;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-    }
-    .role-tag.member {
-      background: #dcfce7;
-      color: #15803d;
-    }
-    .generated-code-box {
-      background: #ecfdf5;
-      border: 2px dashed #10b981;
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-      margin: 12px 0;
+    @media (max-width: 900px) {
+      .mobile-menu-trigger {
+        display: inline-flex;
+      }
+      aside.sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100vh;
+        width: 272px !important;
+        transform: translateX(-100%);
+        box-shadow: 8px 0 28px rgba(15, 23, 42, 0.22);
+      }
+      aside.sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      aside.sidebar.collapsed .sidebar-brand-label,
+      aside.sidebar.collapsed .nav-label,
+      aside.sidebar.collapsed .sidebar-foot-text {
+        display: inline;
+      }
+      aside.sidebar.collapsed .tab-btn {
+        justify-content: flex-start;
+        padding: 12px 13px;
+      }
+      main {
+        padding: 0 14px;
+        margin-top: 16px;
+      }
     }
 
     @media (max-width: 640px) {
       .live-clock-box { text-align: left; width: 100%; }
-      .tab-btn { padding: 12px 11px; font-size: 0.82rem; }
     }
   </style>
 </head>
@@ -573,7 +715,13 @@
 <header>
   <div class="header-inner">
     <div class="brand">
-      <h1>Aplikasi Iuran Anggota Koperasi MKPS SMP Garut</h1>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button type="button" id="mobileMenuBtn" class="mobile-menu-trigger" style="display:none;" onclick="toggleSidebar()" aria-label="Buka Menu Navigasi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span>Menu</span>
+        </button>
+        <h1>Aplikasi Iuran Anggota Koperasi MKPS SMP Garut</h1>
+      </div>
       <p id="headerSubtitle">Tahun Buku 2026 &ndash; 2030+ &bull; Iuran Wajib Rp 100.000 / Bulan &bull; Sistem Privat &amp; Terintegrasi</p>
       <div id="activeUserBar" class="user-pill" style="display:none;">
         <span id="activeUserName" style="font-weight:700;"></span>
@@ -591,22 +739,6 @@
     </div>
   </div>
 </header>
-
-<nav id="mainNav" style="display:none;">
-  <div class="nav-inner">
-    <!-- Menu Khusus Bendahara & Operator -->
-    <button class="tab-btn admin-only active" data-tab="dashboard" onclick="switchTab('dashboard', this)">1. Cek Waktu Berjalan</button>
-    <button class="tab-btn admin-only" data-tab="anggota" onclick="switchTab('anggota', this)">2. Rekap 39 Anggota</button>
-    <button class="tab-btn admin-only" data-tab="bulanan" onclick="switchTab('bulanan', this)">3. Rangkuman Bulanan</button>
-    <!-- Menu Khusus Anggota Biasa -->
-    <button class="tab-btn member-only" data-tab="profil-saya" onclick="switchTab('profil-saya', this)">1. Status Iuran Saya</button>
-    <!-- Menu Bersama (Setor menyesuaikan hak akses) -->
-    <button class="tab-btn" data-tab="setor" onclick="switchTab('setor', this)">Setor Iuran &amp; WA</button>
-    <!-- Menu Pengelolaan Akun & Tata Kelola (Bendahara & Operator) -->
-    <button class="tab-btn admin-only" data-tab="akses-wa" onclick="switchTab('akses-wa', this)">5. Akun WA &amp; Kode</button>
-    <button class="tab-btn admin-only" data-tab="bendahara" onclick="switchTab('bendahara', this)">6. Masukan Bendahara</button>
-  </div>
-</nav>
 
 <!-- GERBANG MASUK & REGISTRASI NOMOR WHATSAPP -->
 <div id="authGate" class="auth-overlay">
@@ -678,67 +810,67 @@
   </form>
 </div>
 
-<main id="appMain" style="display:none;">
-  <!-- Toolbar Kontrol Periode & Kebijakan -->
-  <div class="toolbar">
-    <div class="toolbar-group">
-      <label for="activeYear"><strong>Tahun Buku:</strong></label>
-      <select id="activeYear" onchange="onYearChange()"></select>
+<div id="sidebarBackdrop" class="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
 
-      <label for="cutoffMonth" style="margin-left:6px;"><strong>Cek Kewajiban s.d. Bulan:</strong></label>
-      <select id="cutoffMonth" onchange="renderAll()">
-        <option value="auto">Otomatis Sesuai Tanggal Hari Ini</option>
-        <option value="1">Januari (1 Bulan)</option>
-        <option value="2">Februari (2 Bulan)</option>
-        <option value="3">Maret (3 Bulan)</option>
-        <option value="4">April (4 Bulan)</option>
-        <option value="5">Mei (5 Bulan)</option>
-        <option value="6">Juni (6 Bulan)</option>
-        <option value="7">Juli (7 Bulan)</option>
-        <option value="8">Agustus (8 Bulan)</option>
-        <option value="9">September (9 Bulan)</option>
-        <option value="10">Oktober (10 Bulan)</option>
-        <option value="11">November (11 Bulan - Tutup Kas)</option>
-        <option value="12">Desember (12 Bulan Penuh)</option>
-      </select>
+<div id="appShell" class="app-shell" style="display:none;">
+  <aside id="mainNav" class="sidebar" aria-label="Navigasi Utama">
+    <div style="display:flex; flex-direction:column; flex:1; min-height:0;">
+      <div class="sidebar-head">
+        <span class="sidebar-brand-label">Menu Koperasi</span>
+        <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Sembunyikan / Tampilkan Label Sidebar" aria-label="Toggle Sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+      </div>
 
-      <label for="lambdaPolicy" style="margin-left:6px;"><strong>Status Simbol &Lambda;:</strong></label>
-      <select id="lambdaPolicy" onchange="renderAll()">
-        <option value="exclude">Hanya hitung V (Lunas Penuh)</option>
-        <option value="include">Hitung V + &Lambda; sebagai Lunas</option>
-      </select>
+      <div class="nav-inner">
+        <!-- Menu Khusus Bendahara & Operator -->
+        <button class="tab-btn admin-only active" data-tab="dashboard" title="1. Cek Waktu Berjalan" onclick="switchTab('dashboard', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="nav-label">1. Cek Waktu Berjalan</span>
+        </button>
+        <button class="tab-btn admin-only" data-tab="anggota" title="2. Rekap 39 Anggota" onclick="switchTab('anggota', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-label">2. Rekap 39 Anggota</span>
+        </button>
+        <button class="tab-btn admin-only" data-tab="bulanan" title="3. Rangkuman Bulanan" onclick="switchTab('bulanan', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="nav-label">3. Rangkuman Bulanan</span>
+        </button>
+
+        <!-- Menu Khusus Anggota Biasa -->
+        <button class="tab-btn member-only" data-tab="profil-saya" title="1. Status Iuran Saya" onclick="switchTab('profil-saya', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="nav-label">1. Status Iuran Saya</span>
+        </button>
+
+        <!-- Menu Bersama (Setor menyesuaikan hak akses) -->
+        <button class="tab-btn" data-tab="setor" title="Setor Iuran & WA" onclick="switchTab('setor', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span class="nav-label">Setor Iuran &amp; WA</span>
+        </button>
+
+        <!-- Menu Pengelolaan Akun & Tata Kelola (Bendahara & Operator) -->
+        <button class="tab-btn admin-only" data-tab="akses-wa" title="5. Akun WA & Kode" onclick="switchTab('akses-wa', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="nav-label">5. Akun WA &amp; Kode</span>
+        </button>
+        <button class="tab-btn admin-only" data-tab="bendahara" title="6. Masukan Bendahara" onclick="switchTab('bendahara', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="nav-label">6. Masukan Bendahara</span>
+        </button>
+      </div>
     </div>
 
-    <div class="toolbar-group admin-only">
-      <button class="btn btn-outline btn-sm" onclick="exportCSV()">Ekspor CSV</button>
-      <button class="btn btn-outline btn-sm" onclick="exportWordDoc()">Simpan Word (.doc)</button>
-      <button class="btn btn-primary btn-sm" onclick="printOfficialReport()">Cetak / Simpan PDF</button>
-      <button class="btn btn-outline btn-sm" onclick="confirmResetData()">Reset Data Awal PDF</button>
+    <div class="sidebar-foot">
+      <div class="sidebar-foot-text">
+        <strong>MKPS SMP Garut</strong><br>
+        Klik ikon panel di atas untuk ciutkan/lebarkan menu.
+      </div>
     </div>
-  </div>
+  </aside>
 
-  <!-- TAB KHUSUS ANGGOTA: STATUS IURAN PRIBADI + LAPORAN KAS TRANSPARAN (READ-ONLY) -->
-  <section id="panel-profil-saya" class="panel">
-    <div id="memberPrivateSummary"></div>
-    <div id="memberCashReadOnlySection"></div>
-  </section>
-
-  <!-- TAB 1: DASHBOARD WAKTU BERJALAN & BUKU KAS (BENDAHARA & OPERATOR) -->
-  <section id="panel-dashboard" class="panel">
-    <div class="kpi-grid" id="kpiContainer"></div>
-
-    <!-- BUKU KAS UMUM KOPERASI (PEMASUKAN, PENGELUARAN & SALDO AKHIR) -->
-    <div class="card" style="border-color:#99f6e4;">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
-        <div>
-          <h2 style="margin-bottom:4px;">Buku Kas Koperasi MKPS (Pemasukan, Pengeluaran &amp; Saldo Akhir)</h2>
-          <p style="margin:0; font-size:0.86rem; color:var(--muted);">
-            Dikelola oleh <strong>Bendahara Umum (Imas Komariah)</strong> &amp; <strong>Operator (Ida Faridlah)</strong>. Saldo terkini dan rincian mutasi otomatis tampil secara transparan di dashboard seluruh anggota (mode baca-saja).
-          </p>
-        </div>
-        <div id="cashLiveBalancePill" style="background:var(--primary-soft); border:1px solid #6ee7b7; padding:10px 16px; border-radius:10px; text-align:right;">
-          <div style="font-size:0.75rem; font-weight:700; color:var(--primary-dark);">SALDO AKHIR KAS TERKINI</div>
-          <div id="cashLiveBalanceValue" style="font-size:1.35rem; font-weight:800; color:var(--primary-dark);">Rp 0</div>
+  <main id="appMain">
+    <!-- Toolbar Kontrol Periode & Kebijakan -->
         </div>
       </div>
 
@@ -1083,7 +1215,8 @@
       <p><strong>4. Penyelarasan Otoritas Kebendaharaan:</strong> Laporan kas per 30 November 2026 ditandatangani oleh Ibu Puspa Puspitasari, S.Pd., M.Pd., sedangkan rekening setoran aplikasi ditujukan kepada Ibu Imas Komariah, S.Pd., M.Pd. selaku Bendahara Umum MKPS. Perlu ada pembagian peran atau berita acara konsolidasi yang jelas disertai jadwal tutup buku tetap setiap akhir bulan.</p>
     </div>
   </section>
-</main>
+  </main>
+</div>
 
 <!-- Custom Modal Dialog (Pengganti alert() dan confirm()) -->
 <div id="customModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1187,7 +1320,7 @@
   const IS_GAS_ENV = typeof google !== "undefined" && google.script && google.script.run;
 
   // Tempel URL Web App Google Apps Script Anda di bawah ini jika aplikasi di-host di GitHub Pages / Vercel
-  // Contoh: "https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxxxxxxxxx/exec"
+  // Contoh: "https://script.google.com/macros/s/AKfycby3xpVwlVz0wfhPdQL6KAiGtno0VWG1SxlkkMNRo0ffUzVxocTpmXEC1SN7DvTzftw7tQ/exec"
   const GAS_WEBAPP_URL = "";
 
   function getSelectedYear() {
@@ -1621,6 +1754,31 @@
     const targetPanel = document.getElementById("panel-" + name);
     if (targetPanel) targetPanel.classList.add("active");
     if (btn) btn.classList.add("active");
+    closeMobileSidebar();
+  }
+
+  /* Kontrol Otomasi Hide / Show Sidebar (Desktop Collapsible & Mobile Slide Drawer) */
+  function toggleSidebar() {
+    const sidebar = document.getElementById("mainNav");
+    const backdrop = document.getElementById("sidebarBackdrop");
+    if (!sidebar) return;
+
+    if (window.innerWidth <= 900) {
+      const willOpen = !sidebar.classList.contains("mobile-open");
+      sidebar.classList.toggle("mobile-open", willOpen);
+      if (backdrop) backdrop.classList.toggle("open", willOpen);
+    } else {
+      const willCollapse = !sidebar.classList.contains("collapsed");
+      sidebar.classList.toggle("collapsed", willCollapse);
+      try { localStorage.setItem("mkps_sidebar_collapsed", willCollapse ? "1" : "0"); } catch (e) {}
+    }
+  }
+
+  function closeMobileSidebar() {
+    const sidebar = document.getElementById("mainNav");
+    const backdrop = document.getElementById("sidebarBackdrop");
+    if (sidebar) sidebar.classList.remove("mobile-open");
+    if (backdrop) backdrop.classList.remove("open");
   }
 
   /* Ekstrak nama inti tanpa gelar akademik/keagamaan untuk pencocokan otomatis */
@@ -2203,22 +2361,29 @@
 
   function applyAuthState() {
     const authGate = document.getElementById("authGate");
-    const appMain = document.getElementById("appMain");
-    const mainNav = document.getElementById("mainNav");
+    const appShell = document.getElementById("appShell");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
     const activeUserBar = document.getElementById("activeUserBar");
 
     if (!currentUser) {
       authGate.style.display = "block";
-      appMain.style.display = "none";
-      mainNav.style.display = "none";
+      if (appShell) appShell.style.display = "none";
+      if (mobileMenuBtn) mobileMenuBtn.style.display = "none";
       activeUserBar.style.display = "none";
+      closeMobileSidebar();
       return;
     }
 
     authGate.style.display = "none";
-    appMain.style.display = "block";
-    mainNav.style.display = "block";
+    if (appShell) appShell.style.display = "flex";
+    if (mobileMenuBtn) mobileMenuBtn.style.display = "";
     activeUserBar.style.display = "inline-flex";
+
+    try {
+      if (localStorage.getItem("mkps_sidebar_collapsed") === "1") {
+        document.getElementById("mainNav")?.classList.add("collapsed");
+      }
+    } catch (e) {}
 
     document.getElementById("activeUserName").textContent = `${currentUser.memberNo ? currentUser.memberNo + ". " : ""}${currentUser.nama}`;
     const roleTag = document.getElementById("activeUserRoleTag");
