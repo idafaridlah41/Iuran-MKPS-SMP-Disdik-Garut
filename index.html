@@ -468,6 +468,9 @@
 
     .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
     @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
       .workspace-layout { flex-direction: column; }
       .sidebar {
         width: 100% !important;
@@ -487,7 +490,6 @@
         flex: 1 1 auto;
         justify-content: center;
       }
-      .grid-2 { grid-template-columns: 1fr; }
     }
 
     /* Controls & Inputs */
@@ -1006,7 +1008,7 @@
                   <div class="card-subtitle">Menampilkan selisih bulan kosong dan simbol &Lambda; (kurang/belum terverifikasi) hingga bulan berjalan</div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
-                  <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('tunggakan')">Unduh Word (.doc)</button>
+                  <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('tunggakan')">Unduh Word (.docx)</button>
                   <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak PDF</button>
                   <button class="btn btn-primary btn-sm" onclick="switchTab('setor')">Catat Setoran</button>
                 </div>
@@ -1048,7 +1050,7 @@
                   <option value="tunggakan">Ada Tunggakan / Kosong</option>
                   <option value="lambda">Memiliki Tanda &Lambda;</option>
                 </select>
-                <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('rekap')">Unduh Word (.doc)</button>
+                <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('rekap')">Unduh Word (.docx)</button>
                 <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak PDF</button>
               </div>
             </div>
@@ -1082,7 +1084,7 @@
                 <div class="card-subtitle">Target ideal: 39 anggota &times; Rp 100.000 = Rp 3.900.000 per bulan (Rp 46.800.000 / tahun)</div>
               </div>
               <div style="display:flex; gap:8px;" class="no-print">
-                <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('bulanan')">Unduh Word (.doc)</button>
+                <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('bulanan')">Unduh Word (.docx)</button>
                 <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak PDF</button>
               </div>
             </div>
@@ -1117,7 +1119,7 @@
                 <div class="card-subtitle">Setiap penambahan, pengeditan, atau penghapusan baris otomatis menghitung saldo akhir secara real-time dan ditampilkan (mode baca-saja) kepada seluruh anggota.</div>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
-                <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('kas')">Unduh Word (.doc)</button>
+                <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('kas')">Unduh Word (.docx)</button>
                 <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak PDF</button>
               </div>
             </div>
@@ -3290,30 +3292,251 @@
   }
 
   /* ============================================================================
-     UNDUH WORD (.DOC), MODAL & NAVIGASI
+     UNDUH WORD (.DOCX ASLI KOMPATIBEL ANDROID / GOOGLE DOCS / LAPTOP)
      ============================================================================ */
+  function escapeXml_(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function buildDocxParagraphXml_(text, opts = {}) {
+    const boldTag = opts.bold ? "<w:b/><w:bCs/>" : "";
+    const szHalfPts = opts.size ? opts.size * 2 : 20;
+    const alignTag = opts.align ? `<w:jc w:val="${opts.align}"/>` : "";
+    const colorTag = opts.color ? `<w:color w:val="${opts.color}"/>` : "";
+    const spaceAfter = opts.spaceAfter !== undefined ? opts.spaceAfter : 80;
+    return `
+      <w:p>
+        <w:pPr>
+          ${alignTag}
+          <w:spacing w:before="0" w:after="${spaceAfter}"/>
+        </w:pPr>
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>
+            ${boldTag}
+            ${colorTag}
+            <w:sz w:val="${szHalfPts}"/>
+            <w:szCs w:val="${szHalfPts}"/>
+          </w:rPr>
+          <w:t xml:space="preserve">${escapeXml_(text)}</w:t>
+        </w:r>
+      </w:p>
+    `;
+  }
+
+  function buildDocxTableXml_(headers, rows, alignments = [], fontSizePt = 9) {
+    const szHalfPts = fontSizePt * 2;
+    const makeCell = (val, isHeader, align, fillHex) => {
+      const jc = align ? `<w:jc w:val="${align}"/>` : "";
+      const shd = fillHex ? `<w:shd w:val="clear" w:color="auto" w:fill="${fillHex}"/>` : "";
+      const bold = isHeader ? "<w:b/><w:bCs/>" : "";
+      const color = isHeader ? `<w:color w:val="093D2E"/>` : "";
+      return `
+        <w:tc>
+          <w:tcPr>
+            ${shd}
+            <w:tcMar>
+              <w:top w:w="70" w:type="dxa"/>
+              <w:bottom w:w="70" w:type="dxa"/>
+              <w:left w:w="90" w:type="dxa"/>
+              <w:right w:w="90" w:type="dxa"/>
+            </w:tcMar>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>${jc}<w:spacing w:before="0" w:after="0"/></w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>
+                ${bold}
+                ${color}
+                <w:sz w:val="${szHalfPts}"/>
+                <w:szCs w:val="${szHalfPts}"/>
+              </w:rPr>
+              <w:t xml:space="preserve">${escapeXml_(val)}</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+      `;
+    };
+
+    const headerRowXml = `<w:tr><w:trPr><w:tblHeader/></w:trPr>${headers.map((h, i) => makeCell(h, true, alignments[i] || "left", "E6F3EF")).join("")}</w:tr>`;
+    const bodyRowsXml = rows.map(r => {
+      const isTotal = r && r.__isTotal;
+      const cells = Array.isArray(r) ? r : r.cells;
+      const fill = isTotal ? "E6F3EF" : null;
+      return `<w:tr>${cells.map((c, i) => makeCell(c, Boolean(isTotal), alignments[i] || "left", fill)).join("")}</w:tr>`;
+    }).join("");
+
+    return `
+      <w:tbl>
+        <w:tblPr>
+          <w:tblW w:w="5000" w:type="pct"/>
+          <w:tblBorders>
+            <w:top w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+            <w:left w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+            <w:bottom w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+            <w:right w:val="single" w:sz="6" w:space="0" w:color="94A3B8"/>
+            <w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+            <w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+          </w:tblBorders>
+        </w:tblPr>
+        ${headerRowXml}
+        ${bodyRowsXml}
+      </w:tbl>
+    `;
+  }
+
+  function createDocxBlob_(bodyInnerXml, isLandscape = false) {
+    const encoder = new TextEncoder();
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+    const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+    const pgSz = isLandscape
+      ? `<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>`
+      : `<w:pgSz w:w="11906" w:h="16838"/>`;
+
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    ${bodyInnerXml}
+    <w:sectPr>
+      ${pgSz}
+      <w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="450" w:footer="450" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+    const files = [
+      { name: "[Content_Types].xml", data: encoder.encode(contentTypesXml) },
+      { name: "_rels/.rels", data: encoder.encode(relsXml) },
+      { name: "word/document.xml", data: encoder.encode(documentXml) }
+    ];
+
+    // CRC32 Lookup Table
+    const crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      crcTable[i] = c;
+    }
+    const crc32 = (bytes) => {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    };
+
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    files.forEach(f => {
+      const nameBytes = encoder.encode(f.name);
+      const dataBytes = f.data;
+      const crc = crc32(dataBytes);
+
+      const localHeader = new Uint8Array(30 + nameBytes.length);
+      const lView = new DataView(localHeader.buffer);
+      lView.setUint32(0, 0x04034b50, true);
+      lView.setUint16(4, 20, true);
+      lView.setUint16(6, 0, true);
+      lView.setUint16(8, 0, true); // stored (no compression)
+      lView.setUint16(10, 0, true);
+      lView.setUint16(12, 0x0021, true);
+      lView.setUint32(14, crc, true);
+      lView.setUint32(18, dataBytes.length, true);
+      lView.setUint32(22, dataBytes.length, true);
+      lView.setUint16(26, nameBytes.length, true);
+      lView.setUint16(28, 0, true);
+      localHeader.set(nameBytes, 30);
+
+      localParts.push(localHeader, dataBytes);
+
+      const centralHeader = new Uint8Array(46 + nameBytes.length);
+      const cView = new DataView(centralHeader.buffer);
+      cView.setUint32(0, 0x02014b50, true);
+      cView.setUint16(4, 20, true);
+      cView.setUint16(6, 20, true);
+      cView.setUint16(8, 0, true);
+      cView.setUint16(10, 0, true);
+      cView.setUint16(12, 0, true);
+      cView.setUint16(14, 0x0021, true);
+      cView.setUint32(16, crc, true);
+      cView.setUint32(20, dataBytes.length, true);
+      cView.setUint32(24, dataBytes.length, true);
+      cView.setUint16(28, nameBytes.length, true);
+      cView.setUint16(30, 0, true);
+      cView.setUint16(32, 0, true);
+      cView.setUint16(34, 0, true);
+      cView.setUint16(36, 0, true);
+      cView.setUint32(38, 0, true);
+      cView.setUint32(42, offset, true);
+      centralHeader.set(nameBytes, 46);
+
+      centralParts.push(centralHeader);
+      offset += localHeader.length + dataBytes.length;
+    });
+
+    const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+    const eocd = new Uint8Array(22);
+    const eView = new DataView(eocd.buffer);
+    eView.setUint32(0, 0x06054b50, true);
+    eView.setUint16(4, 0, true);
+    eView.setUint16(6, 0, true);
+    eView.setUint16(8, files.length, true);
+    eView.setUint16(10, files.length, true);
+    eView.setUint32(12, centralSize, true);
+    eView.setUint32(16, offset, true);
+    eView.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    });
+  }
+
   function downloadReportDoc(type) {
     const curMonthIdx = getCurrentMonthIndex();
     const yr = getSelectedYear();
     const activeMonthLabel = curMonthIdx >= 0 ? `${MONTH_FULL[curMonthIdx]} ${yr}` : `Tahun ${yr}`;
     const todayText = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
     let title = "";
-    let tableHtml = "";
+    let tableXml = "";
+    let isLandscape = false;
 
     if (type === "rekap") {
+      isLandscape = true;
       title = `REKAPITULASI IURAN 39 ANGGOTA MKPS SMP GARUT TAHUN ${yr}`;
-      const headerCols = MONTHS.map(m => `<th>${m}</th>`).join("");
+      const headers = ["No", "Nama Anggota", ...MONTHS, "V", "Total Setoran", "Kurang s.d. Berjalan"];
+      const aligns = ["center", "left", ...MONTHS.map(() => "center"), "center", "right", "right"];
       const rows = members.map(m => {
         const info = analyzeMember(m, curMonthIdx);
-        const tds = m.status.map(s => `<td style="text-align:center;">${s.trim() || "-"}</td>`).join("");
-        return `<tr><td>${m.no}</td><td>${m.nama}</td>${tds}<td style="text-align:center;">${info.vCount}</td><td style="text-align:right;">${formatRupiah(info.paidAmount)}</td><td style="text-align:right;">${formatRupiah(info.dueAmount)}</td></tr>`;
-      }).join("");
-      tableHtml = `<table border="1" cellspacing="0" cellpadding="5" style="width:100%; border-collapse:collapse; font-size:9pt;">
-        <thead><tr style="background:#e6f3ef;"><th>No</th><th>Nama Anggota</th>${headerCols}<th>V</th><th>Total Setoran</th><th>Kurang s.d. Berjalan</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>`;
+        const cells = m.status.map(s => (s.trim() === "Λ" ? "Λ" : (s.trim() || "-")));
+        return [String(m.no), m.nama, ...cells, String(info.vCount), formatRupiah(info.paidAmount), formatRupiah(info.dueAmount)];
+      });
+      tableXml = buildDocxTableXml_(headers, rows, aligns, 8);
     } else if (type === "bulanan") {
       title = `RANGKUMAN REALISASI IURAN BULANAN MKPS SMP GARUT (${yr})`;
+      const headers = ["Bulan", "Lunas (V)", "Tanda Λ", "Kosong", "Nominal Terkumpul"];
+      const aligns = ["left", "center", "center", "center", "right"];
+      let sumV = 0, sumL = 0, sumE = 0;
       const rows = MONTH_FULL.map((mName, idx) => {
         let v = 0, l = 0, empty = 0;
         members.forEach(m => {
@@ -3322,62 +3545,60 @@
           else if (s === "Λ") l++;
           else empty++;
         });
-        return `<tr><td>${mName}</td><td style="text-align:center;">${v}</td><td style="text-align:center;">${l}</td><td style="text-align:center;">${empty}</td><td style="text-align:right;">${formatRupiah(v * FEE)}</td></tr>`;
-      }).join("");
-      tableHtml = `<table border="1" cellspacing="0" cellpadding="6" style="width:100%; border-collapse:collapse; font-size:10pt;">
-        <thead><tr style="background:#e6f3ef;"><th>Bulan</th><th>Lunas (V)</th><th>Tanda &Lambda;</th><th>Kosong</th><th>Terkumpul</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>`;
+        sumV += v; sumL += l; sumE += empty;
+        return [mName, `${v} anggota`, String(l), `${empty} anggota`, formatRupiah(v * FEE)];
+      });
+      rows.push({
+        __isTotal: true,
+        cells: [`TOTAL TAHUN ${yr}`, `${sumV} sel V`, `${sumL} sel`, `${sumE} sel`, formatRupiah(sumV * FEE)]
+      });
+      tableXml = buildDocxTableXml_(headers, rows, aligns, 10);
     } else if (type === "kas") {
+      isLandscape = true;
       title = `BUKU KAS REAL-TIME MKPS SMP GARUT`;
       const cashSum = computeCashSummary();
-      const rows = cashSum.rows.map(r => `
-        <tr>
-          <td style="text-align:center;">${r.rowNo}</td>
-          <td>${r.tanggal}</td>
-          <td>${r.jenis === "keluar" ? "Pengeluaran" : "Pemasukan"}</td>
-          <td>${r.uraian}</td>
-          <td style="text-align:right;">${r.jenis === "masuk" ? formatRupiah(r.nominal) : "-"}</td>
-          <td style="text-align:right;">${r.jenis === "keluar" ? formatRupiah(r.nominal) : "-"}</td>
-          <td style="text-align:right;">${formatRupiah(r.saldoSetelah)}</td>
-        </tr>
-      `).join("");
-      tableHtml = `<table border="1" cellspacing="0" cellpadding="6" style="width:100%; border-collapse:collapse; font-size:10pt;">
-        <thead><tr style="background:#e6f3ef;"><th>No</th><th>Tanggal</th><th>Jenis</th><th>Uraian Transaksi</th><th>Pemasukan</th><th>Pengeluaran</th><th>Saldo</th></tr></thead>
-        <tbody>${rows}<tr style="background:#e6f3ef; font-weight:bold;"><td colspan="4">TOTAL MUTASI &amp; SALDO AKHIR</td><td style="text-align:right;">${formatRupiah(cashSum.totalMasuk)}</td><td style="text-align:right;">${formatRupiah(cashSum.totalKeluar)}</td><td style="text-align:right;">${formatRupiah(cashSum.saldoAkhir)}</td></tr></tbody>
-      </table>`;
+      const headers = ["No", "Tanggal", "Jenis", "Uraian Transaksi", "Pemasukan", "Pengeluaran", "Saldo"];
+      const aligns = ["center", "left", "left", "left", "right", "right", "right"];
+      const rows = cashSum.rows.map(r => [
+        String(r.rowNo),
+        r.tanggal,
+        r.jenis === "keluar" ? "Pengeluaran" : "Pemasukan",
+        r.uraian,
+        r.jenis === "masuk" ? formatRupiah(r.nominal) : "-",
+        r.jenis === "keluar" ? formatRupiah(r.nominal) : "-",
+        formatRupiah(r.saldoSetelah)
+      ]);
+      rows.push({
+        __isTotal: true,
+        cells: ["", "", "", "TOTAL MUTASI & SALDO AKHIR KAS", formatRupiah(cashSum.totalMasuk), formatRupiah(cashSum.totalKeluar), formatRupiah(cashSum.saldoAkhir)]
+      });
+      tableXml = buildDocxTableXml_(headers, rows, aligns, 9);
     } else {
       title = `DAFTAR KEWAJIBAN IURAN ANGGOTA MKPS S.D. ${activeMonthLabel.toUpperCase()}`;
+      const headers = ["No", "Nama Anggota", "Lunas (V)", "Bulan Belum Terpenuhi", "Estimasi Kurang Bayar"];
+      const aligns = ["center", "left", "center", "left", "right"];
       const rows = members.map(m => ({ ...m, ...analyzeMember(m, curMonthIdx) }))
         .filter(x => x.totalUnpaidDueCount > 0)
-        .map(x => `<tr><td>${x.no}</td><td>${x.nama}</td><td style="text-align:center;">${x.vCount}</td><td>${x.dueMonths.join(", ")}</td><td style="text-align:right;">${formatRupiah(x.dueAmount)}</td></tr>`)
-        .join("");
-      tableHtml = `<table border="1" cellspacing="0" cellpadding="6" style="width:100%; border-collapse:collapse; font-size:10pt;">
-        <thead><tr style="background:#e6f3ef;"><th>No</th><th>Nama Anggota</th><th>Lunas (V)</th><th>Bulan Belum Terpenuhi</th><th>Estimasi Kurang Bayar</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>`;
+        .map(x => [String(x.no), x.nama, `${x.vCount} bln`, x.dueMonths.join(", "), formatRupiah(x.dueAmount)]);
+      tableXml = buildDocxTableXml_(headers, rows, aligns, 9);
     }
 
-    const docHtml = `
-      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-      <head><meta charset="utf-8"><title>${title}</title></head>
-      <body style="font-family:Arial,sans-serif;">
-        <h3 style="text-align:center; margin-bottom:4px;">${title}</h3>
-        <p style="text-align:center; font-size:10pt; color:#444; margin-top:0;">Dicetak pada ${todayText} &bull; Rekening BJB 0081687946100 a.n. Imas Komariah, S.Pd., M.Pd.</p>
-        ${tableHtml}
-      </body></html>
-    `;
+    const bodyXml =
+      buildDocxParagraphXml_("APLIKASI IURAN MKPS SMP GARUT", { bold: true, size: 11, align: "center", color: "0F5C46", spaceAfter: 40 }) +
+      buildDocxParagraphXml_(title, { bold: true, size: 13, align: "center", spaceAfter: 60 }) +
+      buildDocxParagraphXml_(`Dicetak pada ${todayText} • Rekening Resmi: Bank BJB 0081687946100 a.n. Imas Komariah, S.Pd., M.Pd.`, { size: 9, align: "center", color: "5A6C63", spaceAfter: 180 }) +
+      tableXml;
 
-    const blob = new Blob(["\ufeff", docHtml], { type: "application/msword" });
+    const blob = createDocxBlob_(bodyXml, isLandscape);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Laporan_MKPS_Garut_${type}_${yr}.doc`;
+    a.download = `Laporan_MKPS_Garut_${type}_${yr}.docx`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("Dokumen Word (.doc) berhasil diunduh.");
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("Dokumen Word (.docx) siap dibuka di Android / Google Docs / Laptop.");
   }
 
   function openModal({ title, bodyHtml, actions }) {
