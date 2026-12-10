@@ -1039,17 +1039,18 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title" id="rekapCardTitle">Matriks Iuran 39 Anggota MKPS SMP Garut Tahun 2026</div>
+                <div class="card-title" id="rekapCardTitle">Matriks Iuran Anggota MKPS SMP Garut Tahun 2026</div>
                 <div class="card-subtitle" id="rekapSubtitle">Klik sel bulan untuk mengubah status: <strong>V</strong> (Lunas) &rarr; <strong>&Lambda;</strong> (Kurang/Tertunda) &rarr; <strong>Kosong</strong></div>
               </div>
               <div class="toolbar no-print" style="margin:0;">
                 <input type="text" id="searchMemberInput" placeholder="Cari nama anggota..." oninput="renderRekapTable()" />
                 <select id="filterStatusSelect" onchange="renderRekapTable()">
-                  <option value="all">Semua Anggota (39)</option>
+                  <option value="all" id="filterAllMembersOpt">Semua Anggota</option>
                   <option value="lunas">Lunas s.d. Bulan Berjalan</option>
                   <option value="tunggakan">Ada Tunggakan / Kosong</option>
                   <option value="lambda">Memiliki Tanda &Lambda;</option>
                 </select>
+                <button type="button" id="btnOperatorAddMember" class="btn btn-primary btn-sm" onclick="openAddMemberModal()" style="display:none;">+ Tambah Anggota (Operator)</button>
                 <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('rekap')">Unduh Word (.docx)</button>
                 <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak PDF</button>
               </div>
@@ -1067,6 +1068,7 @@
                     <th>&Lambda;</th>
                     <th>Total Setoran</th>
                     <th>Kekurangan s.d. Berjalan</th>
+                    <th id="rekapOperatorColHead" class="no-print" style="display:none; text-align:center;">Kelola (Operator)</th>
                   </tr>
                 </thead>
                 <tbody id="rekapTableBody"></tbody>
@@ -1081,7 +1083,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title" id="monthlyCardTitle">Rangkuman Realisasi Iuran Bulanan (Januari &ndash; Desember 2026)</div>
-                <div class="card-subtitle">Target ideal: 39 anggota &times; Rp 100.000 = Rp 3.900.000 per bulan (Rp 46.800.000 / tahun)</div>
+                <div class="card-subtitle" id="monthlyCardSubtitle">Target ideal mengikuti jumlah anggota aktif &times; Rp 100.000 per bulan</div>
               </div>
               <div style="display:flex; gap:8px;" class="no-print">
                 <button class="btn btn-outline btn-sm" onclick="downloadReportDoc('bulanan')">Unduh Word (.docx)</button>
@@ -1325,11 +1327,12 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <div class="card-title">Daftar Nomor WhatsApp &amp; Kode Akses Seluruh Anggota (39 Anggota)</div>
+                  <div class="card-title" id="waRegistryCardTitle">Daftar Nomor WhatsApp &amp; Kode Akses Seluruh Anggota</div>
                   <div class="card-subtitle">Panel monitoring khusus Bendahara &amp; Operator untuk membantu anggota yang lupa kode akses atau memperbarui nomor WhatsApp.</div>
                 </div>
                 <div class="toolbar no-print" style="margin:0;">
                   <input type="text" id="searchWaInput" placeholder="Cari nama / nomor WA..." oninput="renderWaRegistryTable()" />
+                  <button type="button" id="btnOperatorAddMemberWa" class="btn btn-outline btn-sm" onclick="openAddMemberModal()" style="display:none;">+ Tambah Anggota</button>
                   <button class="btn btn-primary btn-sm" onclick="generateAllMissingCodes()">Generate Semua Kode Belum Terdaftar</button>
                 </div>
               </div>
@@ -1447,6 +1450,10 @@
 
   function isPrivilegedMember(no) {
     return Boolean(PRIVILEGED_ROLES[Number(no)]);
+  }
+
+  function isOperatorUser() {
+    return Boolean(currentUser && currentUser.role === "admin" && Number(currentUser.memberNo) === 30);
   }
 
   const INITIAL_MEMBERS = [
@@ -1743,6 +1750,7 @@
       else if (action === "updateMemberCell") runner.apiUpdateMemberCell(payload.year, payload.memberNo, payload.monthIdx, payload.newSymbol);
       else if (action === "submitPayment") runner.apiSubmitPayment(payload);
       else if (action === "saveCashLedger") runner.apiSaveCashLedger(payload);
+      else if (action === "syncMembersRoster") runner.apiSyncMembersRoster(payload);
       else if (action === "resetAllData") runner.apiResetAllData();
       return;
     }
@@ -2198,6 +2206,14 @@
     document.getElementById("memberAccountBox").style.display = isAdmin ? "none" : "block";
     document.getElementById("adminAccountPanel").style.display = isAdmin ? "block" : "none";
 
+    const isOp = isOperatorUser();
+    const btnAddRekap = document.getElementById("btnOperatorAddMember");
+    if (btnAddRekap) btnAddRekap.style.display = isOp ? "inline-flex" : "none";
+    const btnAddWa = document.getElementById("btnOperatorAddMemberWa");
+    if (btnAddWa) btnAddWa.style.display = isOp ? "inline-flex" : "none";
+    const opColHead = document.getElementById("rekapOperatorColHead");
+    if (opColHead) opColHead.style.display = isOp ? "table-cell" : "none";
+
     document.getElementById("navSetorLabel").textContent = isAdmin ? "5. Setor Iuran & WA" : "2. Setor Iuran & WA";
     document.getElementById("navAkunLabel").textContent = isAdmin ? "6. Akun WA & Kode" : "3. Akun WA & Kode";
 
@@ -2309,11 +2325,18 @@
     if (!currentUser) return;
     const yr = getSelectedYear();
     members = getMembersOfYear(yr);
+    const totalCount = members.length;
 
     const rekapTitle = document.getElementById("rekapCardTitle");
-    if (rekapTitle) rekapTitle.textContent = `Matriks Iuran 39 Anggota MKPS SMP Garut Tahun ${yr}`;
+    if (rekapTitle) rekapTitle.textContent = `Matriks Iuran ${totalCount} Anggota MKPS SMP Garut Tahun ${yr}`;
+    const filterAllOpt = document.getElementById("filterAllMembersOpt");
+    if (filterAllOpt) filterAllOpt.textContent = `Semua Anggota (${totalCount})`;
     const monthlyTitle = document.getElementById("monthlyCardTitle");
     if (monthlyTitle) monthlyTitle.textContent = `Rangkuman Realisasi Iuran Bulanan (Januari – Desember ${yr})`;
+    const monthlySub = document.getElementById("monthlyCardSubtitle");
+    if (monthlySub) monthlySub.textContent = `Target ideal: ${totalCount} anggota × Rp 100.000 = ${formatRupiah(totalCount * FEE)} per bulan (${formatRupiah(totalCount * FEE * 12)} / tahun)`;
+    const waTitle = document.getElementById("waRegistryCardTitle");
+    if (waTitle) waTitle.textContent = `Daftar Nomor WhatsApp & Kode Akses Seluruh Anggota (${totalCount} Anggota)`;
 
     if (currentUser.role === "admin") {
       renderDashboard();
@@ -2549,6 +2572,7 @@
 
     const full12Count = members.filter(m => m.status.filter(s => s === "V").length === 12).length;
     const withLambdaCount = members.filter(m => m.status.includes("Λ")).length;
+    const denom = Math.max(1, members.length);
 
     document.getElementById("complianceBreakdown").innerHTML = `
       <div style="margin-bottom:14px;">
@@ -2556,28 +2580,28 @@
           <span>Lunas Penuh 12 Bulan (Jan&ndash;Des)</span>
           <strong>${full12Count} anggota</strong>
         </div>
-        <div class="progress-track"><div class="progress-fill" style="width:${(full12Count/39)*100}%;"></div></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${(full12Count/denom)*100}%;"></div></div>
       </div>
       <div style="margin-bottom:14px;">
         <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:5px;">
           <span>Lunas s.d. Bulan Berjalan (${activeMonthLabel})</span>
           <strong>${compliantMembers} anggota</strong>
         </div>
-        <div class="progress-track"><div class="progress-fill" style="width:${(compliantMembers/39)*100}%;"></div></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${(compliantMembers/denom)*100}%;"></div></div>
       </div>
       <div>
         <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:5px;">
           <span>Memiliki Catatan &Lambda; (Kurang/Tertunda)</span>
           <strong style="color:var(--warning);">${withLambdaCount} anggota</strong>
         </div>
-        <div class="progress-track"><div class="progress-fill" style="width:${(withLambdaCount/39)*100}%; background:#d97706;"></div></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${(withLambdaCount/denom)*100}%; background:#d97706;"></div></div>
       </div>
     `;
 
     arrearsList.sort((a, b) => b.totalUnpaidDueCount - a.totalUnpaidDueCount);
     const tbody = document.getElementById("arrearsTableBody");
     if (arrearsList.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--primary); font-weight:600;">Seluruh 39 anggota telah lunas hingga bulan berjalan!</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--primary); font-weight:600;">Seluruh ${members.length} anggota telah lunas hingga bulan berjalan!</td></tr>`;
       return;
     }
 
@@ -2785,6 +2809,7 @@
     const filter = document.getElementById("filterStatusSelect").value;
     const curMonthIdx = getCurrentMonthIndex();
     const isAdmin = currentUser && currentUser.role === "admin";
+    const isOp = isOperatorUser();
 
     const filtered = members.filter(m => {
       if (query && !m.nama.toLowerCase().includes(query)) return false;
@@ -2808,6 +2833,15 @@
         return `<td class="cell-status ${roClass}" ${clickAttr} title="${MONTH_FULL[idx]}">${badge}</td>`;
       }).join("");
 
+      const opCell = isOp ? `
+        <td class="no-print" style="text-align:center;">
+          <div style="display:inline-flex; gap:4px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openEditMemberModal(${m.no})">Edit</button>
+            ${isPrivilegedMember(m.no) ? "" : `<button type="button" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:#fecaca;" onclick="confirmDeleteMember(${m.no})">Hapus</button>`}
+          </div>
+        </td>
+      ` : "";
+
       return `
         <tr>
           <td class="sticky-col-1">${m.no}</td>
@@ -2817,479 +2851,202 @@
           <td style="text-align:center; font-weight:700; color:var(--warning);">${info.lambdaCount || "-"}</td>
           <td style="font-weight:700;">${formatRupiah(info.paidAmount)}</td>
           <td style="font-weight:700; color:${info.dueAmount > 0 ? "var(--danger)" : "var(--primary)"};">${formatRupiah(info.dueAmount)}</td>
+          ${opCell}
         </tr>
       `;
     }).join("");
   }
 
-  function cycleCellStatus(memberNo, monthIdx) {
-    if (!currentUser || currentUser.role !== "admin") return;
-    const yr = getSelectedYear();
-    const list = getMembersOfYear(yr);
-    const m = list.find(x => x.no === Number(memberNo));
-    if (!m) return;
-
-    const cur = (m.status[monthIdx] || " ").trim();
-    const next = cur === "V" ? "Λ" : (cur === "Λ" ? " " : "V");
-    m.status[monthIdx] = next;
-    if (next === "V") {
-      for (let i = 0; i < monthIdx; i++) {
-        m.status[i] = "V";
-      }
-    }
-    saveMembersForYear(yr);
-
-    if (hasCloudConnection()) {
-      callBackendApi("updateMemberCell", {
-        year: yr,
-        memberNo: m.no,
-        monthIdx: monthIdx,
-        newSymbol: next
-      });
-    }
-    renderAll();
-    renderPayMonths();
-    showToast(`Status ${MONTHS[monthIdx]} ${yr} (${m.nama}) diubah menjadi "${next === " " ? "-" : next}"`);
-  }
-
   /* ============================================================================
-     TAB 3: RANGKUMAN BULANAN
+     KELOLA KEANGGOTAAN KHUSUS OPERATOR (TAMBAH, EDIT, HAPUS PURNABAKTI/MUTASI)
      ============================================================================ */
-  function renderMonthlySummary() {
-    const tbody = document.getElementById("monthlySummaryBody");
-    const targetMonthly = members.length * FEE;
-    let sumV = 0, sumL = 0, sumEmpty = 0;
-
-    const rows = MONTH_FULL.map((mName, idx) => {
-      let v = 0, l = 0, empty = 0;
-      members.forEach(m => {
-        const s = (m.status[idx] || " ").trim();
-        if (s === "V") v++;
-        else if (s === "Λ") l++;
-        else empty++;
-      });
-      sumV += v; sumL += l; sumEmpty += empty;
-      const collected = v * FEE;
-      const diff = targetMonthly - collected;
-      const pct = Math.round((v / members.length) * 100);
-
-      return `
-        <tr>
-          <td><strong>${mName}</strong></td>
-          <td><span class="pill pill-ok">${v} anggota</span></td>
-          <td>${l > 0 ? `<span class="pill pill-warn">${l} (&Lambda;)</span>` : "-"}</td>
-          <td>${empty} anggota</td>
-          <td style="font-weight:700; color:var(--primary);">${formatRupiah(collected)}</td>
-          <td style="color:${diff > 0 ? "var(--danger)" : "var(--primary)"}; font-weight:600;">${formatRupiah(diff)}</td>
-          <td style="min-width:140px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
-              <span style="font-size:0.78rem; font-weight:700;">${pct}%</span>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    const totalCollected = sumV * FEE;
-    const totalTarget = targetMonthly * 12;
-    const totalDiff = totalTarget - totalCollected;
-    const totalPct = Math.round((sumV / (members.length * 12)) * 100);
-
-    tbody.innerHTML = rows + `
-      <tr style="background:var(--primary-light); font-weight:800;">
-        <td>TOTAL TAHUNAN (${getSelectedYear()})</td>
-        <td>${sumV} sel V</td>
-        <td>${sumL} sel &Lambda;</td>
-        <td>${sumEmpty} sel</td>
-        <td style="color:var(--primary-dark);">${formatRupiah(totalCollected)}</td>
-        <td style="color:var(--danger);">${formatRupiah(totalDiff)}</td>
-        <td>${totalPct}%</td>
-      </tr>
-    `;
-  }
-
-  /* ============================================================================
-     TAB 4: SETOR IURAN & KONFIRMASI WHATSAPP
-     ============================================================================ */
-  function populateMemberSelects() {
-    const paySel = document.getElementById("payMemberSelect");
-    const regSel = document.getElementById("regMemberSelect");
-    const curPayVal = paySel ? paySel.value : "";
-    const curRegVal = regSel ? regSel.value : "";
-
-    const optionsHtml = members.map(m => `<option value="${m.no}">${m.no}. ${m.nama}</option>`).join("");
-    if (paySel) {
-      paySel.innerHTML = optionsHtml;
-      if (curPayVal) paySel.value = curPayVal;
-    }
-    if (regSel) {
-      regSel.innerHTML = `<option value="">-- Otomatis tersanding atau pilih nama Anda --</option>` +
-        members.map(m => {
-          const isPriv = isPrivilegedMember(m.no);
-          const regTag = isPriv
-            ? ` [Terproteksi - ${PRIVILEGED_ROLES[m.no].roleLabel}]`
-            : (accounts[m.no] ? " [Sudah Terdaftar]" : "");
-          return `<option value="${m.no}">${m.no}. ${m.nama}${regTag}</option>`;
-        }).join("");
-      if (curRegVal) regSel.value = curRegVal;
-    }
-  }
-
-  function renderPayMonths() {
-    const memberNo = Number(document.getElementById("payMemberSelect").value || 1);
-    const payYrEl = document.getElementById("payYearSelect");
-    const payYr = payYrEl ? Number(payYrEl.value) : getSelectedYear();
-    const list = getMembersOfYear(payYr);
-    const m = list.find(x => x.no === memberNo);
-    const container = document.getElementById("payMonthCheckboxes");
-    if (!m) return;
-
-    container.innerHTML = MONTH_FULL.map((mName, idx) => {
-      const st = (m.status[idx] || " ").trim();
-      const isPaid = st === "V";
-      const labelExtra = st === "Λ" ? " (Λ)" : (isPaid ? " ✓" : "");
-      return `
-        <label class="month-chip ${isPaid ? "paid" : ""}">
-          <input type="checkbox" value="${idx}" ${isPaid ? "disabled" : ""} onchange="recalcPayAmount()" />
-          <span>${mName}${labelExtra}</span>
-        </label>
-      `;
-    }).join("");
-
-    recalcPayAmount();
-  }
-
-  function recalcPayAmount() {
-    const checked = document.querySelectorAll("#payMonthCheckboxes input[type='checkbox']:checked");
-    const count = checked.length;
-    document.getElementById("payAmount").value = count * FEE;
-    updateWhatsappLink();
-  }
-
-  function updateWhatsappLink() {
-    const memberNo = Number(document.getElementById("payMemberSelect").value || 1);
-    const payYrEl = document.getElementById("payYearSelect");
-    const payYr = payYrEl ? Number(payYrEl.value) : getSelectedYear();
-    const list = getMembersOfYear(payYr);
-    const m = list.find(x => x.no === memberNo);
-    const checked = Array.from(document.querySelectorAll("#payMonthCheckboxes input[type='checkbox']:checked"));
-    const monthNames = checked.map(cb => `${MONTH_FULL[Number(cb.value)]} ${payYr}`).join(", ") || "(pilih bulan)";
-    const amount = Number(document.getElementById("payAmount").value || 0);
-    const payDate = document.getElementById("payDate").value || "-";
-    const note = document.getElementById("payNote").value || "-";
-
-    const msg =
-      `Assalamu'alaikum Ibu Imas Komariah, S.Pd., M.Pd. (Bendahara MKPS SMP Garut).\n\n` +
-      `Konfirmasi Setoran Iuran MKPS Tahun ${payYr}:\n` +
-      `• Nama Anggota: ${m ? m.nama : "-"}\n` +
-      `• Bulan Iuran: ${monthNames}\n` +
-      `• Nominal Transfer: ${formatRupiah(amount)}\n` +
-      `• Rekening Tujuan: Bank BJB 0081687946100\n` +
-      `• Tanggal Transfer: ${payDate}\n` +
-      `• Catatan: ${note}\n\n` +
-      `Bukti transfer terlampir. Terima kasih.`;
-
-    document.getElementById("waDirectBtn").href = "https://wa.me/6285322614007?text=" + encodeURIComponent(msg);
-  }
-
-  let currentProofDataUrl = "";
-  let currentProofName = "";
-
-  function previewProof(event) {
-    const file = event.target.files[0];
-    const preview = document.getElementById("proofPreview");
-    if (!file) {
-      preview.innerHTML = "";
-      currentProofDataUrl = "";
-      currentProofName = "";
+  function openAddMemberModal() {
+    if (!isOperatorUser()) {
+      showToast("Hanya Operator Sistem yang memiliki akses menambah atau menghapus anggota.");
       return;
     }
-    currentProofName = file.name;
-    const reader = new FileReader();
-    reader.onload = e => {
-      currentProofDataUrl = e.target.result;
-      if (file.type.startsWith("image/")) {
-        preview.innerHTML = `<img src="${currentProofDataUrl}" alt="Bukti Transfer" style="max-height:140px; border-radius:8px; border:1px solid var(--border);" />`;
-      } else {
-        preview.innerHTML = `<span class="pill pill-ok">File terlampir: ${file.name}</span>`;
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function submitPayment(e) {
-    e.preventDefault();
-    const memberNo = Number(document.getElementById("payMemberSelect").value);
-    const payYrEl = document.getElementById("payYearSelect");
-    const payYr = payYrEl ? Number(payYrEl.value) : getSelectedYear();
-    const selectedBoxes = Array.from(document.querySelectorAll("#payMonthCheckboxes input[type='checkbox']:checked"));
-
-    if (selectedBoxes.length === 0) {
-      showToast("Pilih minimal satu bulan iuran yang dibayarkan.");
-      return;
-    }
-
-    const list = getMembersOfYear(payYr);
-    const m = list.find(x => x.no === memberNo);
-    const monthIndices = selectedBoxes.map(cb => Number(cb.value));
-    const maxSelectedIdx = Math.max(...monthIndices);
-    const monthLabels = monthIndices.map(i => MONTH_FULL[i]).join(", ");
-    const amount = Number(document.getElementById("payAmount").value || (monthIndices.length * FEE));
-    const payDate = document.getElementById("payDate").value;
-    const payNote = (document.getElementById("payNote").value || "").trim();
-    const dateFmt = payDate ? new Date(payDate + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "-";
-
-    monthIndices.forEach(idx => { m.status[idx] = "V"; });
-    for (let i = 0; i <= maxSelectedIdx; i++) {
-      m.status[i] = "V";
-    }
-    saveMembersForYear(payYr);
-
-    const logEntry = {
-      waktu: new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
-      memberNo: m.no,
-      nama: m.nama,
-      bulan: `${monthLabels} (${payYr})`,
-      nominal: amount,
-      proofName: currentProofName
-    };
-    paymentLogs.unshift(logEntry);
-    saveLogs();
-
-    if (hasCloudConnection()) {
-      callBackendApi(
-        "submitPayment",
-        {
-          year: payYr,
-          memberNo: m.no,
-          nama: m.nama,
-          monthIndices: monthIndices,
-          monthLabels: `${monthLabels} (${payYr})`,
-          nominal: amount,
-          tanggalTransfer: payDate,
-          note: payNote,
-          proofName: currentProofName,
-          proofData: currentProofDataUrl
-        },
-        res => {
-          if (res && res.driveUrl && res.driveUrl.startsWith("http")) {
-            logEntry.proofDriveUrl = res.driveUrl;
-            saveLogs();
-            renderLogs();
-          }
-        }
-      );
-    }
-
-    const waHref = document.getElementById("waDirectBtn").href;
-    document.getElementById("latestReceiptContainer").innerHTML = `
-      <div class="receipt-box">
-        <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--primary); font-weight:800;">Tanda Terima Digital MKPS SMP Garut</div>
-        <div style="font-size:1.08rem; font-weight:800; margin:4px 0;">${m.nama}</div>
-        <div style="font-size:0.86rem; margin-bottom:6px;">
-          Tahun Buku: <strong>${payYr}</strong><br/>
-          Bulan Terverifikasi: <strong>${monthLabels}</strong> (${monthIndices.length} bulan)<br/>
-          Nominal: <strong>${formatRupiah(amount)}</strong><br/>
-          Tanggal Transfer: ${dateFmt}<br/>
-          ${currentProofName ? `Lampiran: ${currentProofName}` : ""}
-        </div>
-        <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" style="margin-top:6px;">
-          Kirim Struk Konfirmasi ke WhatsApp Bendahara
-        </a>
-      </div>
-    `;
-
-    document.getElementById("payProof").value = "";
-    document.getElementById("proofPreview").innerHTML = "";
-    currentProofDataUrl = "";
-    currentProofName = "";
-
-    renderAll();
-    showToast(`Status lunas ${monthLabels} ${payYr} untuk ${m.nama} berhasil disimpan!`);
-  }
-
-  function renderLogs() {
-    const tbody = document.getElementById("paymentLogBody");
-    const visibleLogs = currentUser && currentUser.role !== "admin"
-      ? paymentLogs.filter(l => Number(l.memberNo) === Number(currentUser.memberNo))
-      : paymentLogs;
-
-    if (visibleLogs.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Belum ada log konfirmasi pembayaran tercatat.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = visibleLogs.map(l => `
-      <tr>
-        <td>${l.waktu}</td>
-        <td><strong>${l.nama}</strong></td>
-        <td>${l.bulan}</td>
-        <td style="font-weight:700; color:var(--primary);">${formatRupiah(l.nominal)}</td>
-      </tr>
-    `).join("");
-  }
-
-  /* ============================================================================
-     TAB 5: TABEL REGISTRASI WA & KODE AKSES (BENDAHARA & OPERATOR)
-     ============================================================================ */
-  function loadSelectedAdminSecurity() {
-    const sel = document.getElementById("secAdminSelect");
-    if (!sel) return;
-    const no = Number(sel.value);
-    const acc = accounts[no];
-    if (!acc) return;
-    document.getElementById("secAdminWa").value = acc.wa || "";
-    document.getElementById("secAdminCode").value = acc.code || "";
-    document.getElementById("secAdminPin").value = acc.pin || PRIVILEGED_ROLES[no].defaultPin;
-  }
-
-  function saveAdminSecuritySettings(e) {
-    e.preventDefault();
-    if (!currentUser || currentUser.role !== "admin") return;
-
-    const no = Number(document.getElementById("secAdminSelect").value);
-    const waNorm = normalizeWa(document.getElementById("secAdminWa").value);
-    const newCode = cleanCodeInput(document.getElementById("secAdminCode").value);
-    const newPin = (document.getElementById("secAdminPin").value || "").trim();
-
-    if (waNorm.length < 10 || waNorm.length > 15) {
-      showToast("Nomor WhatsApp tidak valid.");
-      return;
-    }
-    if (newCode.length < 6) {
-      showToast("Kode Akses minimal 6 karakter.");
-      return;
-    }
-    if (!/^\d{6}$/.test(newPin)) {
-      showToast("PIN Pemulihan wajib 6 digit angka.");
-      return;
-    }
-
-    const memberObj = members.find(m => m.no === no);
-    accounts[no] = {
-      memberNo: no,
-      namaTanpaGelar: stripTitles(memberObj ? memberObj.nama : ""),
-      wa: waNorm,
-      code: newCode,
-      pin: newPin,
-      customAdminSecurity: true,
-      registeredAt: "Diperbarui Pengelola (" + new Date().toLocaleDateString("id-ID") + ")"
-    };
-    saveAccounts();
-
-    if (hasCloudConnection()) {
-      callBackendApi("saveAccount", accounts[no]);
-    }
-
-    if (currentUser.memberNo === no) {
-      currentUser.wa = waNorm;
-      currentUser.code = newCode;
-      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      document.getElementById("sessionUserWa").textContent = `• WA: ${waNorm}`;
-    }
-
-    renderWaRegistryTable();
-    showToast(`Keamanan akun ${PRIVILEGED_ROLES[no].roleLabel} berhasil diperbarui!`);
-  }
-
-  function renderWaRegistryTable() {
-    const query = (document.getElementById("searchWaInput").value || "").toLowerCase();
-    const tbody = document.getElementById("waRegistryBody");
-
-    const rows = members.filter(m => {
-      const acc = accounts[m.no];
-      if (!query) return true;
-      return m.nama.toLowerCase().includes(query) || (acc && acc.wa.includes(query));
-    }).map(m => {
-      const acc = accounts[m.no];
-      const isPriv = isPrivilegedMember(m.no);
-      const roleBadge = isPriv
-        ? `<span class="pill pill-warn">${PRIVILEGED_ROLES[m.no].roleLabel}</span>`
-        : `<span class="pill pill-ok">Anggota</span>`;
-      return `
-        <tr>
-          <td>${m.no}</td>
-          <td><strong>${m.nama}</strong></td>
-          <td>${roleBadge}</td>
-          <td>${acc ? acc.wa : '<span style="color:var(--muted);">-</span>'}</td>
-          <td style="font-family:monospace; font-weight:700;">${isPriv ? '<span style="color:var(--muted);">[Terproteksi]</span>' : (acc ? acc.code : "-")}</td>
-          <td>${acc ? '<span class="pill pill-ok">Aktif</span>' : '<span class="pill pill-warn">Belum Daftar</span>'}</td>
-          <td class="no-print">
-            ${isPriv
-              ? `<button class="btn btn-outline btn-sm" onclick="document.getElementById('secAdminSelect').value='${m.no}'; loadSelectedAdminSecurity(); showToast('Akun dimuat di form atas.');">Atur Keamanan</button>`
-              : `<button class="btn btn-outline btn-sm" onclick="openEditWaModal(${m.no})">${acc ? "Edit WA / Kode" : "Daftarkan WA"}</button>`
-            }
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    tbody.innerHTML = rows;
-  }
-
-  function generateAllMissingCodes() {
-    let created = 0;
-    members.forEach(m => {
-      if (!accounts[m.no]) {
-        accounts[m.no] = {
-          memberNo: m.no,
-          namaTanpaGelar: stripTitles(m.nama),
-          wa: `08120000${String(m.no).padStart(4, "0")}`,
-          code: generateAccessCode(m.no),
-          registeredAt: "Auto-Generate Bendahara"
-        };
-        if (hasCloudConnection()) {
-          callBackendApi("saveAccount", accounts[m.no]);
-        }
-        created++;
-      }
-    });
-    saveAccounts();
-    renderWaRegistryTable();
-    showToast(created > 0 ? `${created} akun anggota berhasil dibuatkan kode akses.` : "Semua 39 anggota sudah memiliki kode akses.");
-  }
-
-  function openEditWaModal(memberNo) {
-    const m = members.find(x => x.no === memberNo);
-    const acc = accounts[memberNo] || { wa: "", code: generateAccessCode(memberNo) };
+    const nextNo = members.length + 1;
     openModal({
-      title: `Pengaturan Akun WA — ${m.nama}`,
+      title: "Tambah Anggota Baru MKPS (Khusus Operator)",
       bodyHtml: `
+        <p style="margin-bottom:12px;">Anggota baru akan ditambahkan pada urutan <strong>No. ${nextNo}</strong> di seluruh tahun buku (2026&ndash;2030+) dan otomatis disinkronkan ke Google Sheets.</p>
         <div style="margin-bottom:12px;">
-          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Nomor WhatsApp</label>
-          <input type="text" id="modalWaField" value="${acc.wa}" placeholder="Contoh: 081234567890" style="width:100%;" />
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Nama Lengkap &amp; Gelar Anggota Baru</label>
+          <input type="text" id="newMemberNameInput" placeholder="Contoh: Drs. H. Ahmad Fauzi, M.Pd." style="width:100%;" />
         </div>
         <div>
-          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Kode Akses Unik</label>
-          <input type="text" id="modalCodeField" value="${acc.code}" style="width:100%; font-family:monospace; font-weight:700;" />
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Nomor WhatsApp Aktif (Opsional — bisa diisi nanti)</label>
+          <input type="text" id="newMemberWaInput" placeholder="Contoh: 081234567890" style="width:100%;" />
         </div>
       `,
       actions: [
         { label: "Batal", className: "btn btn-outline", onClick: closeModal },
         {
-          label: "Simpan Akun",
+          label: "+ Tambahkan Anggota",
           className: "btn btn-primary",
           onClick: () => {
-            const newWa = normalizeWa(document.getElementById("modalWaField").value);
-            const newCode = cleanCodeInput(document.getElementById("modalCodeField").value) || generateAccessCode(memberNo);
-            if (newWa.length < 10) {
-              showToast("Nomor WhatsApp minimal 10 digit.");
+            const fullName = (document.getElementById("newMemberNameInput").value || "").trim();
+            const waNorm = normalizeWa(document.getElementById("newMemberWaInput").value);
+            if (fullName.length < 3) {
+              showToast("Masukkan nama lengkap anggota minimal 3 karakter.");
               return;
             }
-            accounts[memberNo] = {
-              memberNo,
-              namaTanpaGelar: stripTitles(m.nama),
-              wa: newWa,
-              code: newCode,
-              registeredAt: new Date().toLocaleString("id-ID")
-            };
-            saveAccounts();
-            if (hasCloudConnection()) {
-              callBackendApi("saveAccount", accounts[memberNo]);
+            const assignedNo = getMembersOfYear(2026).length + 1;
+            const yrs = getAvailableYears();
+            yrs.forEach(y => {
+              const list = getMembersOfYear(y);
+              list.push({
+                no: assignedNo,
+                nama: fullName,
+                status: Array(12).fill(" ")
+              });
+              saveMembersForYear(y);
+            });
+            members = getMembersOfYear(getSelectedYear());
+
+            if (waNorm.length >= 10) {
+              accounts[assignedNo] = {
+                memberNo: assignedNo,
+                namaTanpaGelar: stripTitles(fullName),
+                wa: waNorm,
+                code: generateAccessCode(assignedNo),
+                registeredAt: "Ditambahkan Operator (" + new Date().toLocaleDateString("id-ID") + ")"
+              };
+              saveAccounts();
+              if (hasCloudConnection()) {
+                callBackendApi("saveAccount", accounts[assignedNo]);
+              }
             }
+
+            if (hasCloudConnection()) {
+              callBackendApi("syncMembersRoster", {
+                membersByYear: membersByYear,
+                accounts: accounts
+              });
+            }
+
+            populateMemberSelects();
             closeModal();
-            renderWaRegistryTable();
-            showToast(`Data WhatsApp & Kode Akses ${m.nama} diperbarui.`);
+            renderAll();
+            showToast(`Anggota baru "${fullName}" (No. ${assignedNo}) berhasil ditambahkan!`);
+          }
+        }
+      ]
+    });
+  }
+
+  function openEditMemberModal(memberNo) {
+    if (!isOperatorUser()) return;
+    const m = members.find(x => x.no === Number(memberNo));
+    if (!m) return;
+    openModal({
+      title: `Edit Nama Anggota No. ${m.no} (Khusus Operator)`,
+      bodyHtml: `
+        <div>
+          <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">Nama Lengkap &amp; Gelar</label>
+          <input type="text" id="editMemberNameField" value="${m.nama.replace(/"/g, "&quot;")}" style="width:100%;" />
+        </div>
+      `,
+      actions: [
+        { label: "Batal", className: "btn btn-outline", onClick: closeModal },
+        {
+          label: "Simpan Perubahan",
+          className: "btn btn-primary",
+          onClick: () => {
+            const newName = (document.getElementById("editMemberNameField").value || "").trim();
+            if (newName.length < 3) {
+              showToast("Nama anggota tidak valid.");
+              return;
+            }
+            const yrs = getAvailableYears();
+            yrs.forEach(y => {
+              const list = getMembersOfYear(y);
+              const target = list.find(x => x.no === Number(memberNo));
+              if (target) target.nama = newName;
+              saveMembersForYear(y);
+            });
+            if (accounts[memberNo]) {
+              accounts[memberNo].namaTanpaGelar = stripTitles(newName);
+              saveAccounts();
+            }
+            if (hasCloudConnection()) {
+              callBackendApi("syncMembersRoster", {
+                membersByYear: membersByYear,
+                accounts: accounts
+              });
+            }
+            populateMemberSelects();
+            closeModal();
+            renderAll();
+            showToast(`Nama anggota No. ${memberNo} diperbarui menjadi "${newName}".`);
+          }
+        }
+      ]
+    });
+  }
+
+  function confirmDeleteMember(memberNo) {
+    if (!isOperatorUser()) {
+      showToast("Hanya Operator Sistem yang dapat menghapus data anggota.");
+      return;
+    }
+    if (isPrivilegedMember(memberNo)) {
+      showToast("Akun pengelola utama (Bendahara/Operator) tidak dapat dihapus langsung.");
+      return;
+    }
+    const m = members.find(x => x.no === Number(memberNo));
+    if (!m) return;
+
+    openModal({
+      title: "Hapus Data Anggota (Purnabakti / Mutasi)",
+      bodyHtml: `
+        <p style="margin-bottom:10px;">Anda akan menghapus data keanggotaan atas nama:</p>
+        <div class="audit-note" style="margin-bottom:10px;">
+          <strong>No. ${m.no} &mdash; ${m.nama}</strong>
+        </div>
+        <p>Nomor urut anggota di bawahnya akan otomatis dirapikan kembali dan disinkronkan ke Google Sheets. Lanjutkan penghapusan?</p>
+      `,
+      actions: [
+        { label: "Batal", className: "btn btn-outline", onClick: closeModal },
+        {
+          label: "Ya, Hapus Anggota",
+          className: "btn btn-primary",
+          onClick: () => {
+            const delNo = Number(memberNo);
+            const yrs = getAvailableYears();
+            yrs.forEach(y => {
+              const filtered = getMembersOfYear(y).filter(x => x.no !== delNo);
+              filtered.forEach((item, idx) => { item.no = idx + 1; });
+              membersByYear[y] = filtered;
+              saveMembersForYear(y);
+            });
+            members = getMembersOfYear(getSelectedYear());
+
+            // Geser indeks akun WA & kode akses agar tetap selaras dengan nomor urut baru
+            const rebuiltAccounts = {};
+            Object.keys(accounts).forEach(k => {
+              const oldNo = Number(k);
+              if (oldNo === delNo) return;
+              const newNo = oldNo > delNo ? oldNo - 1 : oldNo;
+              rebuiltAccounts[newNo] = {
+                ...accounts[oldNo],
+                memberNo: newNo
+              };
+            });
+            accounts = rebuiltAccounts;
+            saveAccounts();
+
+            if (hasCloudConnection()) {
+              callBackendApi("syncMembersRoster", {
+                membersByYear: membersByYear,
+                accounts: accounts
+              });
+            }
+
+            populateMemberSelects();
+            closeModal();
+            renderAll();
+            showToast(`Data anggota "${m.nama}" berhasil dihapus & nomor urut dirapikan.`);
           }
         }
       ]
