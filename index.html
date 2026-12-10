@@ -673,6 +673,34 @@
       margin-top: 6px;
     }
     .role-tag {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .role-tag.member {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .generated-code-box {
+      background: #f0fdf4;
+      border: 2px dashed #16a34a;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    /* Proteksi Mutlak Halaman Dalam Saat Belum Login */
+    body.logged-out #appShell,
+    body.logged-out #mobileMenuBtn,
+    body.logged-out #activeUserBar {
+      display: none !important;
+    }
+
     @media (max-width: 900px) {
       .mobile-menu-trigger {
         display: inline-flex;
@@ -710,7 +738,7 @@
     }
   </style>
 </head>
-<body>
+<body class="logged-out">
 
 <header>
   <div class="header-inner">
@@ -871,350 +899,410 @@
 
   <main id="appMain">
     <!-- Toolbar Kontrol Periode & Kebijakan -->
-        </div>
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label for="activeYear"><strong>Tahun Buku:</strong></label>
+        <select id="activeYear" onchange="onYearChange()"></select>
+
+        <label for="cutoffMonth" style="margin-left:6px;"><strong>Cek s.d. Bulan:</strong></label>
+        <select id="cutoffMonth" onchange="renderAll()">
+          <option value="auto">Otomatis Sesuai Tanggal Hari Ini</option>
+          <option value="1">Januari (1 Bulan)</option>
+          <option value="2">Februari (2 Bulan)</option>
+          <option value="3">Maret (3 Bulan)</option>
+          <option value="4">April (4 Bulan)</option>
+          <option value="5">Mei (5 Bulan)</option>
+          <option value="6">Juni (6 Bulan)</option>
+          <option value="7">Juli (7 Bulan)</option>
+          <option value="8">Agustus (8 Bulan)</option>
+          <option value="9">September (9 Bulan)</option>
+          <option value="10">Oktober (10 Bulan)</option>
+          <option value="11">November (11 Bulan - Tutup Kas)</option>
+          <option value="12">Desember (12 Bulan Penuh)</option>
+        </select>
+
+        <label for="lambdaPolicy" class="admin-only" style="margin-left:6px;"><strong>Status Simbol &Lambda;:</strong></label>
+        <select id="lambdaPolicy" class="admin-only" onchange="renderAll()">
+          <option value="exclude">Hanya hitung V (Lunas Penuh)</option>
+          <option value="include">Hitung V + &Lambda; sebagai Lunas</option>
+        </select>
       </div>
 
-      <form id="cashEntryForm" onsubmit="submitCashEntry(event)" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:16px;">
-        <div style="font-weight:700; font-size:0.9rem; color:var(--primary-dark); margin-bottom:10px;">+ Catat Transaksi Pemasukan / Pengeluaran Kas</div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px;">
-          <div>
-            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Tanggal</label>
-            <input type="date" id="cashDate" required style="width:100%;" />
-          </div>
-          <div>
-            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Jenis Mutasi</label>
-            <select id="cashType" required style="width:100%;">
-              <option value="masuk">Pemasukan (+)</option>
-              <option value="keluar">Pengeluaran (-)</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Uraian Transaksi</label>
-            <input type="text" id="cashDesc" placeholder="Contoh: Pemasukan Iuran / Konsumsi Rapat" required style="width:100%;" />
-          </div>
-          <div>
-            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Nominal (Rp)</label>
-            <input type="number" id="cashAmount" min="1000" step="100" placeholder="Contoh: 500000" required style="width:100%;" />
-          </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Mutasi Kas</button>
-          </div>
-        </div>
-      </form>
-
-      <div id="adminCashLedgerWrap"></div>
+      <div class="toolbar-group admin-only">
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportWordDoc()">Simpan Word (.doc)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="printOfficialReport()">Cetak / Simpan PDF</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportCSV()">Ekspor CSV</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="confirmResetData()">Reset Data Awal</button>
+      </div>
     </div>
 
-    <div class="grid-2">
+    <!-- PANEL KHUSUS ANGGOTA BIASA (PRIVAT + BACA-SAJA LAPORAN KAS) -->
+    <section id="panel-profil-saya" class="panel">
+      <div id="memberPrivateSummary"></div>
+      <div id="memberCashReadOnlySection"></div>
+    </section>
+
+    <!-- TAB 1: DASHBOARD WAKTU BERJALAN & BUKU KAS (BENDAHARA & OPERATOR) -->
+    <section id="panel-dashboard" class="panel active">
+      <div class="kpi-grid" id="kpiContainer"></div>
+
+      <!-- BUKU KAS UMUM KOPERASI (KELOLA PEMASUKAN, PENGELUARAN & SALDO AKHIR) -->
       <div class="card">
-        <h3>Acuan Saldo Awal Kas MKPS (Per 30 November 2026)</h3>
-        <p style="font-size:0.86rem; color:var(--muted); margin-top:-6px;">
-          Disarikan dari Laporan Keuangan Kas MKPS oleh Bendahara Puspa Puspitasari, S.Pd., M.Pd. (NIP. 196811041997022002) sebagai dasar saldo awal Buku Kas digital.
-        </p>
-        <div class="table-wrap">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+          <div>
+            <h2 style="margin-bottom:4px;">Buku Kas Umum Koperasi MKPS (Pemasukan, Pengeluaran &amp; Saldo Akhir)</h2>
+            <p style="margin:0; font-size:0.86rem; color:var(--muted);">
+              Kelola mutasi kas koperasi secara transparan. Saldo akhir dan rincian pemasukan/pengeluaran otomatis tampil (mode baca-saja) di halaman seluruh anggota.
+            </p>
+          </div>
+          <div style="background:var(--primary-soft); border:1px solid #6ee7b7; padding:10px 16px; border-radius:10px; text-align:right;">
+            <div style="font-size:0.75rem; font-weight:700; color:var(--primary-dark);">SALDO AKHIR KAS TERKINI</div>
+            <div id="cashLiveBalanceValue" style="font-size:1.35rem; font-weight:800; color:var(--primary-dark);">Rp 0</div>
+          </div>
+        </div>
+
+        <form id="cashEntryForm" onsubmit="submitCashEntry(event)" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:16px;">
+          <div style="font-weight:700; font-size:0.9rem; color:var(--primary-dark); margin-bottom:10px;">+ Catat Transaksi Pemasukan / Pengeluaran Kas</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px;">
+            <div>
+              <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Tanggal</label>
+              <input type="date" id="cashDate" required style="width:100%;" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Jenis Mutasi</label>
+              <select id="cashType" required style="width:100%;">
+                <option value="masuk">Pemasukan (+)</option>
+                <option value="keluar">Pengeluaran (-)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Uraian Transaksi</label>
+              <input type="text" id="cashDesc" placeholder="Contoh: Pemasukan Iuran / Konsumsi Rapat" required style="width:100%;" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Nominal (Rp)</label>
+              <input type="number" id="cashAmount" min="1000" step="100" placeholder="Contoh: 500000" required style="width:100%;" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Mutasi Kas</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="adminCashLedgerWrap"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Acuan Saldo Awal Kas MKPS (Per 30 November 2026)</h3>
+          <p style="font-size:0.86rem; color:var(--muted); margin-top:-6px;">
+            Disarikan dari Laporan Keuangan Kas MKPS oleh Bendahara Puspa Puspitasari, S.Pd., M.Pd. (NIP. 196811041997022002) sebagai dasar saldo awal Buku Kas digital.
+          </p>
           <table>
             <thead>
               <tr><th>Uraian</th><th class="num">Nominal (Rp)</th></tr>
             </thead>
             <tbody>
               <tr><td>Saldo Awal Bulan Oktober 2026</td><td class="num">52.616.800</td></tr>
-              <tr><td>Pemasukan Iuran November 2026</td><td class="num">3.600.000</td></tr>
-              <tr><td><strong>Jumlah Pemasukan</strong></td><td class="num"><strong>56.216.800</strong></td></tr>
-              <tr><td>Total Pengeluaran November 2026 (6 Pos)</td><td class="num" style="color:var(--danger);">- 3.544.000</td></tr>
-              <tr><td><strong>Saldo Akhir Kas per 30 November 2026</strong></td><td class="num" style="color:var(--primary-dark);"><strong>52.672.800</strong></td></tr>
+              <tr><td>Pemasukan Iuran November 2026 (36 &times; Rp 100.000)</td><td class="num" style="color:var(--success);">+ 3.600.000</td></tr>
+              <tr><td>Total Pengeluaran Rutin &amp; Sosial November 2026</td><td class="num" style="color:var(--danger);">- 3.544.000</td></tr>
+              <tr style="background:var(--primary-soft); font-weight:700;">
+                <td>Saldo Akhir Kas per 30 November 2026</td>
+                <td class="num">52.672.800</td>
+              </tr>
             </tbody>
           </table>
         </div>
+
+        <div class="card">
+          <h3>Status Kepatuhan Anggota s.d. Bulan Berjalan</h3>
+          <div id="complianceSummary" style="font-size:0.9rem;"></div>
+        </div>
       </div>
 
       <div class="card">
-        <h3>Status Kepatuhan Anggota s.d. Bulan Berjalan</h3>
-        <div id="complianceSummary"></div>
+        <h3>Daftar Prioritas Penagihan (Anggota dengan Tunggakan Terbesar s.d. Bulan Berjalan)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Nama Anggota</th>
+                <th class="ctr">Lunas (V)</th>
+                <th class="ctr">Simbol &Lambda;</th>
+                <th class="num">Total Setoran</th>
+                <th class="num">Tunggakan s.d. Cutoff</th>
+                <th class="ctr">Aksi Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="priorityDueBody"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <h3>Daftar Prioritas Penagihan (Anggota dengan Tunggakan Terbesar s.d. Bulan Berjalan)</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>No.</th>
-              <th>Nama Anggota</th>
-              <th class="ctr">Lunas (V)</th>
-              <th class="ctr">Simbol &Lambda;</th>
-              <th class="num">Total Setoran</th>
-              <th class="num">Tunggakan s.d. Cutoff</th>
-              <th class="ctr">Aksi Cepat</th>
-            </tr>
-          </thead>
-          <tbody id="priorityDueBody"></tbody>
-        </table>
+    <!-- TAB 2: REKAP 39 ANGGOTA (BENDAHARA & OPERATOR) -->
+    <section id="panel-anggota" class="panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+          <div>
+            <h2 id="membersTableTitle" style="margin-bottom:4px;">Jumlah Iuran per Orang - Tahun 2026 (39 Anggota)</h2>
+            <p style="margin:0; font-size:0.84rem; color:var(--muted);">
+              Klik langsung pada sel bulan (<code>V</code>, <code>&Lambda;</code>, atau <code>-</code>) untuk mengoreksi status pembayaran secara cepat.
+            </p>
+          </div>
+          <input type="text" id="searchMember" placeholder="Cari nama atau nomor anggota..." oninput="renderMembersTable()" style="min-width:250px;" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Anggota</th>
+                <th class="ctr">Jan</th><th class="ctr">Feb</th><th class="ctr">Mar</th><th class="ctr">Apr</th>
+                <th class="ctr">Mei</th><th class="ctr">Jun</th><th class="ctr">Jul</th><th class="ctr">Ags</th>
+                <th class="ctr">Sep</th><th class="ctr">Okt</th><th class="ctr">Nov</th><th class="ctr">Des</th>
+                <th class="ctr">Bln</th>
+                <th class="num">Total Bayar</th>
+                <th class="num">Sisa s.d. Cutoff</th>
+                <th class="ctr">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- TAB 2: REKAP 39 ANGGOTA (BENDAHARA & OPERATOR) -->
-  <section id="panel-anggota" class="panel">
-    <div class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
-        <div>
-          <h2 id="membersTableTitle" style="margin-bottom:4px;">Jumlah Iuran per Orang - Tahun 2026 (39 Anggota)</h2>
-          <p style="margin:0; font-size:0.86rem; color:var(--muted);">
-            Klik tombol <strong>Setor</strong> untuk mencatat pembayaran bulan tertentu, atau klik sel bulan untuk koreksi manual bendahara/operator.
+    <!-- TAB 3: RANGKUMAN BULANAN (BENDAHARA & OPERATOR) -->
+    <section id="panel-bulanan" class="panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+          <div>
+            <h2 id="monthlyTableTitle" style="margin-bottom:4px;">Rangkuman Iuran Seluruh Anggota per Bulan (Tahun 2026)</h2>
+            <p style="margin:0; font-size:0.84rem; color:var(--muted);">
+              Rekapitulasi realisasi bulanan berdasarkan target wajib 39 anggota &times; Rp 100.000 = Rp 3.900.000 / bulan.
+            </p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th class="ctr">Lunas (V)</th>
+                <th class="ctr">Simbol &Lambda;</th>
+                <th class="ctr">Kosong</th>
+                <th class="num">Realisasi V</th>
+                <th class="num">Realisasi V+&Lambda;</th>
+                <th class="num">Selisih Target</th>
+                <th>Capaian</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody"></tbody>
+            <tfoot id="monthlyTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETOR IURAN & KONFIRMASI WHATSAPP -->
+    <section id="panel-setor" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Formulir Setor Iuran &amp; Konfirmasi Transfer</h2>
+          <div class="bank-box">
+            <div style="font-size:0.8rem; font-weight:700; color:var(--primary-dark);">REKENING RESMI KOPERASI MKPS SMP GARUT</div>
+            <div class="bank-norek">0019268756100</div>
+            <div style="font-size:0.9rem; font-weight:600;">a.n. Imas Komariah (Bendahara Umum MKPS)</div>
+            <div style="margin-top:8px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyText('0019268756100', 'Nomor rekening berhasil disalin')">Salin No. Rekening</button>
+            </div>
+          </div>
+
+          <form id="paymentForm" onsubmit="submitPayment(event)">
+            <div class="grid-2" style="gap:12px;">
+              <div class="form-row">
+                <label for="payMember">1. Nama Anggota Penyetor</label>
+                <select id="payMember" onchange="renderPayMonths()" required></select>
+                <div id="payMemberLockHint" style="display:none; font-size:0.78rem; color:var(--primary-dark); margin-top:4px; font-weight:600;">
+                  Terkunci sesuai akun pribadi Anda.
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="payYear">Tahun Buku Iuran</label>
+                <select id="payYear" onchange="renderPayMonths()" required></select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label>2. Pilih Bulan Iuran yang Dibayarkan</label>
+              <div class="month-grid" id="payMonthGrid"></div>
+              <div style="font-size:0.8rem; color:var(--muted);">
+                Bulan bertanda <strong>Lunas (V)</strong> dinonaktifkan. Bulan bertanda <strong>&Lambda;</strong> atau kosong dapat dipilih untuk pelunasan.
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:12px;">
+              <div class="form-row">
+                <label for="payAmount">3. Besaran Uang Disetorkan (Rp)</label>
+                <input type="number" id="payAmount" min="10000" step="10000" required />
+              </div>
+              <div class="form-row">
+                <label for="payDate">4. Tanggal Transfer</label>
+                <input type="date" id="payDate" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="payNote">5. Nama Bank Pengirim / Nomor Referensi / Catatan (Opsional)</label>
+              <input type="text" id="payNote" placeholder="Contoh: Transfer Antarbank Ref #441290" />
+            </div>
+
+            <div class="form-row">
+              <label for="payProofFile">6. Unggah Bukti Transfer / Struk Pembayaran (Wajib untuk Validasi WA)</label>
+              <div class="upload-zone" id="uploadZone" onclick="document.getElementById('payProofFile').click()">
+                <div style="font-weight:700; color:var(--primary-dark); font-size:0.92rem;">Klik untuk Pilih Foto / Screenshot Struk Transfer</div>
+                <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">Format JPG, PNG, WEBP, atau PDF (Maks. 5 MB)</div>
+                <input type="file" id="payProofFile" accept="image/*,.pdf" style="display:none;" onchange="handleProofUpload(event)" />
+              </div>
+
+              <div id="proofPreviewWrap" class="proof-preview-wrap">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.82rem;">
+                  <span id="proofFileName" style="font-weight:600; color:var(--primary-dark); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:75%;"></span>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="clearProofFile()">Hapus File</button>
+                </div>
+                <img id="proofPreviewImg" class="proof-preview-img" alt="Pratinjau Bukti Transfer" />
+                <div id="proofPdfBadge" style="display:none; padding:14px; background:var(--primary-soft); border-radius:8px; font-weight:600; color:var(--primary-dark);">
+                  Dokumen PDF Terlampir Siap Dikonfirmasi
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.96rem;">
+              Konfirmasi Sudah Transfer &amp; Simpan Pembayaran
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Notifikasi &amp; Kirim Bukti ke WhatsApp Bendahara</h2>
+          <p style="font-size:0.88rem; color:var(--muted);">
+            Setelah mengklik tombol konfirmasi transfer, notifikasi status pelunasan, pratinjau bukti transfer, serta tombol kirim langsung ke WhatsApp Bendahara Umum MKPS (<strong>Imas Komariah - 08532261407</strong>) akan muncul di bawah ini.
           </p>
-        </div>
-        <input type="text" id="searchMember" placeholder="Cari nama anggota..." oninput="renderMembersTable()" style="min-width:250px;" />
-      </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Nama Anggota</th>
-              <th class="ctr">Jan</th><th class="ctr">Feb</th><th class="ctr">Mar</th><th class="ctr">Apr</th>
-              <th class="ctr">Mei</th><th class="ctr">Jun</th><th class="ctr">Jul</th><th class="ctr">Ags</th>
-              <th class="ctr">Sep</th><th class="ctr">Okt</th><th class="ctr">Nov</th><th class="ctr">Des</th>
-              <th class="ctr">Bln</th>
-              <th class="num">Total Bayar</th>
-              <th class="num">Sisa s.d. Cutoff</th>
-              <th class="ctr">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="membersTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+          <div id="notifSuccess" class="notif-box">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+              <span class="badge b-ok" style="font-size:0.9rem; padding:5px 10px;">PEMBAYARAN SUKSES</span>
+              <strong style="color:var(--success); font-size:1.02rem;">Iuran Berhasil Dicatat &amp; Tervalidasi</strong>
+            </div>
+            <p id="notifDetailText" style="margin:0 0 12px; font-size:0.92rem;"></p>
 
-  <!-- TAB 3: RANGKUMAN BULANAN (BENDAHARA & OPERATOR) -->
-  <section id="panel-bulanan" class="panel">
-    <div class="card">
-      <h2 id="monthlyTableTitle">Rangkuman Iuran Seluruh Anggota per Bulan (Tahun 2026)</h2>
-      <p style="font-size:0.88rem; color:var(--muted); margin-top:-6px;">
-        Target bulanan penuh: 39 anggota &times; Rp 100.000 = <strong>Rp 3.900.000 / bulan</strong> (Total 12 bulan = Rp 46.800.000).
-      </p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Bulan</th>
-              <th class="ctr">Lunas (V)</th>
-              <th class="ctr">Simbol &Lambda;</th>
-              <th class="ctr">Kosong</th>
-              <th class="num">Realisasi V (Rp)</th>
-              <th class="num">Potensi V+&Lambda; (Rp)</th>
-              <th class="num">Kekurangan Target (Rp)</th>
-              <th>Capaian (%)</th>
-            </tr>
-          </thead>
-          <tbody id="monthlyTableBody"></tbody>
-          <tfoot id="monthlyTableFoot"></tfoot>
-        </table>
-      </div>
-    </div>
-  </section>
+            <div id="notifProofSection" style="display:none; background:#fff; border:1px solid #bbf7d0; border-radius:8px; padding:12px; margin-bottom:12px; text-align:center;">
+              <div style="font-weight:700; font-size:0.84rem; color:var(--primary-dark); margin-bottom:8px; text-align:left;">
+                Bukti Transfer Terlampir (<span id="notifProofName"></span>):
+              </div>
+              <img id="notifProofImg" style="max-height:200px; max-width:100%; border-radius:8px; border:1px solid var(--border);" alt="Bukti Transfer Terverifikasi" />
+              <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyProofImageToClipboard()">Salin Gambar Bukti (Tempel di WA)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="downloadOfficialReceipt()">Unduh Kartu Bukti Setor</button>
+              </div>
+            </div>
 
-  <!-- TAB 4: SETOR IURAN & UNGGAH BUKTI WA -->
-  <section id="panel-setor" class="panel">
-    <div class="grid-2">
-      <div class="card">
-        <h2>Formulir Setor Iuran Bulanan</h2>
+            <div style="background:#fff; border:1px solid #bbf7d0; border-radius:8px; padding:12px; font-size:0.84rem; margin-bottom:14px;">
+              <div style="font-weight:700; margin-bottom:4px; color:var(--primary-dark);">Pratinjau Pesan WhatsApp:</div>
+              <pre id="waPreviewText" style="margin:0; white-space:pre-wrap; font-family:inherit; color:var(--text);"></pre>
+            </div>
 
-        <div class="bank-box">
-          <div style="font-size:0.84rem; font-weight:600; color:var(--primary-dark);">REKENING TUJUAN TRANSFER RESMI</div>
-          <div class="bank-norek">0019268756100</div>
-          <div style="font-size:0.92rem;">a.n. <strong>Imas Komariah</strong> (Bendahara Umum MKPS SMP Garut)</div>
-          <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyText('0019268756100', 'Nomor rekening berhasil disalin')">Salin No. Rekening</button>
-            <span style="font-size:0.8rem; color:var(--muted); align-self:center;">WA Konfirmasi: 08532261407</span>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a id="waSendLink" href="#" target="_blank" rel="noopener" class="btn btn-wa">
+                Kirim ke WhatsApp Bendahara (08532261407)
+              </a>
+              <button type="button" class="btn btn-outline" onclick="copyWaText()">Salin Teks WA</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:20px; background:var(--surface-alt); box-shadow:none;">
+            <h3 style="font-size:0.98rem;">Riwayat Transaksi Sesi Ini</h3>
+            <div id="sessionHistory" style="font-size:0.85rem; color:var(--muted);">
+              Belum ada input setoran baru pada sesi ini.
+            </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <form id="paymentForm" onsubmit="submitPayment(event)">
-          <div class="grid-2" style="gap:12px;">
-            <div class="form-row">
-              <label for="payMember">1. Nama Anggota</label>
-              <select id="payMember" onchange="renderPayMonths()" required></select>
-              <div id="payMemberLockHint" style="display:none; font-size:0.78rem; color:var(--primary-dark); margin-top:4px; font-weight:600;">
-                Terkunci sesuai akun login Anda demi privasi.
-              </div>
-            </div>
-            <div class="form-row">
-              <label for="payYear">Tahun Buku Iuran</label>
-              <select id="payYear" onchange="renderPayMonths()"></select>
-            </div>
+    <!-- TAB 5: MANAJEMEN AKUN WA & KODE AKSES (BENDAHARA & OPERATOR) -->
+    <section id="panel-akses-wa" class="panel">
+      <div class="card" style="background:linear-gradient(135deg, #fffbeb, #ffffff); border-color:#fde68a;">
+        <h2 style="margin-bottom:4px;">Keamanan Akun Khusus &amp; Ganti Kode Akses Pengelola</h2>
+        <p style="margin:0 0 14px; font-size:0.86rem; color:var(--muted);">
+          Ubah Nomor WhatsApp, Kode Akses Khusus (minimal 8 karakter), atau PIN Pemulihan 6 Digit untuk akun pengelola Anda sendiri.
+        </p>
+        <form onsubmit="handleUpdateOwnAdminSecurity(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; align-items:end;">
+          <div>
+            <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Nomor WhatsApp Aktif</label>
+            <input type="text" id="ownAdminWa" required style="width:100%;" />
           </div>
-
-          <div class="form-row">
-            <label>2. Pilih Bulan Iuran yang Dibayarkan (Rp 100.000 / bulan)</label>
-            <div class="month-grid" id="payMonthGrid"></div>
-            <div style="font-size:0.8rem; color:var(--muted);">
-              Bulan bertanda <strong>Lunas (V)</strong> dinonaktifkan. Bulan bertanda <strong>&Lambda;</strong> atau kosong dapat dipilih untuk pelunasan.
-            </div>
+          <div>
+            <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Kode Akses Khusus Baru</label>
+            <input type="text" id="ownAdminCode" minlength="8" required style="width:100%; text-transform:uppercase;" />
           </div>
-
-          <div class="grid-2" style="gap:12px;">
-            <div class="form-row">
-              <label for="payAmount">3. Besaran Uang Disetorkan (Rp)</label>
-              <input type="number" id="payAmount" min="10000" step="10000" required />
-            </div>
-            <div class="form-row">
-              <label for="payDate">4. Tanggal Transfer</label>
-              <input type="date" id="payDate" required />
-            </div>
+          <div>
+            <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">PIN Pemulihan (6 Digit Angka)</label>
+            <input type="text" id="ownAdminPin" maxlength="6" pattern="[0-9]{6}" required style="width:100%;" />
           </div>
-
-          <div class="form-row">
-            <label for="payNote">5. Nama Bank Pengirim / Nomor Referensi / Catatan (Opsional)</label>
-            <input type="text" id="payNote" placeholder="Contoh: Transfer Antarbank Ref #441290" />
+          <div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Perubahan Keamanan</button>
           </div>
-
-          <div class="form-row">
-            <label for="payProofFile">6. Unggah Bukti Transfer / Struk Pembayaran (Wajib untuk Validasi WA)</label>
-            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('payProofFile').click()">
-              <div style="font-weight:700; color:var(--primary-dark); font-size:0.92rem;">Klik untuk Pilih Foto / Screenshot Struk Transfer</div>
-              <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">Format JPG, PNG, WEBP, atau PDF (Maks. 5 MB)</div>
-              <input type="file" id="payProofFile" accept="image/*,.pdf" style="display:none;" onchange="handleProofUpload(event)" />
-            </div>
-
-            <div id="proofPreviewWrap" class="proof-preview-wrap">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.82rem;">
-                <span id="proofFileName" style="font-weight:600; color:var(--primary-dark); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:75%;"></span>
-                <button type="button" class="btn btn-outline btn-sm" onclick="clearProofFile()">Hapus File</button>
-              </div>
-              <img id="proofPreviewImg" class="proof-preview-img" alt="Pratinjau Bukti Transfer" />
-              <div id="proofPdfBadge" style="display:none; padding:14px; background:var(--primary-soft); border-radius:8px; font-weight:600; color:var(--primary-dark);">
-                Dokumen PDF Terlampir Siap Dikonfirmasi
-              </div>
-            </div>
-          </div>
-
-          <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.96rem;">
-            Konfirmasi Sudah Transfer &amp; Simpan Pembayaran
-          </button>
         </form>
       </div>
 
       <div class="card">
-        <h2>Notifikasi &amp; Kirim Bukti ke WhatsApp Bendahara</h2>
-        <p style="font-size:0.88rem; color:var(--muted);">
-          Setelah mengklik tombol konfirmasi transfer, notifikasi status pelunasan, pratinjau bukti transfer, serta tombol kirim langsung ke WhatsApp Bendahara Umum MKPS (<strong>Imas Komariah - 08532261407</strong>) akan muncul di bawah ini.
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+          <div>
+            <h2 style="margin-bottom:4px;">Daftar Akun WhatsApp &amp; Kode Akses 39 Anggota</h2>
+            <p style="margin:0; font-size:0.84rem; color:var(--muted);">
+              Kelola status pendaftaran nomor WhatsApp anggota. Kode pribadi sesama pengelola disembunyikan demi keamanan bersama.
+            </p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Anggota</th>
+                <th>Peran</th>
+                <th>Nomor WhatsApp</th>
+                <th>Kode Akses</th>
+                <th class="ctr">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="accountsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: MASUKAN & REKOMENDASI TATA KELOLA BENDAHARA -->
+    <section id="panel-bendahara" class="panel">
+      <div class="card" style="line-height:1.7;">
+        <h2>Masukan &amp; Catatan Konsolidasi Tata Kelola Keuangan MKPS</h2>
+        <p style="color:var(--muted); margin-top:-6px;">
+          Disarikan dari evaluasi pencatatan rekap iuran anggota dan laporan arus kas Koperasi MKPS SMP Kabupaten Garut.
         </p>
 
-        <div id="notifSuccess" class="notif-box">
-          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
-            <span class="badge b-ok" style="font-size:0.9rem; padding:5px 10px;">PEMBAYARAN SUKSES</span>
-            <strong style="color:var(--success); font-size:1.02rem;">Iuran Berhasil Dicatat &amp; Tervalidasi</strong>
-          </div>
-          <p id="notifDetailText" style="margin:0 0 12px; font-size:0.92rem;"></p>
+        <p><strong>1. Rekonsiliasi Arus Kas Bulanan dengan Kartu Kontrol Anggota:</strong> Perlu dilakukan pencocokan rutin setiap akhir bulan antara mutasi rekening tabungan (a.n. Imas Komariah) dengan tanda centang <code>V</code> pada tabel 39 anggota agar pembayaran rapel maupun pembayaran di muka langsung teridentifikasi jelas.</p>
 
-          <div id="notifProofSection" style="display:none; background:#fff; border:1px solid #bbf7d0; border-radius:8px; padding:12px; margin-bottom:12px; text-align:center;">
-            <div style="font-weight:700; font-size:0.84rem; color:var(--primary-dark); margin-bottom:8px; text-align:left;">
-              Bukti Transfer Terlampir (<span id="notifProofName"></span>):
-            </div>
-            <img id="notifProofImg" style="max-height:200px; max-width:100%; border-radius:8px; border:1px solid var(--border);" alt="Bukti Transfer Terverifikasi" />
-            <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="copyProofImageToClipboard()">Salin Gambar Bukti (Tempel di WA)</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="downloadOfficialReceipt()">Unduh Kartu Bukti Setor</button>
-            </div>
-          </div>
+        <p><strong>2. Pembakuan Arti Simbol &Lambda; dan Penghentian Pencatatan Ganda:</strong> Pada lembar rekap manual 2026 ditemukan 24 sel bertanda &Lambda; tanpa keterangan legenda, serta beberapa baris nama yang sempat tergabung pada tata letak PDF (baris 8&ndash;9, 12&ndash;14, 23&ndash;28, 34&ndash;35, dan 37&ndash;38). Ke depan, pencatatan sebaiknya hanya mengenal dua status tegas (<em>Lunas</em> atau <em>Belum Bayar</em>), atau apabila &Lambda; berarti cicilan/kurang bayar, nominal rupiah riilnya wajib dicatat.</p>
 
-          <div style="background:#fff; border:1px solid #bbf7d0; border-radius:8px; padding:12px; font-size:0.84rem; margin-bottom:14px;">
-            <div style="font-weight:700; margin-bottom:4px; color:var(--primary-dark);">Pratinjau Pesan WhatsApp:</div>
-            <pre id="waPreviewText" style="margin:0; white-space:pre-wrap; font-family:inherit; color:var(--text);"></pre>
-          </div>
+        <p><strong>3. Keseimbangan Arus Kas Rutin:</strong> Pada bulan November 2026, pemasukan iuran kas sebesar Rp 3.600.000 hampir seluruhnya terserap oleh pengeluaran operasional dan sosial sebesar Rp 3.544.000 (surplus bersih bulan berjalan hanya Rp 56.000), terutama akibat pos Konsumsi Upacara HGN (Rp 1.448.000) dan Nengok yang Sakit (Rp 750.000). Jika kepatuhan tidak kembali ditingkatkan dari level kuartal IV (24 anggota per bulan) menuju target 39 anggota (Rp 3.900.000/bulan), maka saldo kas Rp 52.672.800 berisiko tergerus oleh kegiatan rutin.</p>
 
-          <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <a id="waSendLink" href="#" target="_blank" rel="noopener" class="btn btn-wa">
-              Kirim ke WhatsApp Bendahara (08532261407)
-            </a>
-            <button type="button" class="btn btn-outline" onclick="copyWaText()">Salin Teks WA</button>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:20px; background:var(--surface-alt); box-shadow:none;">
-          <h3 style="font-size:0.98rem;">Riwayat Transaksi Sesi Ini</h3>
-          <div id="sessionHistory" style="font-size:0.85rem; color:var(--muted);">
-            Belum ada input setoran baru pada sesi ini.
-          </div>
-        </div>
+        <p><strong>4. Penyelarasan Otoritas Kebendaharaan:</strong> Laporan kas per 30 November 2026 ditandatangani oleh Ibu Puspa Puspitasari, S.Pd., M.Pd., sedangkan rekening setoran aplikasi ditujukan kepada Ibu Imas Komariah, S.Pd., M.Pd. selaku Bendahara Umum MKPS. Perlu ada pembagian peran atau berita acara konsolidasi yang jelas disertai jadwal tutup buku tetap setiap akhir bulan.</p>
       </div>
-    </div>
-  </section>
-
-  <!-- TAB 5: MANAJEMEN AKUN WA & KODE AKSES (BENDAHARA & OPERATOR) -->
-  <section id="panel-akses-wa" class="panel">
-    <!-- KARTU KEAMANAN KHUSUS PENGELOLA YANG SEDANG LOGIN -->
-    <div class="card" style="background:linear-gradient(135deg, #fffbeb, #ffffff); border-color:#fcd34d;">
-      <h2 style="margin-bottom:4px; color:#92400e;">Keamanan Akun Pengelola &amp; Ganti Kode Akses Pribadi</h2>
-      <p style="margin:0 0 14px; font-size:0.86rem; color:var(--muted);">
-        Untuk mencegah penyalahgunaan pengeditan data, akun <strong>Bendahara</strong> dan <strong>Operator</strong> tidak dapat didaftarkan ulang dari halaman login publik dan tidak otomatis terisi saat mengetik nomor WA. Silakan atur <strong>Kode Akses Khusus</strong> dan <strong>PIN Pemulihan 6 Digit</strong> Anda sendiri di bawah ini.
-      </p>
-      <form onsubmit="handleUpdateOwnAdminSecurity(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; align-items:end;">
-        <div>
-          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Nomor WhatsApp Pengelola</label>
-          <input type="text" id="ownAdminWa" required style="width:100%;" />
-        </div>
-        <div>
-          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Kode Akses Khusus Baru (Min. 8 Karakter)</label>
-          <input type="text" id="ownAdminCode" minlength="8" required style="width:100%; text-transform:uppercase; font-weight:700;" />
-        </div>
-        <div>
-          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">PIN Pemulihan Lupa Kode (6 Digit Angka)</label>
-          <input type="text" id="ownAdminPin" pattern="[0-9]{6}" maxlength="6" placeholder="6 digit angka" required style="width:100%; font-weight:700;" />
-        </div>
-        <div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Perubahan Keamanan</button>
-        </div>
-      </form>
-    </div>
-
-    <div class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
-        <div>
-          <h2 style="margin-bottom:4px;">Manajemen Akun WhatsApp &amp; Kode Akses Anggota</h2>
-          <p style="margin:0; font-size:0.86rem; color:var(--muted);">
-            Khusus <strong>Bendahara</strong> &amp; <strong>Operator (Ida Faridlah - No. 30)</strong>. Anda dapat memantau nomor WhatsApp dan kode akses anggota biasa, sedangkan kode pengelola lain disamarkan demi keamanan bersama.
-          </p>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Nama Anggota</th>
-              <th>Peran Akses</th>
-              <th>Nomor WhatsApp</th>
-              <th>Kode Akses</th>
-              <th class="ctr">Aksi Operator</th>
-            </tr>
-          </thead>
-          <tbody id="accountsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 6: MASUKAN BENDAHARA -->
-  <section id="panel-bendahara" class="panel">
-    <div class="card">
-      <h2>Komunikasi &amp; Masukan Tata Kelola Bendahara Umum MKPS SMP Garut</h2>
-      <p>Rekan-rekan Pengurus dan Anggota Koperasi MKPS SMP Garut yang terhormat, berdasarkan penelaahan terhadap <strong>Rekap Iuran Bulanan 2026</strong> dan <strong>Laporan Keuangan Kas MKPS per 30 November 2026</strong>, berikut poin tata kelola yang perlu kita selaraskan bersama:</p>
-
-      <div class="alert-info">
-        <strong>1. Verifikasi Nama Bank &amp; Digit Nomor WhatsApp:</strong> Mohon dipastikan nama bank penerbit untuk rekening <code>0019268756100</code> (a.n. Imas Komariah) dicantumkan pada pengumuman resmi agar anggota tidak keliru memilih kanal transfer. Selain itu, nomor WhatsApp <code>08532261407</code> tercatat berjumlah 11 digit; mohon diperiksa kembali apakah sudah sesuai atau terdapat satu digit yang terlewat sebelum tautan disebarluaskan.
-      </div>
-
-      <p><strong>2. Pembakuan Arti Simbol &Lambda; dan Penghentian Pencatatan Ganda:</strong> Pada lembar rekap manual 2026 ditemukan 24 sel bertanda &Lambda; tanpa keterangan legenda, serta beberapa baris nama yang sempat tergabung pada tata letak PDF (baris 8&ndash;9, 12&ndash;14, 23&ndash;28, 34&ndash;35, dan 37&ndash;38). Ke depan, pencatatan sebaiknya hanya mengenal dua status tegas (<em>Lunas</em> atau <em>Belum Bayar</em>), atau apabila &Lambda; berarti cicilan/kurang bayar, nominal rupiah riilnya wajib dicatat.</p>
-
-      <p><strong>3. Keseimbangan Arus Kas Rutin:</strong> Pada bulan November 2026, pemasukan iuran kas sebesar Rp 3.600.000 hampir seluruhnya terserap oleh pengeluaran operasional dan sosial sebesar Rp 3.544.000 (surplus bersih bulan berjalan hanya Rp 56.000), terutama akibat pos Konsumsi Upacara HGN (Rp 1.448.000) dan Nengok yang Sakit (Rp 750.000). Jika kepatuhan tidak kembali ditingkatkan dari level kuartal IV (24 anggota per bulan) menuju target 39 anggota (Rp 3.900.000/bulan), maka saldo kas Rp 52.672.800 berisiko tergerus oleh kegiatan rutin.</p>
-
-      <p><strong>4. Penyelarasan Otoritas Kebendaharaan:</strong> Laporan kas per 30 November 2026 ditandatangani oleh Ibu Puspa Puspitasari, S.Pd., M.Pd., sedangkan rekening setoran aplikasi ditujukan kepada Ibu Imas Komariah, S.Pd., M.Pd. selaku Bendahara Umum MKPS. Perlu ada pembagian peran atau berita acara konsolidasi yang jelas disertai jadwal tutup buku tetap setiap akhir bulan.</p>
-    </div>
-  </section>
+    </section>
   </main>
 </div>
 
@@ -2366,6 +2454,7 @@
     const activeUserBar = document.getElementById("activeUserBar");
 
     if (!currentUser) {
+      document.body.classList.add("logged-out");
       authGate.style.display = "block";
       if (appShell) appShell.style.display = "none";
       if (mobileMenuBtn) mobileMenuBtn.style.display = "none";
@@ -2374,6 +2463,7 @@
       return;
     }
 
+    document.body.classList.remove("logged-out");
     authGate.style.display = "none";
     if (appShell) appShell.style.display = "flex";
     if (mobileMenuBtn) mobileMenuBtn.style.display = "";
